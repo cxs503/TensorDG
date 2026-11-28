@@ -1,0 +1,68 @@
+{
+  "source_commit": "752da79e2dc990b769f36d4368913e8b04ee763f",
+  "benchmark_command": "PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/plate_section_reversal.py",
+  "regression_command": "PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_transient_diffusion_2d.py tests/test_poisson_2d_bc.py",
+  "regression": {
+    "tests": 108,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "reference": "Unit plate, degree-two SIPG, SDIRK2. Fixed temperatures at the two x boundaries and zero normal flux at the y boundaries. Across x=3/8, integrate 1-0.75*pi*cos(15*pi/8)*exp(-25*pi^2*t) separately before and after its zero. Check the storage histories independently against the spatial integrals of the analytic temperature change.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 16,
+      "reversal_s": 0.0031562926230377184,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 3.6871491989757046e-06,
+      "left_right_heat_J": [
+        0.0016199390572360847,
+        0.005251322607941534
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 2.9922115322980267e-06,
+      "storage_history_error_J": 1.2221938492155277e-05,
+      "subdomain_balance_J": 1.7044742353644615e-14
+    },
+    {
+      "n": 32,
+      "steps": 32,
+      "reversal_s": 0.003154344334281373,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 1.738860442630167e-06,
+      "left_right_heat_J": [
+        0.001617933538379498,
+        0.005251756575638444
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 9.86692675711406e-07,
+      "storage_history_error_J": 2.4053150058742784e-06,
+      "subdomain_balance_J": 1.2114983495570275e-14
+    },
+    {
+      "n": 64,
+      "steps": 64,
+      "reversal_s": 0.003152876182541586,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 2.707087028435036e-07,
+      "left_right_heat_J": [
+        0.0016172170752069798,
+        0.005251459938555518
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 2.7022950319305697e-07,
+      "storage_history_error_J": 5.883609765881814e-07,
+      "subdomain_balance_J": 2.6027791033556014e-14
+    }
+  ]
+}
