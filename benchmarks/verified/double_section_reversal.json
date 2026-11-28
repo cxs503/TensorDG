@@ -1,0 +1,96 @@
+{
+  "source_commit": "80076882c6042a830d1a855b9d1db3056086d6ae",
+  "benchmark_command": "PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/plate_section_reversal.py --double-reversal",
+  "regression_command": "PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_transient_diffusion_2d.py tests/test_poisson_2d_bc.py",
+  "regression": {
+    "tests": 108,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "single_reversal_matches_archive": true,
+  "reference": "Choose third and fifth axial modes with width-integrated numerical power compared against 1-A exp(-9 pi\u00b2 t)-B exp(-25 pi\u00b2 t), with analytic zeros at .003 and .015 seconds. Integrate the analytic power over the three intervals. Split the SDIRK2 mean section power using a linear reconstruction ending at the final stage; check the sum against the native crossing-step transfer.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 32,
+      "reversal_times_s": [
+        0.0030134192848912974,
+        0.015010398838329355
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.0018255267458851673,
+        -0.0033152920318992355,
+        0.003031965260323684
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965147,
+        -0.00330557166800894,
+        0.0030348454560481554
+      ],
+      "reversal_error_s": 1.3419284891297376e-05,
+      "directional_error_J": 9.967969188652559e-06,
+      "split_step_residual_J": 0.0,
+      "storage_history_error_J": 2.5652098262142486e-05,
+      "subdomain_balance_J": 2.6242896744577138e-14
+    },
+    {
+      "n": 32,
+      "steps": 64,
+      "reversal_times_s": [
+        0.0030036083730370132,
+        0.015001861782872198
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.001817702442102648,
+        -0.003307815898876426,
+        0.0030344308888451328
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965147,
+        -0.00330557166800894,
+        0.0030348454560481554
+      ],
+      "reversal_error_s": 3.6083730370131684e-06,
+      "directional_error_J": 2.244230867485923e-06,
+      "split_step_residual_J": 1.6940658945086007e-21,
+      "storage_history_error_J": 5.658007813200139e-06,
+      "subdomain_balance_J": 1.1921019726912618e-14
+    },
+    {
+      "n": 64,
+      "steps": 128,
+      "reversal_times_s": [
+        0.003000459899181236,
+        0.015000395208114959
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "signed_lobe_heat_J": [
+        0.001816067248904398,
+        -0.003306116563443239,
+        0.0030347621643810625
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965147,
+        -0.00330557166800894,
+        0.0030348454560481554
+      ],
+      "reversal_error_s": 4.5989918123594264e-07,
+      "directional_error_J": 5.448954342990829e-07,
+      "split_step_residual_J": 0.0,
+      "storage_history_error_J": 1.3887636826463712e-06,
+      "subdomain_balance_J": 1.4804824033376462e-13
+    }
+  ]
+}
