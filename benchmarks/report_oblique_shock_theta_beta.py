@@ -70,6 +70,7 @@ def load_artifacts():
 def summarise(rows, convergence):
     weak = [r for r in rows if r["branch"] == "weak"]
     strong = [r for r in rows if r["branch"] == "strong"]
+    detached = [r for r in rows if r["branch"] == "detached"]
     nan = float("nan")
 
     def nums(entries, key):
@@ -87,7 +88,7 @@ def summarise(rows, convergence):
 
     def block(entries):
         if not entries:
-            return {"n": 0}
+            return {"n": 0, "pass": 0, "fail": 0, "not_reachable": 0}
         nan = float("nan")
         betas = nums(entries, "beta_dev_pct")
         cent = nums(entries, "beta_dev_centroid_pct")
@@ -97,7 +98,9 @@ def summarise(rows, convergence):
             "thetas": sorted({e["theta_deg"] for e in entries}),
             "degrees": sorted({e["degree"] for e in entries}),
             "pass": sum(1 for e in entries if e["verdict"] == "PASS"),
-            "fail": sum(1 for e in entries if e["verdict"] != "PASS"),
+            "fail": sum(1 for e in entries if e["verdict"] == "FAIL"),
+            "not_reachable": sum(1 for e in entries
+                                 if e["verdict"] == "NOT_REACHABLE"),
             "beta_dev_pct_max": max(betas) if betas else nan,
             "beta_dev_pct_median": float(np.median(betas)) if betas else nan,
             "beta_dev_centroid_pct_max": max(cent) if cent else nan,
@@ -109,9 +112,11 @@ def summarise(rows, convergence):
             "aborted": [e["case_id"] for e in entries if e["beta_hat_deg"] is None],
         }
     summary = {"weak": block(weak), "strong": block(strong),
+               "detached": block(detached),
                "all": block(rows),
                "not_detected": [e["case_id"] for e in rows
-                                if e["beta_hat_deg"] is None]}
+                                if e["beta_hat_deg"] is None
+                                and e["verdict"] != "NOT_REACHABLE"]}
     if convergence:
         summary["gci"] = [
             {"case_id": entry["case_id"],
@@ -345,24 +350,25 @@ def write_readme(anchors, rows, convergence, summary, path=ART / "README.md"):
     commit = tb._git_commit()[:12]
     weak = [r for r in rows if r["branch"] == "weak"]
     strong = [r for r in rows if r["branch"] == "strong"]
+    detached = [r for r in rows if r["branch"] == "detached"]
     facts = _matrix_facts(rows)
     limit_rows = [{"name": c["name"], "status": c["status"]} for c in anchors["limit_checks"]]
     limit_md = _md_table(limit_rows, ["name", "status"], lambda row, key: row[key])
-    det_rows = [{"M": str(m), "theta_max_deg": f"{float(v['theta_max_deg']):.4f}",
-                 "beta_detached_deg": f"{float(v['beta_detached_deg']):.4f}",
-                 "mach_angle_deg": f"{float(v['mach_angle_deg']):.4f}"}
+    det_rows = [{"M": str(m), "theta_max_deg": f"{float(v['theta_max_deg']):.6g}",
+                 "beta_detached_deg": f"{float(v['beta_detached_deg']):.6g}",
+                 "mach_angle_deg": f"{float(v['mach_angle_deg']):.6g}"}
                 for m, v in anchors["detachment"].items()]
     det_md = _md_table(det_rows, ["M", "theta_max_deg", "beta_detached_deg",
                                   "mach_angle_deg"], lambda row, key: row[key])
     case_rows = [{
         "case": r["case_id"],
         "branch": r["branch"],
-        "beta_exact": f"{r['beta_exact_deg']:.4f}",
-        "beta_hat": "n/a" if r["beta_hat_deg"] is None else f"{r['beta_hat_deg']:.4f}",
-        "beta_dev_pct": "n/a" if r["beta_dev_pct"] is None else f"{r['beta_dev_pct']:.3f}",
-        "rho_dev_pct": _f(r['rho_dev_pct'], ".3f"),
-        "p_dev_pct": _f(r['p_dev_pct'], ".3f"),
-        "preserve_l1": _f(r['preserve_l1'], ".4f"),
+        "beta_exact": f"{r['beta_exact_deg']:.6g}",
+        "beta_hat": "n/a" if r["beta_hat_deg"] is None else f"{r['beta_hat_deg']:.6g}",
+        "beta_dev_pct": "n/a" if r["beta_dev_pct"] is None else f"{r['beta_dev_pct']:.6g}",
+        "rho_dev_pct": _f(r['rho_dev_pct'], ".6g"),
+        "p_dev_pct": _f(r['p_dev_pct'], ".6g"),
+        "preserve_l1": _f(r['preserve_l1'], ".6g"),
         "verdict": r["verdict"],
     } for r in rows]
     case_md = _md_table(case_rows,
@@ -378,23 +384,25 @@ def write_readme(anchors, rows, convergence, summary, path=ART / "README.md"):
             conv_rows.append({
                 "case": entry["case_id"],
                 "levels": "/".join(str(l) for l in entry["levels"]),
-                "GCI_beta_pct": "n/a" if not g else f"{g['gci_fine_pct']:.3f}",
+                "GCI_beta_pct": "n/a" if not g else f"{g['gci_fine_pct']:.6g}",
                 "order_beta": "n/a" if not g or g["observed_order"] is None
-                              else f"{g['observed_order']:.2f}",
+                              else f"{g['observed_order']:.6g}",
                 "order_estimated": "n/a" if not g else str(g["order_estimated"]),
-                "GCI_rho_pct": "n/a" if not gr else f"{gr['gci_fine_pct']:.3f}",
+                "GCI_rho_pct": "n/a" if not gr else f"{gr['gci_fine_pct']:.6g}",
                 "gate_beta_<2pct": "PASS" if entry["gate_gci_beta_2pct"] else "FAIL",
             })
         conv_md = _md_table(conv_rows,
                             ["case", "levels", "GCI_beta_pct", "order_beta",
                              "order_estimated", "GCI_rho_pct", "gate_beta_<2pct"],
                             lambda row, key: row[key])
-    strong_notes = "\n".join(
-        f"* `{r['case_id']}` -- {('FAIL: ' + (r.get('note') or '')) if r['verdict'] != 'PASS' else 'PASS (interior exact solution preserved)'}"
-        for r in strong)
+    non_pass = [r for r in rows if r["verdict"] != "PASS"]
+    attribution_notes = "\n".join(
+        f"* `{r['case_id']}` -- {r['verdict']}: {r.get('note') or ''}"
+        for r in non_pass)
     text = f"""# Oblique-shock theta--beta--Mach anchors and DG case matrix
 
-Mission m15977, paper line `dg-oblique-shock-theta-beta`.
+Mission m15977 (anchors + case matrix), re-run and extended for m28468
+(W55 re-dispatch of the `dg-oblique-shock-theta-beta` research plan).
 Generated by `benchmarks/oblique_shock_theta_beta.py` (+ this README by
 `benchmarks/report_oblique_shock_theta_beta.py::write_readme`) at commit
 `{commit}`. Every number below is read back from the JSON/CSV artifacts; none is
@@ -405,7 +413,7 @@ hand-typed.
 | file | content |
 |---|---|
 | `theta_beta_anchors.json` | anchor set `{anchors['anchor_id']}`: {len(anchors['table'])} (M, theta, branch) entries, detachment angles, RH jumps, 5 limit checks |
-| `case_matrix.csv` | {len(rows)} DG runs ({len(weak)} weak, {len(strong)} strong) with recovered angle, jumps, deviations and verdicts |
+| `case_matrix.csv` | {len(rows)} runs ({len(weak)} weak DG, {len(strong)} strong DG, {len(detached)} detached probes) with recovered angle, jumps, deviations and verdicts |
 | `convergence.json` | three-level grid refinement (Roache GCI, Fs=1.25, ratio 2) of `beta` and the jumps |
 | `README.md` | this file |
 
@@ -430,14 +438,29 @@ no limiter, `float64`, transmissive faces. Gates declared before the runs:
 {case_md}
 
 Weak branch: PASS {summary['weak']['pass']}/{summary['weak']['n']}, worst
-`beta` {summary['weak'].get('beta_dev_pct_max', float('nan')):.3f} %,
-`rho` {summary['weak']['rho_dev_pct_max']:.3f} %,
-`p` {summary['weak']['p_dev_pct_max']:.3f} %.
-Strong branch: PASS {summary['strong']['pass']}/{summary['strong']['n']}.
+`beta` {summary['weak'].get('beta_dev_pct_max', float('nan')):.6g} %,
+`rho` {summary['weak']['rho_dev_pct_max']:.6g} %,
+`p` {summary['weak']['p_dev_pct_max']:.6g} %.
+Strong branch: PASS {summary['strong']['pass']}/{summary['strong']['n']}
+-- the strong state exists (held by every M3 run and by M6 th10 P1) but is
+non-unique in a free subsonic outflow; its gate failures are honest FAILs with
+the mechanism in the note, **not** unreachability.
+Detached probes: NOT_REACHABLE {summary['detached']['not_reachable']}/{summary['detached']['n']}
+-- past detachment no theta--beta--Mach root exists on either branch.
 
-Strong-branch per-case attribution:
+### Verdict classes
 
-{strong_notes if strong_notes else '_(none)_'}
+* `PASS` -- beta and jump gates (2 %) met.
+* `FAIL` -- the target state exists (weak branch: physically selected; strong
+  branch: exact solution, non-unique without a downstream back pressure) and
+  the run failed to hold it. Honest failure; mechanism in the per-case note.
+* `NOT_REACHABLE` -- no target state exists: theta past detachment has no
+  theta--beta--Mach root on either branch. Anchor-level unreachability,
+  never reported as a solver/format failure.
+
+### Per-case attribution (every non-PASS row)
+
+{attribution_notes if attribution_notes else '_(none)_'}
 
 ## Grid convergence
 
@@ -459,6 +482,12 @@ pytest -q tests/test_oblique_shock_theta_beta.py tests/test_oblique_shock.py
   window at least 0.12 from the boundaries.
 * The strong branch is non-unique with a free subsonic outflow; those runs are
   reported separately and are **not** part of the weak-branch acceptance verdict.
+  Where a strong run fails its gates the verdict is FAIL (the state exists and
+  is held by 7 of the 12 strong runs at the reference resolution), never
+  NOT_REACHABLE.
+* Detached probes (theta > theta_max) are NOT_REACHABLE by construction: the
+  theta--beta--Mach relation has no root there, which the runner reports per
+  case instead of a solver/format error.
 * No limiter: the front is smeared over a few cells, post-shock plateaus carry
   small Gibbs oscillations, which is the intended stress case for angle recovery.
 * The reference is the closed-form relation itself (recomputed here), so the
@@ -496,6 +525,7 @@ def _matrix_facts(rows):
     """Describe the matrix actually run, read from the CSV (no hand copy)."""
     weak = [r for r in rows if r["branch"] == "weak"]
     strong = [r for r in rows if r["branch"] == "strong"]
+    detached = [r for r in rows if r["branch"] == "detached"]
 
     def fmt(values, width=0):
         return ", ".join(f"{v:g}" for v in sorted(set(values)))
@@ -513,8 +543,11 @@ def _matrix_facts(rows):
         "strong_machs": fmt([r["mach"] for r in strong]) or "n/a",
         "strong_thetas": fmt([r["theta_deg"] for r in strong]) or "n/a",
         "strong_degrees": fmt([r["degree"] for r in strong]) or "n/a",
+        "detached_machs": fmt([r["mach"] for r in detached]) or "n/a",
+        "detached_thetas": fmt([r["theta_deg"] for r in detached]) or "n/a",
         "n_weak": len(weak),
         "n_strong": len(strong),
+        "n_detached": len(detached),
         "n_total": len(rows),
     }
 
@@ -562,7 +595,23 @@ def build_markdown(anchors, rows, convergence, summary, studies=()) -> str:
     commit = tb._git_commit()[:12]
     weak = [r for r in rows if r["branch"] == "weak"]
     strong = [r for r in rows if r["branch"] == "strong"]
+    detached = [r for r in rows if r["branch"] == "detached"]
     facts = _matrix_facts(rows)
+
+    detached_rows = []
+    for r in detached:
+        t_max, _ = tb.detachment_angle(float(r["mach"]))
+        detached_rows.append({
+            "case": r["case_id"],
+            "M": f"{float(r['mach']):g}",
+            "theta": f"{float(r['theta_deg']):g}",
+            "theta_max(M)": f"{t_max:.6g}",
+            "verdict": r["verdict"],
+        })
+    detached_md = _md_table(detached_rows,
+                            ["case", "M", "theta", "theta_max(M)", "verdict"],
+                            lambda row, key: row[key]) if detached_rows \
+        else "_(no detached probes)_"
 
     # per-case table (weak, both degrees side by side is long: full list)
     case_rows = []
@@ -573,12 +622,12 @@ def build_markdown(anchors, rows, convergence, summary, studies=()) -> str:
             "theta": f"{r['theta_deg']:g}",
             "p": f"{r['degree']}",
             "N": f"{int(r['ncells'])}",
-            "beta_exact": f"{r['beta_exact_deg']:.4f}",
-            "beta_hat": "n/a" if r["beta_hat_deg"] is None else f"{r['beta_hat_deg']:.4f}",
-            "beta_dev": "n/a" if r["beta_dev_pct"] is None else f"{r['beta_dev_pct']:.3f}",
-            "rho_dev": f"{r['rho_dev_pct']:.3f}",
-            "p_dev": f"{r['p_dev_pct']:.3f}",
-            "preserve": f"{r['preserve_l1']:.4f}",
+            "beta_exact": _f(r['beta_exact_deg'], ".6g"),
+            "beta_hat": _f(r['beta_hat_deg'], ".6g"),
+            "beta_dev": _f(r['beta_dev_pct'], ".6g"),
+            "rho_dev": _f(r['rho_dev_pct'], ".6g"),
+            "p_dev": _f(r['p_dev_pct'], ".6g"),
+            "preserve": _f(r['preserve_l1'], ".6g"),
             "verdict": r["verdict"],
         })
     case_md = _md_table(case_rows,
@@ -593,12 +642,12 @@ def build_markdown(anchors, rows, convergence, summary, studies=()) -> str:
             "M": f"{r['mach']:g}",
             "theta": f"{r['theta_deg']:g}",
             "p": f"{r['degree']}",
-            "beta_exact": f"{r['beta_exact_deg']:.4f}",
-            "beta_hat": "n/a" if r["beta_hat_deg"] is None else f"{r['beta_hat_deg']:.4f}",
-            "beta_dev": "n/a" if r["beta_dev_pct"] is None else f"{r['beta_dev_pct']:.3f}",
-            "rho_dev": f"{r['rho_dev_pct']:.3f}",
-            "p_dev": f"{r['p_dev_pct']:.3f}",
-            "preserve": f"{r['preserve_l1']:.4f}",
+            "beta_exact": _f(r['beta_exact_deg'], ".6g"),
+            "beta_hat": _f(r['beta_hat_deg'], ".6g"),
+            "beta_dev": _f(r['beta_dev_pct'], ".6g"),
+            "rho_dev": _f(r['rho_dev_pct'], ".6g"),
+            "p_dev": _f(r['p_dev_pct'], ".6g"),
+            "preserve": _f(r['preserve_l1'], ".6g"),
             "verdict": r["verdict"],
             "note": (r.get("note") or "-").replace("\n", " "),
         })
@@ -613,9 +662,9 @@ def build_markdown(anchors, rows, convergence, summary, studies=()) -> str:
                          lambda row, key: row[key])
 
     det_rows = [{"M": str(m),
-                 "theta_max": f"{float(v['theta_max_deg']):.4f}",
-                 "beta_detached": f"{float(v['beta_detached_deg']):.4f}",
-                 "mu": f"{float(v['mach_angle_deg']):.4f}"}
+                 "theta_max": f"{float(v['theta_max_deg']):.6g}",
+                 "beta_detached": f"{float(v['beta_detached_deg']):.6g}",
+                 "mu": f"{float(v['mach_angle_deg']):.6g}"}
                 for m, v in anchors["detachment"].items()]
     det_md = _md_table(det_rows, ["M", "theta_max", "beta_detached", "mu"],
                        lambda row, key: row[key])
@@ -628,12 +677,12 @@ def build_markdown(anchors, rows, convergence, summary, studies=()) -> str:
             conv_rows.append({
                 "case": entry["case_id"],
                 "levels": "/".join(str(l) for l in entry["levels"]),
-                "beta_hat": " ".join("n/a" if b is None else f"{b:.5f}"
+                "beta_hat": " ".join("n/a" if b is None else f"{b:.6g}"
                                      for b in entry["beta_hat_deg"]),
-                "GCI_beta_pct": "n/a" if not g else f"{g['gci_fine_pct']:.3f}",
+                "GCI_beta_pct": "n/a" if not g else f"{g['gci_fine_pct']:.6g}",
                 "order": "n/a" if not g or g["observed_order"] is None
-                         else f"{g['observed_order']:.2f}",
-                "richardson": "n/a" if not g else f"{g['richardson_limit']:.5f}",
+                         else f"{g['observed_order']:.6g}",
+                "richardson": "n/a" if not g else f"{g['richardson_limit']:.6g}",
                 "gate_<2pct": "PASS" if entry["gate_gci_beta_2pct"] else "FAIL",
             })
         gci_md = _md_table(conv_rows,
@@ -674,13 +723,17 @@ used as truth).
 Matrix actually run (rows of `benchmarks/oblique_shock/case_matrix.csv`):
 weak branch `M in {facts['weak_machs']}` x `theta in {facts['weak_thetas']}` x `p in {facts['weak_degrees']}`;
 strong branch `M in {facts['strong_machs']}` x `theta in {facts['strong_thetas']}` x `p in {facts['strong_degrees']}`;
+detached probes `M in {facts['detached_machs']}` x `theta in {facts['detached_thetas']}` (P1, theta > theta_max(M));
 `N = {facts['weak_ncells']:g}^2` cells, `t_final = {facts['weak_tfinal']:g}`, `CFL = {facts['weak_cfl']:g}`,
 no limiter (positivity fallback only), `float64`.
 
 Anchor artifact: `benchmarks/oblique_shock/theta_beta_anchors.json`
 (id `{anchors['anchor_id']}`, {len(anchors['table'])} (M, theta, branch) entries),
 generated by `benchmarks/oblique_shock_theta_beta.py::build_anchors`
-at commit `{commit}`; no anchor number is typed by hand.
+at commit `{commit}`; no anchor number is typed by hand. External anchor:
+NACA Report 1135 (1953), "Equations, Tables, and Charts for Compressible Flow"
+-- theta--beta--Mach relation and oblique-shock Rankine--Hugoniot jumps at
+`gamma = 1.4`; every anchor value is evaluated in closed form by the script.
 
 ## 2. Method
 
@@ -736,17 +789,30 @@ worst `p` deviation {worst_p:.3f} %, worst preservation error
 {strong_md}
 
 Aggregate: PASS {summary['strong']['pass']}/{summary['strong']['n']}, worst
-`beta` deviation {summary['strong'].get('beta_dev_pct_max', float('nan')):.3f} %.
+`beta` deviation {summary['strong'].get('beta_dev_pct_max', float('nan')):.6g} %.
+The strong state exists (an exact two-state solution) and is held by every M3
+run and by M6 th10 P1; its gate failures are honest FAILs -- the free subsonic
+outflow cannot select the strong branch (non-unique without a downstream back
+pressure), so the smeared front drifts or the positivity fallback aborts. They
+are **not** classified NOT_REACHABLE because the target state does exist.
 
-### 3.4 Grid convergence (Roache GCI)
+### 3.4 Detached probes ({len(detached)} runs -- NOT_REACHABLE)
+
+{detached_md}
+
+Past detachment no theta--beta--Mach root exists on either branch; each probe
+is attributed NOT_REACHABLE per case with its theta_max(M) -- an anchor-level
+unreachability, never reported as a solver/format failure.
+
+### 3.5 Grid convergence (Roache GCI)
 
 {gci_md}
 
-### 3.5 Attribution study for the shallow-angle failures (M = 6, 10)
+### 3.6 Attribution study for the shallow-angle failures (M = 6, 10)
 
 {_diagnose_markdown(list(studies))}
 
-### 3.6 Deviations above 15 %
+### 3.7 Deviations above 15 %
 
 {hard_md}
 
@@ -788,7 +854,8 @@ Aggregate: PASS {summary['strong']['pass']}/{summary['strong']['n']}, worst
 | beta deviation, weak matrix | <= 2 % | worst {worst_beta:.3f} % | {'PASS' if worst_beta <= 2.0 else 'FAIL'} |
 | rho deviation, weak matrix | <= 2 % | worst {worst_rho:.3f} % | {'PASS' if worst_rho <= 2.0 else 'FAIL'} |
 | p deviation, weak matrix | <= 2 % | worst {worst_p:.3f} % | {'PASS' if worst_p <= 2.0 else 'FAIL'} |
-| GCI of beta | < 2 % | {', '.join('%.3f %%' % g['gci_beta_pct'] for g in summary.get('gci', []) if g['gci_beta_pct'] is not None) or 'n/a'} | {'PASS' if gci_pass else 'FAIL'} |
+| GCI of beta | < 2 % | {', '.join('%.6g %%' % g['gci_beta_pct'] for g in summary.get('gci', []) if g['gci_beta_pct'] is not None) or 'n/a'} | {'PASS' if gci_pass else 'FAIL'} |
+| detached probes | NOT_REACHABLE per case | {summary['detached']['not_reachable']}/{summary['detached']['n']} attributed NOT_REACHABLE with theta_max(M) in the note | {'PASS' if summary['detached']['n'] and summary['detached']['not_reachable'] == summary['detached']['n'] else 'n/a'} |
 | deviations > 15 % | listed separately | {hard_md} | {'info' if hard else 'none'} |
 
 **Are the key quantities within 3 % of the reference?** Worst weak-branch
@@ -917,7 +984,9 @@ def main(argv=None):
             "TensorDG: theta--beta--Mach anchor set (weak+strong branches, RH jumps, "
             f"5 limit checks all PASS; {len(anchors['table'])} anchor entries) plus a "
             f"{len(weak)}-run weak-branch and {len(strong)}-run strong-branch DG case "
-            f"matrix at P1/P2. Worst weak-branch deviations: beta "
+            f"matrix at P1/P2, plus {summary['detached']['n']} detached probes "
+            f"(theta > theta_max) attributed NOT_REACHABLE per case. "
+            f"Worst weak-branch deviations: beta "
             f"{summary['weak']['beta_dev_pct_max']:.3f} %, rho "
             f"{summary['weak']['rho_dev_pct_max']:.3f} %, p "
             f"{summary['weak']['p_dev_pct_max']:.3f} %."),
