@@ -1,0 +1,179 @@
+{
+  "anchor": "REPRO-DG-CKS1998",
+  "reference": "Cockburn & Shu, JCP 141 (1998) 199-224, Part V (RKDG)",
+  "scheme": {
+    "spatial": "DG(P1) modal Legendre",
+    "time": "SSP-RK3 (TVD-RK)",
+    "flux": "upwind, single-valued",
+    "limiter": "TVB/minmod (limited case)"
+  },
+  "gates": {
+    "G1_convergence_order": {
+      "criterion": "observed L2 order >= 2",
+      "got": 2.036232470396771,
+      "theory": 2,
+      "pass": true
+    },
+    "G2_conservation": {
+      "criterion": "relative mass drift < 1 %",
+      "got": 2.567945855957987e-13,
+      "pass": true
+    }
+  },
+  "convergence": {
+    "rows": [
+      {
+        "case": "G1_smooth_advection",
+        "degree": 1,
+        "ncells": 20,
+        "h": 0.05,
+        "l2_error": 0.004599704671298407,
+        "steps": 600,
+        "seconds": 0.51
+      },
+      {
+        "case": "G1_smooth_advection",
+        "degree": 1,
+        "ncells": 40,
+        "h": 0.025,
+        "l2_error": 0.0010852055016503206,
+        "steps": 1200,
+        "seconds": 0.997
+      },
+      {
+        "case": "G1_smooth_advection",
+        "degree": 1,
+        "ncells": 80,
+        "h": 0.0125,
+        "l2_error": 0.00026694295056713677,
+        "steps": 2400,
+        "seconds": 2.024
+      },
+      {
+        "case": "G1_smooth_advection",
+        "degree": 1,
+        "ncells": 160,
+        "h": 0.00625,
+        "l2_error": 6.645652360806011e-05,
+        "steps": 4800,
+        "seconds": 4.257
+      }
+    ],
+    "observed_order": 2.036232470396771,
+    "theory_order": 2,
+    "gate": 2.0,
+    "pass": true
+  },
+  "conservation": {
+    "rows": [
+      {
+        "case": "G2_smooth_shifted",
+        "degree": 1,
+        "ncells": 20,
+        "h": 0.05,
+        "mass0": 1.0,
+        "mass_final": 0.9999999999999679,
+        "abs_drift": 3.2085445411667024e-14,
+        "rel_drift": 3.2085445411667024e-14,
+        "steps": 600,
+        "seconds": 0.495
+      },
+      {
+        "case": "G2_smooth_shifted",
+        "degree": 1,
+        "ncells": 40,
+        "h": 0.025,
+        "mass0": 1.0,
+        "mass_final": 0.9999999999999356,
+        "abs_drift": 6.439293542825908e-14,
+        "rel_drift": 6.439293542825908e-14,
+        "steps": 1200,
+        "seconds": 0.995
+      },
+      {
+        "case": "G2_smooth_shifted",
+        "degree": 1,
+        "ncells": 80,
+        "h": 0.0125,
+        "mass0": 1.0,
+        "mass_final": 0.9999999999998718,
+        "abs_drift": 1.2823075934420558e-13,
+        "rel_drift": 1.2823075934420558e-13,
+        "steps": 2400,
+        "seconds": 2.015
+      },
+      {
+        "case": "G2_smooth_shifted",
+        "degree": 1,
+        "ncells": 160,
+        "h": 0.00625,
+        "mass0": 1.0,
+        "mass_final": 0.9999999999997432,
+        "abs_drift": 2.567945855957987e-13,
+        "rel_drift": 2.567945855957987e-13,
+        "steps": 4800,
+        "seconds": 4.224
+      },
+      {
+        "case": "G2_square_limited",
+        "degree": 1,
+        "ncells": 40,
+        "h": 0.025,
+        "mass0": 0.5,
+        "mass_final": 0.49999999999998235,
+        "abs_drift": 1.765254609153999e-14,
+        "rel_drift": 3.530509218307998e-14,
+        "steps": 600,
+        "seconds": 1.2
+      },
+      {
+        "case": "G2_square_limited",
+        "degree": 1,
+        "ncells": 80,
+        "h": 0.0125,
+        "mass0": 0.5,
+        "mass_final": 0.49999999999996625,
+        "abs_drift": 3.375077994860476e-14,
+        "rel_drift": 6.750155989720952e-14,
+        "steps": 1200,
+        "seconds": 2.458
+      },
+      {
+        "case": "G2_square_limited",
+        "degree": 1,
+        "ncells": 160,
+        "h": 0.00625,
+        "mass0": 0.5,
+        "mass_final": 0.4999999999999378,
+        "abs_drift": 6.217248937900877e-14,
+        "rel_drift": 1.2434497875801753e-13,
+        "steps": 2400,
+        "seconds": 5.07
+      },
+      {
+        "case": "G2_square_limited",
+        "degree": 1,
+        "ncells": 320,
+        "h": 0.003125,
+        "mass0": 0.5,
+        "mass_final": 0.499999999999881,
+        "abs_drift": 1.1901590823981678e-13,
+        "rel_drift": 2.3803181647963356e-13,
+        "steps": 4800,
+        "seconds": 10.52
+      }
+    ],
+    "worst_rel_drift": 2.567945855957987e-13,
+    "gate": 0.01,
+    "pass": true
+  },
+  "environment": {
+    "device": "cpu",
+    "torch": "2.7.1",
+    "numpy": "2.4.6",
+    "python": "3.11.6",
+    "cpu": "loongarch64",
+    "torch_threads": 1
+  },
+  "wall_seconds": 0.0
+}
