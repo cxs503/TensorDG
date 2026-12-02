@@ -48,6 +48,11 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e ".[dev]"
       - run: pytest -q
+      # FEAT-OSS-INVENTORY-LBM method set: the registry is built from a tracked
+      # DB snapshot (docs/oss_solutions_lbm_source_rows.json); --check re-derives
+      # registry/MD/SQL and fails on any drift, so the OSS method set stays
+      # machine-verified on every push (no live DB needed on CI).
+      - run: python tools/build_oss_solutions_lbm.py --check
       - run: python -m benchmarks.linear_advection_1d --degree 1 --cells 20 40 80
       - run: python -m benchmarks.linear_advection_1d --degree 2 --cells 10 20 40 80 --output-dir /tmp/advection1d --max-relative-error 0.03
       - run: python -m benchmarks.linear_advection_2d --cells 24 --degree 1 --output-dir /tmp/advection2d
