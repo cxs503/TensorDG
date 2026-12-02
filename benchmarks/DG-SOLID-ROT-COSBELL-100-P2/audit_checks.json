@@ -1,0 +1,45 @@
+{
+  "mission_id": 29603,
+  "case": "DG-SOLID-ROT-COSBELL-100-P2",
+  "reference_checks": {
+    "self_anchor_max_abs_diff_T1": 1.4988010832439613e-15,
+    "self_anchor_grid": "2001x2001 on (0,1)^2",
+    "self_anchor_note": "exact solution at T=1 equals u0 to round-off: the reference u(T)=u(0) is proved numerically, not asserted",
+    "self_anchor_max_abs_diff_T037": 0.9999982882401792,
+    "bell_center_orbit_radius": 0.25,
+    "trajectory_radius_min": 0.1,
+    "trajectory_radius_max": 0.4,
+    "trajectory_inside_disk": true,
+    "trajectory_inside_square": true,
+    "disk_vs_square_margin": 0.04999999999999999,
+    "analytic_l1_mass_total": 336471.73239122133,
+    "analytic_l1_mass_in_disk": 336471.73239122133,
+    "analytic_coverage": 1.0,
+    "analytic_peak": 0.9999995718459184,
+    "analytic_peak_value_formula": "0.5*(1+cos(0)) = 1.0"
+  },
+  "independent_metrics": {
+    "shape_u1": [
+      100,
+      100,
+      7,
+      7
+    ],
+    "nq": 7,
+    "relative_l1_disk_independent": 0.0007278525699317504,
+    "relative_l1_global_independent": 0.0007280172889179618,
+    "absolute_l1_disk_independent": 1.529871307169832e-05,
+    "reference_l1_disk_independent": 0.02101897239042909,
+    "reference_l1_global_independent": 0.02101897239042909,
+    "peak_nodal_independent": 1.0000003428254176,
+    "peak_retention_independent": 1.0000003428254176,
+    "mass_numerical_independent": 0.02101897239042909,
+    "mass_analytic_independent": 0.02101897239042909,
+    "mass_drift_abs_independent": 0.0,
+    "mass_drift_rel_independent": 0.0,
+    "coverage_independent": 1.0,
+    "max_abs_diff_my_ref_vs_stored_uex": 0.0,
+    "max_abs_diff_u0_vs_my_ref_T1": 0.0002639583059678805
+  },
+  "fields_artifact": "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/runs_audit/n100p2/fields.npz"
+}

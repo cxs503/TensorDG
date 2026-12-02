@@ -1,0 +1,50 @@
+{
+  "mission_id": 29434,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "peak_retention": 1.0,
+    "global_mass_drift": 0.0,
+    "source": "LeVeque 2002 Ch.19 (self-anchored u(T=1)=u(0)); DOI 10.1017/cbo9780511791253"
+  },
+  "got": {
+    "disk_relative_l1_error": 0.0007279359460957146,
+    "peak_retention": 1.0000003428254176,
+    "global_mass_drift": 1.650626342481622e-16,
+    "disk_relative_l2_error": 0.0007120259440727658,
+    "global_relative_l1_error": 0.0007281005088526157,
+    "disk_coverage_of_l1": 1.0,
+    "projection_relative_l1_disk": 4.898335955849475e-05,
+    "steps": 6022,
+    "dt": 0.00016605778811026238,
+    "dofs": 90000,
+    "wall_s": 670.064
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0007279359460957146,
+    "peak_retention": 3.428254176096601e-07,
+    "global_mass_drift": 1.650626342481622e-16,
+    "note": "ref=0 quantities: |got-ref|/|ref| undefined; per the pre-registered gates the error quantity itself is bounded (L1 <= 0.05, mass <= 1e-12). Peak retention uses the plain relative error |got-1|/1."
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution",
+    "mass_drift_gate": 1e-12,
+    "source": "case.json tolerance block + pre-registered GATES in benchmarks/solid_body_rotation_case_pool.py (fixed before the declared-mesh run)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SOLID-ROT-COSBELL-100-P2/run.py",
+  "artifacts": [
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/case.json",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/run.py",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/runs/n100p2/results.json",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/runs/n100p2/fields.npz",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/runs/n50p2/results.json",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/verdict.json"
+  ],
+  "observed_orders": {
+    "p1_pair_16_to_32": 1.816882490963251,
+    "p2_pair_16_to_100": 2.5512497819321744
+  },
+  "notes": "Self-anchored reference verified: omega=2*pi => period T=1, u(T)=u(0) identically; no third-party solver needed. Gate metrics restricted to disk r=0.45 about (0.5,0.5) (contains the bell trajectory annulus r in [0.10,0.40]) because the rigid-rotation velocity is discontinuous across the periodic seam; disk coverage of the analytic L1 mass = 1.000000 (auditable). Code path validated bit-identical to the pre-registered driver benchmarks/solid_body_rotation_case_pool.py via run.py --selftest (25:2, same machine). Declared run: 6022 RK4 steps, dt=1.660578e-04, 90000 DOFs, 670.1 s wall on the cluster node. Design values of the case spec confirmed as-is (no corrections)."
+}
