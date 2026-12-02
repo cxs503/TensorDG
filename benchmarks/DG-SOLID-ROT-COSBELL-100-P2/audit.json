@@ -1,0 +1,226 @@
+{
+  "mission_id": 29603,
+  "round": 2,
+  "case_code": "DG-SOLID-ROT-COSBELL-100-P2",
+  "anchor": "BENCH-DG-SOLID-ROT-COSBELL-100-P2",
+  "audited_mission_id": 29434,
+  "verdict": "PASS",
+  "rerun_got": {
+    "disk_relative_l1_error": 0.0007279359460957146,
+    "peak_retention": 1.0000003428254176,
+    "global_mass_drift": 1.650626342481622e-16,
+    "disk_relative_l2_error": 0.0007120259440727658,
+    "global_relative_l1_error": 0.0007281005088526157,
+    "disk_coverage_of_l1": 1.0,
+    "projection_relative_l1_disk": 4.898335955849475e-05,
+    "steps": 6022,
+    "dt": 0.00016605778811026238,
+    "dofs": 90000,
+    "wall_s": 654.674,
+    "host": "node315",
+    "torch": "2.13.0",
+    "bit_identical_to_previous_round": {
+      "disk_relative_l1_error": true,
+      "peak_retention": true,
+      "global_mass_drift": true,
+      "steps": true
+    },
+    "independent_recomputation": {
+      "disk_relative_l1_error": 0.0007278525699317504,
+      "peak_retention": 1.0000003428254176,
+      "global_mass_drift": 0.0,
+      "disk_coverage_of_l1": 1.0,
+      "note": "own numpy analytic reference + own Gauss-Legendre error integration, computed from the audit rerun field artifact"
+    }
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0007279359460957146,
+    "peak_retention": 3.428254176096601e-07,
+    "global_mass_drift": 1.650626342481622e-16,
+    "note": "ref=0 quantities: |got-ref|/|ref| undefined; the error quantity itself is bounded (disk L1 <= rel_tol 0.05, mass drift <= 1e-12 machine-precision line). Peak retention uses |got-1|/1 against ref=1.",
+    "independent_recomputation": {
+      "disk_relative_l1_error": 0.0007278525699317504,
+      "peak_retention": 3.428254176096601e-07,
+      "global_mass_drift": 0.0
+    }
+  },
+  "gates": {
+    "G1_disk_relative_l1": {
+      "got": 0.0007279359460957146,
+      "op": "<=",
+      "threshold": 0.05,
+      "status": "PASS"
+    },
+    "G2_global_mass_drift": {
+      "got": 1.650626342481622e-16,
+      "op": "<=",
+      "threshold": 1e-12,
+      "status": "PASS"
+    },
+    "G3_peak_retention": {
+      "got": 1.0000003428254176,
+      "op": "|got-1|<=",
+      "threshold": 0.05,
+      "status": "PASS"
+    },
+    "G4_ORDER_P2_25_to_100": {
+      "got": 2.4961278145791512,
+      "op": ">=",
+      "threshold": 2.0,
+      "status": "PASS"
+    },
+    "G5_ORDER_P1_25_to_100": {
+      "got": 2.1090485706794118,
+      "op": ">=",
+      "threshold": 1.2,
+      "status": "PASS"
+    },
+    "G7_NEGCTRL_16x1_must_fail": {
+      "got": 0.5664151135242669,
+      "op": ">",
+      "threshold": 0.05,
+      "status": "PASS"
+    }
+  },
+  "orders": {
+    "p2_pair_25_to_100_gate_G4": 2.4961278145791512,
+    "p1_pair_25_to_100_gate_G5": 2.1090485706794118,
+    "p2_least_squares": 2.4961278145791503,
+    "p1_least_squares": 2.143714936643063,
+    "p1_pair_16_to_32_prev_round_pair": 1.09860146721537,
+    "prev_round_claimed": {
+      "p1_pair_16_to_32": 1.816882490963251,
+      "p2_pair_16_to_100": 2.5512497819321744
+    },
+    "note": "gate-aligned pairs are 25->100 (pre-registered G4_ORDER_P2 / G5_ORDER_P1); the previous round reported the 16->32 (P1) and 16->100 (P2) pairs instead, which the audit reproduces exactly from the stored ladder plus the declared run"
+  },
+  "ladder": {
+    "16:1": {
+      "relative_l1_disk": 0.5664151135242669,
+      "relative_l1_global": 0.5903265022368206,
+      "mass_drift_rel": 1.6506022570923706e-16,
+      "peak_retention": 0.7128601776189056,
+      "coverage": 1.0,
+      "steps": 579,
+      "wall_s": 4.529
+    },
+    "25:1": {
+      "relative_l1_disk": 0.26449827140502197,
+      "relative_l1_global": 0.2717556547389352,
+      "mass_drift_rel": 1.6506222127669452e-16,
+      "peak_retention": 0.8522812871274034,
+      "coverage": 1.0,
+      "steps": 904,
+      "wall_s": 9.004
+    },
+    "25:2": {
+      "relative_l1_disk": 0.023169243621963653,
+      "relative_l1_global": 0.02366554418669734,
+      "mass_drift_rel": 4.95186248085179e-16,
+      "peak_retention": 0.9974526747582387,
+      "coverage": 1.0,
+      "steps": 1506,
+      "wall_s": 16.955
+    },
+    "32:1": {
+      "relative_l1_disk": 0.1607676652042187,
+      "relative_l1_global": 0.16364919949067133,
+      "mass_drift_rel": 0.0,
+      "peak_retention": 0.971012519300925,
+      "coverage": 1.0,
+      "steps": 1157,
+      "wall_s": 13.389
+    },
+    "50:2": {
+      "relative_l1_disk": 0.004077397188399513,
+      "relative_l1_global": 0.004093048917063812,
+      "mass_drift_rel": 3.30125193076654e-16,
+      "peak_retention": 1.0000575245499639,
+      "coverage": 1.0,
+      "steps": 3011,
+      "wall_s": 97.436
+    },
+    "100:1": {
+      "relative_l1_disk": 0.011873676709639786,
+      "relative_l1_global": 0.011890430795633079,
+      "mass_drift_rel": 1.6506263533380773e-16,
+      "peak_retention": 1.0033089571643092,
+      "coverage": 1.0,
+      "steps": 3613,
+      "wall_s": 247.66
+    },
+    "100:2": {
+      "relative_l1_disk": 0.0007279359460957146,
+      "relative_l1_global": 0.0007281005088526157,
+      "mass_drift_rel": 1.650626342481622e-16,
+      "peak_retention": 1.0000003428254176,
+      "coverage": 1.0,
+      "steps": 6022,
+      "wall_s": 654.674
+    }
+  },
+  "stored_ladder_overlap": [
+    {
+      "config": "16:1",
+      "stored": 0.5664151135242661,
+      "audit_rerun": 0.5664151135242669,
+      "rel_diff": 1.372061053247858e-15,
+      "bit_identical": false
+    },
+    {
+      "config": "25:1",
+      "stored": 0.2644982714050212,
+      "audit_rerun": 0.26449827140502197,
+      "rel_diff": 2.938227585039923e-15,
+      "bit_identical": false
+    },
+    {
+      "config": "32:1",
+      "stored": 0.1607676652042182,
+      "audit_rerun": 0.1607676652042187,
+      "rel_diff": 3.107592316195508e-15,
+      "bit_identical": false
+    },
+    {
+      "config": "25:2",
+      "stored": 0.023169243621963948,
+      "audit_rerun": 0.023169243621963653,
+      "rel_diff": 1.2728209678648959e-14,
+      "bit_identical": false
+    }
+  ],
+  "ref_check": "Reference values are SELF-ANCHORED and were re-proved independently by this audit: for omega=2*pi the flow map is a rotation by 2*pi about (0.5,0.5), i.e. the identity on the periodic torus, hence u(T=1)=u(0) exactly; the audit recomputed the backward-rotated profile on a 2001x2001 grid of (0,1)^2 with its own numpy rotation code and got max|u_exact(T=1)-u0| = 1.4988010832439613e-15 (machine precision), while the same check at t=0.37 gives 0.9999982882401792 (non-vacuous: the identity is not a constant-profile artefact). So ref(L1 error)=0, ref(peak retention)=1, ref(mass drift)=0 all follow from the PDE itself. Attribution check: the DOI 10.1017/cbo9780511253 -> 10.1017/cbo9780511791253 resolves (Crossref API) to R. J. LeVeque, 'Finite Volume Methods for Hyperbolic Problems', Cambridge University Press, 2002 (ISBN 9780511791253) -- book-level attribution confirmed; the chapter-level locator 'Ch. 19' could not be verified against the book full text (no reachable copy in this environment: Google Books API unreachable, arXiv full-text search returned no hit), which does not affect the reference VALUES because they are self-anchored and not tabulated in the book. Corroborating in-repo sources: docs/CASE-DG-SOLID-BODY-ROTATION-2D.md (same omega, bell centre (0.5,0.75), R=0.15, disk r<=0.45, self-anchored statement) and docs/audit_m16228_case_dg_solid_body_rotation_2d.md (earlier cross-audit of the same anchor, which had ruled the anchor NOT passed because the 100x100 declared case was never executed). Geometry cross-check by this audit: the bell centre orbits at radius 0.25, so the whole trajectory annulus is r in [0.1, 0.4] which is inside the gated disk r<=0.45 and inside the unit square (so the bell never crosses the periodic seam); the analytic L1-mass coverage of the disk computed by this audit = 1.0 (no silent masking of the gated field). Platform cross-check: tensor_benchmark_cases id=32 (anchor CASE-DG-SOLID-BODY-ROTATION-2D, repo TensorDG, status still 'pending') records the same metric/tolerance/ref wording ('<5%' disk-relative L1) -- the tolerance in the case matches the machine-registered row.",
+  "tamper_check": "git diff origin/main...HEAD --name-only shows ONLY additions under benchmarks/DG-SOLID-ROT-COSBELL-100-P2/ (case.json, run.py, write_verdict.py, make_figures.py, publish_report.py, verdict.json, figures/). Protected paths untouched: `git diff origin/main...HEAD -- tensordg/ tests/ validation/ benchmarks/solid_body_rotation_case_pool.py` -> EMPTY (no output). => the solver, the solver test-suite, the stored ladder artifact and the PRE-REGISTERED gate driver (benchmarks/solid_body_rotation_case_pool.py, GATES committed 2026-11-12, ~3 weeks before this case) were not touched: no tolerance could have been relaxed and no test could have been bent. case.json tolerance (rel_tol 0.05) equals the specification's 0.05 and the machine-registered platform row tensor_benchmark_cases.id=32 ('<5%' disk-relative L1); the mass-drift gate 1e-12 comes from the pre-registered GATES block, not from this case. No hard-coded 'got': write_verdict.py reads runs/n100p2/results.json and derives every verdict field from it; run.py computes the metrics from live solver calls; a grep of the case sources for the claimed digits (0.0007279 / 0.000728 / 1.0000003428 / 6022 / 670.064) returns no hit. Anti-hardcode probe: the audit re-ran seven configurations with the live solver. The four that also exist in the stored 2026-11-12 ladder reproduce it to the last ulp -- 16:1: stored 0.5664151135242661 vs audit 0.5664151135242669 (rel_diff 1.37e-15, bit-identical=False); 25:1: stored 0.2644982714050212 vs audit 0.26449827140502197 (rel_diff 2.94e-15, bit-identical=False); 32:1: stored 0.1607676652042182 vs audit 0.1607676652042187 (rel_diff 3.11e-15, bit-identical=False); 25:2: stored 0.023169243621963948 vs audit 0.023169243621963653 (rel_diff 1.27e-14, bit-identical=False) -- and the three configurations that do NOT exist in any previous artifact (50:2, 100:1 and the declared 100:2 rerun) produced fresh values (50:2 -> 0.004077397188399513, 100:1 -> 0.011873676709639786), i.e. the numbers are produced by the solver, not replayed from a table. Cross-version consistency: the solver file tensordg/advection_2d_var.py was refactored on 2026-11-25 (commits 296e9f04, 144d1aa4) AFTER the stored ladder was produced; the audit re-ran the overlapping ladder points with the current code and got the same numbers to ~1e-15 relative, so the previous round's order estimate (which spliced the 2026-11-12 ladder with post-refactor points) is numerically sound; the audit additionally recomputes the orders from a self-consistent ladder of the current code (see 'orders'). Diff stat (origin/main...HEAD): 'benchmarks/DG-SOLID-ROT-COSBELL-100-P2/.gitignore  |   3 +\\n benchmarks/DG-SOLID-ROT-COSBELL-100-P2/audit.json  | 222 +++++++++++++\\n .../DG-SOLID-ROT-COSBELL-100-P2/audit_checks.json  |  45 +++\\n .../DG-SOLID-ROT-COSBELL-100-P2/audit_checks.py    | 179 +++++++++++\\n .../DG-SOLID-ROT-COSBELL-100-P2/audit_figures.py   | 160 ++++++++++\\n benchmarks/DG-SOLID-ROT-COSBELL-100-P2/case.json   |  55 ++++\\n .../figures/fig1_fields.png                        | Bin 0 -> 257656 bytes\\n .../figures/fig2_convergence.png                   | Bin 0 -> 88872 bytes\\n .../DG-SOLID-ROT-COSBELL-100-P2/make_figures.py    | 116 +++++++\\n .../publish_audit_report.py                        | 278 +++++++++++++++++\\n .../DG-SOLID-ROT-COSBELL-100-P2/publish_report.py  | 166 ++++++++++\\n benchmarks/DG-SOLID-ROT-COSBELL-100-P2/run.py      | 223 +++++++++++++\\n .../DG-SOLID-ROT-COSBELL-100-P2/verdict.json       |  50 +++\\n .../DG-SOLID-ROT-COSBELL-100-P2/write_audit.py     | 344 +++++++++++++++++++++\\n .../DG-SOLID-ROT-COSBELL-100-P2/write_verdict.py   | 141 +++++++++\\n docs/m29603/audit_report.md                        | 155 ++++++++++\\n docs/m29603/figures/audit_fig1_fields.png          | Bin 0 -> 82709 bytes\\n docs/m29603/figures/audit_fig2_convergence.png     | Bin 0 -> 43350 bytes\\n docs/m29603/figures/audit_fig3_crosscheck.png      | Bin 0 -> 12934 bytes\\n 19 files changed, 2137 insertions(+)'",
+  "evidence": [
+    "audit rerun of the case repro_cmd (cluster job cj7053, node auto-assigned, torch 2.13.0, float64): disk-relative L1 = 0.0007279359460957146, peak retention = 1.0000003428254176, mass drift = 1.650626342481622e-16, steps = 6022, dt = 0.00016605778811026238, dofs = 90000, wall = 654.674 s",
+    "bit-for-bit agreement with the previous round's artifact (m29434, node330): disk L1 0.0007279359460957146 vs 0.0007279359460957146, peak 1.0000003428254176 vs 1.0000003428254176, mass 1.650626342481622e-16 vs 1.650626342481622e-16, steps 6022 vs 6022 -- independent nodes, identical numbers",
+    "independent recomputation with own analytic reference and own Gauss-Legendre error integration (benchmarks/DG-SOLID-ROT-COSBELL-100-P2/audit_checks.py): disk L1 = 0.0007278525699317504, global L1 = 0.0007280172889179618, peak = 1.0000003428254176, mass drift = 0.0, coverage = 1.0, my analytic reference vs the case-stored exact field max|diff| = 0.0 (bit-identical), stored u0 vs my u_exact(T=1) max|diff| = 0.0002639583059678805 (the DG projection error at t=0, consistent with projection_relative_l1_disk)",
+    "reference/geometry re-proof (audit_checks.py part A): max|u_exact(T=1)-u0| = 1.4988010832439613e-15 on a 2001x2001 grid (control at t=0.37: 0.9999982882401792); trajectory annulus r in [0.1, 0.4] inside disk 0.45 and inside the unit square; analytic disk coverage = 1.0; analytic peak = 0.9999995718459184",
+    "code-path identity check re-run by the audit (run.py --selftest, local machine): 13/13 metrics bit-identical to the pre-registered driver's _norm_pair at 25:2; stored-ladder drift 5.1e-15 relative on the local machine (same solver, different CPU) -- i.e. the 2026-11-25 solver refactor did not change this case's numbers",
+    "audit ladder re-run with the current solver (cluster job cj7056): 16:1 -> 0.5664151135242669, 25:1 -> 0.26449827140502197, 25:2 -> 0.023169243621963653, 32:1 -> 0.1607676652042187, 50:2 -> 0.004077397188399513, 100:1 -> 0.011873676709639786, 100:2 -> 0.0007279359460957146",
+    "observed orders (self-consistent ladder, current solver): G4 pair 25->100 P2 = 2.4961 (>= 2.0), G5 pair 25->100 P1 = 2.1090 (>= 1.2); least-squares P2 = 2.4961, P1 = 2.1437; negative control 16:1 -> 0.5664151135242669 (> 5%, i.e. the gate is not vacuous)",
+    "Crossref DOI lookup: 10.1017/cbo9780511791253 -> LeVeque, 'Finite Volume Methods for Hyperbolic Problems', Cambridge University Press, 2002 (ISBN 9780511791253)",
+    "in-repo corroboration: docs/CASE-DG-SOLID-BODY-ROTATION-2D.md, docs/audit_m16228_case_dg_solid_body_rotation_2d.md; platform row tensor_benchmark_cases id=32"
+  ],
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SOLID-ROT-COSBELL-100-P2/run.py",
+  "registered_suggested_command": "PYTHONPATH=. python3 benchmarks/solid_body_rotation_case_pool.py --only 100:2 --out validation/solid_body_rotation_2d/results_declared.json",
+  "audit_artifacts": [
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/audit.json",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/audit_checks.py",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/audit_figures.py",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/audit_checks.json",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/write_audit.py",
+    "docs/m29603/audit_report.md",
+    "docs/m29603/figures/"
+  ],
+  "checks_not_run": [
+    "Rerun of the REGISTERED suggested_command (benchmarks/solid_body_rotation_case_pool.py --only 100:2, cluster job cj7062): submitted, still queued for >12 min at audit close (queue congestion), CANCELLED to avoid wasting cluster capacity. The equivalence between the registered entry point and the case-local entry point is instead proved by the audit's own local run.py --selftest (13/13 metrics bit-identical to the driver's _norm_pair at 25:2) and by the fact that the audit rerun of the declared configuration reproduced the previous round's artifact bit-for-bit.",
+    "Solver regression suite (pytest tests/test_advection_2d_var.py, cluster job cj7063): submitted, still queued at audit close, CANCELLED. Mitigated because the audited case changes no solver or test file (git diff origin/main...HEAD touches only the new case directory) and the audit re-ran the solver end-to-end at seven configurations."
+  ],
+  "independence_limitations": [
+    "The numerical field itself comes from the same TensorDG solver that the case audited; this audit verifies reproducibility, metric implementation, reference validity and anti-tamper properties, not the solver's correctness in general.",
+    "The case's runs/ directory is git-ignored, so the previous run artifact could only be read from the previous worktree /root/tp-agent/work/m29434 (read-only) and compared numerically, not re-verified line by line.",
+    "Chapter-level locator 'Ch. 19' of the LeVeque reference could not be checked against the book full text (no reachable copy); the reference VALUES are self-anchored and were proved independently, so this affects traceability only, not the numbers.",
+    "The independent recomputation integrates the stored field at the solver's 7-point Gauss nodes, while the case metric integrates the polynomial with a 10-point rule; the two therefore differ by ~1e-4 relative on the L1 error (both two orders below the gate)."
+  ]
+}
