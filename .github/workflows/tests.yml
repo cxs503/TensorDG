@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: [self-hosted, linux]
+    runs-on: ubuntu-24.04
     # A hung job must fail instead of holding one of the two pool runners for
     # hours (the hosted run of main@558f03f took 95 min end to end).
     timeout-minutes: 120
@@ -41,7 +41,11 @@ jobs:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - run: python -m pip install --upgrade pip
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e ".[dev]"
       - run: pytest -q
       - run: python -m benchmarks.linear_advection_1d --degree 1 --cells 20 40 80
