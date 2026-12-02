@@ -1,0 +1,272 @@
+{
+  "levels": [
+    800,
+    1600,
+    3200,
+    6400
+  ],
+  "differences": [
+    {
+      "levels": [
+        800,
+        1600
+      ],
+      "rel_l1": 0.0023083911384330436,
+      "rel_l1_percent": 0.23083911384330436
+    },
+    {
+      "levels": [
+        1600,
+        3200
+      ],
+      "rel_l1": 0.0009489332553025006,
+      "rel_l1_percent": 0.09489332553025007
+    },
+    {
+      "levels": [
+        3200,
+        6400
+      ],
+      "rel_l1": 0.0004197620469091096,
+      "rel_l1_percent": 0.041976204690910957
+    }
+  ],
+  "orders": [
+    {
+      "levels": [
+        800,
+        1600,
+        3200
+      ],
+      "observed_order": 1.2825091761164593
+    },
+    {
+      "levels": [
+        1600,
+        3200,
+        6400
+      ],
+      "observed_order": 1.1767348864087728
+    }
+  ],
+  "observed_order_used": 1.1767348864087728,
+  "gci_finest_fraction": 0.00041621731594270855,
+  "gci_finest_percent": 0.04162173159427086,
+  "extrapolation_displacement_percent": 0.09153095606262514,
+  "reference_ncells": 3200,
+  "dg_legs": [
+    {
+      "rel_l1_percent": 2.448435747293259,
+      "rel_l2_percent": 5.2477912581577355,
+      "windows_percent": {
+        "whole": 2.448435747293259,
+        "plateau": 2.5626365026674735e-05,
+        "preshock_sine": 0.0004459715964264371,
+        "entropy_zone": 3.628455509794245
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 51.03128505413481,
+      "rho_min": 0.8009168551548311,
+      "rho_max": 4.131403521676252,
+      "configuration": "DG P1 N=200 CFL=0.4",
+      "degree": 1,
+      "ncells": 200,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n200_p1.npz"
+    },
+    {
+      "rel_l1_percent": 1.5454910731182592,
+      "rel_l2_percent": 3.6405312730892065,
+      "windows_percent": {
+        "whole": 1.5454910731182592,
+        "plateau": 8.614364412779854e-08,
+        "preshock_sine": 4.624775533836563e-05,
+        "entropy_zone": 2.290370861627997
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 69.09017853763481,
+      "rho_min": 0.8001302136977131,
+      "rho_max": 4.346179002567964,
+      "configuration": "DG P1 N=400 CFL=0.4",
+      "degree": 1,
+      "ncells": 400,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n400_p1.npz"
+    },
+    {
+      "rel_l1_percent": 0.580253569169223,
+      "rel_l2_percent": 1.4904772174539724,
+      "windows_percent": {
+        "whole": 0.580253569169223,
+        "plateau": 2.244707423154404e-11,
+        "preshock_sine": 4.625037785671845e-05,
+        "entropy_zone": 0.859914889391102
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 88.39492861661554,
+      "rho_min": 0.8000331706044853,
+      "rho_max": 4.56772480164174,
+      "configuration": "DG P1 N=800 CFL=0.4",
+      "degree": 1,
+      "ncells": 800,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n800_p1.npz"
+    },
+    {
+      "rel_l1_percent": 2.4130979574908964,
+      "rel_l2_percent": 5.218572351113111,
+      "windows_percent": {
+        "whole": 2.4130979574908964,
+        "plateau": 2.629656208318236e-06,
+        "preshock_sine": 0.0004887664268432911,
+        "entropy_zone": 3.5760894238070495
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 51.738040850182074,
+      "rho_min": 0.8009168551536785,
+      "rho_max": 4.137633806801094,
+      "configuration": "DG P2 N=200 CFL=0.4",
+      "degree": 2,
+      "ncells": 200,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n200_p2.npz"
+    },
+    {
+      "rel_l1_percent": 1.5137710561353854,
+      "rel_l2_percent": 3.5925801005271034,
+      "windows_percent": {
+        "whole": 1.5137710561353854,
+        "plateau": 5.312372700794977e-08,
+        "preshock_sine": 4.625761161734801e-05,
+        "entropy_zone": 2.2433626611502535
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 69.72457887729229,
+      "rho_min": 0.8001302136935136,
+      "rho_max": 4.354034921472549,
+      "configuration": "DG P2 N=400 CFL=0.4",
+      "degree": 2,
+      "ncells": 400,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n400_p2.npz"
+    },
+    {
+      "rel_l1_percent": 0.5642338520068497,
+      "rel_l2_percent": 1.4500733016686573,
+      "windows_percent": {
+        "whole": 0.5642338520068497,
+        "plateau": 4.2808422076368105e-07,
+        "preshock_sine": 4.625064948008144e-05,
+        "entropy_zone": 0.8361739422504406
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 88.71532295986302,
+      "rho_min": 0.8000331706005877,
+      "rho_max": 4.571212511381567,
+      "configuration": "DG P2 N=800 CFL=0.4",
+      "degree": 2,
+      "ncells": 800,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n800_p2.npz"
+    },
+    {
+      "rel_l1_percent": 2.419341113003779,
+      "rel_l2_percent": 5.237438134296621,
+      "windows_percent": {
+        "whole": 2.419341113003779,
+        "plateau": 0.001509836025356824,
+        "preshock_sine": 0.0004797242712500955,
+        "entropy_zone": 3.584788402687142
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 51.613177739924424,
+      "rho_min": 0.8009168249968912,
+      "rho_max": 4.139073805625976,
+      "configuration": "DG P3 N=200 CFL=0.4",
+      "degree": 3,
+      "ncells": 200,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n200_p3.npz"
+    },
+    {
+      "rel_l1_percent": 1.520547428157471,
+      "rel_l2_percent": 3.5886896395244476,
+      "windows_percent": {
+        "whole": 1.520547428157471,
+        "plateau": 0.023957463707417758,
+        "preshock_sine": 5.951683210875566e-05,
+        "entropy_zone": 2.244593727045115
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 69.58905143685058,
+      "rho_min": 0.8001297238516635,
+      "rho_max": 4.355583563037874,
+      "configuration": "DG P3 N=400 CFL=0.4",
+      "degree": 3,
+      "ncells": 400,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n400_p3.npz"
+    },
+    {
+      "rel_l1_percent": 0.6647450421181312,
+      "rel_l2_percent": 1.4582736946390233,
+      "windows_percent": {
+        "whole": 0.6647450421181312,
+        "plateau": 0.38188419071689117,
+        "preshock_sine": 0.00033392846400191403,
+        "entropy_zone": 0.8446664500675318
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 86.70509915763738,
+      "rho_min": 0.8000330820509699,
+      "rho_max": 4.572904852822238,
+      "configuration": "DG P3 N=800 CFL=0.4",
+      "degree": 3,
+      "ncells": 800,
+      "cfl": 0.4,
+      "file": "dg_cfl0p4_limweno_n800_p3.npz"
+    },
+    {
+      "rel_l1_percent": 1.5171656768803217,
+      "rel_l2_percent": 3.597467527508342,
+      "windows_percent": {
+        "whole": 1.5171656768803217,
+        "plateau": 3.0666754254441326e-08,
+        "preshock_sine": 4.6257826301908e-05,
+        "entropy_zone": 2.2483934059690327
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 69.65668646239357,
+      "rho_min": 0.8001302136962024,
+      "rho_max": 4.353126378645361,
+      "configuration": "DG P2 N=400 CFL=0.1",
+      "degree": 2,
+      "ncells": 400,
+      "cfl": 0.1,
+      "file": "dg_cfl0p1_limweno_n400_p2.npz"
+    },
+    {
+      "rel_l1_percent": 1.5156332600080202,
+      "rel_l2_percent": 3.59453333896632,
+      "windows_percent": {
+        "whole": 1.5156332600080202,
+        "plateau": 4.250682296737452e-08,
+        "preshock_sine": 4.625779471279061e-05,
+        "entropy_zone": 2.2461224010555934
+      },
+      "passes_5pct": true,
+      "margin_percent_of_gate": 69.68733479983959,
+      "rho_min": 0.800130213695378,
+      "rho_max": 4.353447037413983,
+      "configuration": "DG P2 N=400 CFL=0.2",
+      "degree": 2,
+      "ncells": 400,
+      "cfl": 0.2,
+      "file": "dg_cfl0p2_limweno_n400_p2.npz"
+    }
+  ],
+  "tolerance_percent": 5.0,
+  "fs_gci": 1.25,
+  "all_legs_pass": true,
+  "missing_legs": []
+}

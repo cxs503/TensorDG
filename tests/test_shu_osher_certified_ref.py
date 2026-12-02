@@ -149,3 +149,37 @@ def test_committed_certified_bundle_matches_a_fresh_recomputation(tmp_path):
     with np.load(out / "certified_reference.npz") as a, \
             np.load(shipped_json.parent / "certified_reference.npz") as b:
         assert np.allclose(a["rho_certified"], b["rho_certified"], rtol=0.0, atol=1e-14)
+
+# ------------------------------------- committed certified artifacts (m29395)
+CERT = (Path(__file__).resolve().parents[1] / "validation" / "repro_shu_osher"
+        / "artifacts" / "certified")
+
+
+def test_committed_certified_artifact_matches_recomputation():
+    """The committed certified_reference.json must equal a fresh recomputation
+    from the committed raw ladder (drift guard, rework round 2)."""
+    study = json.loads((CERT / "certified_reference.json").read_text())
+    fresh = cr.convergence_study(cr.load_fv_levels(RAW))
+    assert study["levels"] == fresh["levels"]
+    assert study["observed_order_used"] == pytest.approx(
+        fresh["observed_order_used"], rel=1e-12)
+    assert study["gci_finest_percent"] == pytest.approx(
+        fresh["gci_finest_percent"], rel=1e-12)
+    for a, b in zip(study["differences"], fresh["differences"]):
+        assert a["rel_l1_percent"] == pytest.approx(b["rel_l1_percent"], rel=1e-12)
+
+
+def test_committed_certified_artifact_satisfies_gate_criteria():
+    """Gate criteria on the committed artifact: U/tau <= 1/3, every DG leg
+    under the 5 % case gate and the 15 % owner line, admissible profile."""
+    study = json.loads((CERT / "certified_reference.json").read_text())
+    assert study["gci_finest_percent"] / study["tolerance_percent"] <= 1.0 / 3.0
+    legs = [l for l in study["dg_legs"] if "missing" not in l]
+    assert legs
+    assert all(l["rel_l1_percent"] < 5.0 for l in legs)
+    assert all(l["rel_l1_percent"] < 15.0 for l in legs)
+    with np.load(CERT / "certified_reference.npz") as d:
+        rho = np.asarray(d["rho_certified"])
+        x = np.asarray(d["x"])
+    assert x.shape == rho.shape
+    assert np.all(rho > 0.0)
