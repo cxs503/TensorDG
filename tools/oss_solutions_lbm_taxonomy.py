@@ -205,7 +205,7 @@ FP = [
          sel=[("Maarten-vd-Sande/lbm", "bitflag-neighbour-mask")]),
     dict(id="LBM-FP-38", cat="freesurface", name="稀疏/多孔 list-based 组织",
          why="只迭代流体节点的三种组织（list-based AoS / 子链表 / 邻接表）",
-         sel=[("lssfau/lbmpy", "sparse-list-based-aos-lbm"),
+         sel=[("lssfau/lbmpy", "sparse-list-based-aos-lbm", "NEW:稀疏"),
               ("lssfau/walberla", "list-based-sparse-lbm-plus-permeability"),
               ("sorush-khajepor/listLBM", "sparse-sublist-neighbor-list")]),
     dict(id="LBM-FP-39", cat="freesurface", name="部分饱和多孔（PSB / 部分 bounce-back）",

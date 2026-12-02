@@ -19,8 +19,8 @@ import oss_solutions_lbm_taxonomy as T  # noqa: E402
 
 REG_PATH = ROOT / "docs" / "oss_solutions_lbm_registry.json"
 MD_PATH = ROOT / "docs" / "OSS-SOLUTIONS-LBM.md"
-SQL_PATH = ROOT / "artifacts" / "oss_solutions_lbm" / "insert.sql"
-ROWS_PATH = ROOT / "artifacts" / "oss_solutions_lbm" / "source_rows.json"
+SQL_PATH = ROOT / "docs" / "oss_solutions_lbm_insert.sql"
+ROWS_PATH = ROOT / "docs" / "oss_solutions_lbm_source_rows.json"
 
 
 def _reg():

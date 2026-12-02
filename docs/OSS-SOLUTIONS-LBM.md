@@ -6,17 +6,17 @@
 
 LBM 是本生态中唯一已有「24+ 开源项目代码级盘点」的求解器域（波 1 落 `oss_inventory`）；但条目按各任务当时的锚点散落，同一功能点（如插值 bounce-back）的实现分散在 pylbm / lettuce / LUMA 三个仓的不同 slug 下，开发单开工前无法一眼看到「这个功能点别人怎么做的、指针在哪、能不能搬」。本波把这批条目按 **LBM 功能点**重新归集，形成可直接检索的实现方式集，并经 PANORAMA 每单注入全员可用。
 
-- 归集范围：`oss_solutions` 全量 **294** 条快照（sha256 `ab99ec48adf5ee87…`）→ 选出 **162** 条作为方式集条目（solution 155 + 反例 7）
+- 归集范围：`oss_solutions` 全量 **458** 条快照（sha256 `359fac4c2e2dbf9e…`）→ 选出 **162** 条作为方式集条目（solution 155 + 反例 7）
 - 覆盖仓库：inventory 33 仓中 **24** 仓被引用，方式集共涉及 **24** 个上游仓
 - 功能点：**96** 个（验收门槛 ≥40）
 
 ## 2. 怎么做的（方法 / 流程 / 工具链）
 
-1. **快照**：`--dump` 用 psql 把 `oss_solutions` / `oss_inventory` 全量导出为 `artifacts/oss_solutions_lbm/source_rows.json` / `artifacts/oss_solutions_lbm/source_inventory.json`，sha256 入册。
+1. **快照**：`--dump` 用 psql 把 `oss_solutions` / `oss_inventory` 全量导出为 `docs/oss_solutions_lbm_source_rows.json` / `docs/oss_solutions_lbm_source_inventory.json`，sha256 入册。
 2. **归集判据（人工层，只此一处）**：`tools/oss_solutions_lbm_taxonomy.py` 定义 96 个规范功能点（10 类）+ 每条目对应的源行选择器 `(repo, tag 子串)`；选择器必须唯一命中 1 行，否则构建直接失败。
 3. **零手抄提取**：`upstream_ref` 由正则从源行 `files` 字段提取 `path:line`；`migration_level` 由 `transfer` 字段前缀程序化分类（direct/adapt/reference/none）；`method`/`files`/`transfer` 原样保留。
 4. **指针探测（可选）**：`--probe-list` 输出待验指针，`tools/probe_oss_pointers.py` 在计算节点按仓浅克隆并回读 `path:line` 的真实行内容，结果写入 `artifacts/oss_solutions_lbm/pointer_probe.json` 后被本脚本并入条目。
-5. **入库注入**：`artifacts/oss_solutions_lbm/insert.sql` 以 feature_slug=FEAT-OSS-INVENTORY-LBM 写入 `oss_solutions`；PANORAMA 的「开源实现方式集」表按 feature_slug 聚合，因此本方式集自动对全员可见（开发单开工前可 `SELECT * FROM oss_solutions WHERE feature_slug='FEAT-OSS-INVENTORY-LBM'`）。
+5. **入库注入**：`docs/oss_solutions_lbm_insert.sql` 以 feature_slug=FEAT-OSS-INVENTORY-LBM 写入 `oss_solutions`；PANORAMA 的「开源实现方式集」表按 feature_slug 聚合，因此本方式集自动对全员可见（开发单开工前可 `SELECT * FROM oss_solutions WHERE feature_slug='FEAT-OSS-INVENTORY-LBM'`）。
 6. **校验**：`tests/test_oss_solutions_lbm_registry.py` 断言规模、指针格式、选区唯一性、迁移级别枚举、统计自洽、再生一致。
 
 ## 3. 计算结果（由注册表程序化渲染）

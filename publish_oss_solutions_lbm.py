@@ -122,7 +122,7 @@ def md_report() -> str:
     L.append("3. 程序化提取：`upstream_ref` 由正则从源行 `files` 抽出 `path:line`；`migration_level` 由 "
              "`transfer` 前缀分类（direct/adapt/reference/none）；`method`/`files`/`transfer` **逐字保留**。")
     L.append("4. 产物：`docs/oss_solutions_lbm_registry.json`（注册表）+ `docs/OSS-SOLUTIONS-LBM.md`（对照报告）"
-             "+ `artifacts/oss_solutions_lbm/insert.sql`（入库注入，`feature_slug=FEAT-OSS-INVENTORY-LBM`）。")
+             "+ `docs/oss_solutions_lbm_insert.sql`（入库注入，`feature_slug=FEAT-OSS-INVENTORY-LBM`）。")
     L.append("5. 校验：`tests/test_oss_solutions_lbm_registry.py` 13 项断言（规模、选区唯一、逐字一致、"
              "指针格式、迁移级别枚举、统计自洽、SQL 字段数、再生确定性）。")
     L.append("6. 注入：SQL 已执行，`oss_solutions` 中 `feature_slug='FEAT-OSS-INVENTORY-LBM'` 现有 "
@@ -170,7 +170,10 @@ def md_report() -> str:
     L.append("")
     L.append("## ⑥ 误差判定")
     L.append("")
-    L.append("本任务为代码级盘点，没有物理量基准，故按机械可验指标逐项判定（不宣称无意义的物理误差）：")
+    L.append("本任务为代码级盘点，没有物理量基准，故按机械可验指标逐项判定（不宣称无意义的物理误差）；"
+             "同时已把锚点量化验收注册为 `tensor_benchmark_cases` 基准 case "
+             "（anchor_slug=FEAT-OSS-INVENTORY-LBM, case=registry_scale_acceptance, "
+             "ref=feature_ledger 验收门槛, got=注册表实测, 由 pytest 规模断言机器复核）：")
     L.append("")
     L.append("| 指标 | 目标 | 实测 | 是否达标 |")
     L.append("|---|---|---|---|")

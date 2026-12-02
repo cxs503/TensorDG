@@ -10,7 +10,7 @@ Wave-1 of the anchor put 33 LBM repositories into the platform table
 Design rules (no hand-typed evidence):
 
 * every entry is *selected* from existing ``oss_solutions`` rows (snapshot
-  ``artifacts/oss_solutions_lbm/source_rows.json``); ``method``/``files``/
+  ``docs/oss_solutions_lbm_source_rows.json``); ``method``/``files``/
   ``transfer`` are copied **verbatim**, so this tool never invents a pointer;
 * ``upstream_ref`` (``path:line``) is extracted mechanically from the row's
   ``files`` field, raw string preserved for audit;
@@ -42,13 +42,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 import oss_solutions_lbm_taxonomy as T  # noqa: E402
 
 ART = ROOT / "artifacts" / "oss_solutions_lbm"
-SRC_ROWS = ART / "source_rows.json"
-SRC_INV = ART / "source_inventory.json"
+# Source snapshots and the SQL insert are *tracked* deliverables (docs/): a
+# fresh clone must be able to re-verify the registry without a live DB, so the
+# snapshot that the registry is built from ships with the repo.  Only the
+# optional pointer-probe files (run-time, network-dependent) stay in artifacts/.
+SRC_ROWS = ROOT / "docs" / "oss_solutions_lbm_source_rows.json"
+SRC_INV = ROOT / "docs" / "oss_solutions_lbm_source_inventory.json"
 PROBE = ART / "pointer_probe.json"
 PROBE_IN = ART / "pointer_probe_input.json"
 OUT_JSON = ROOT / "docs" / "oss_solutions_lbm_registry.json"
 OUT_MD = ROOT / "docs" / "OSS-SOLUTIONS-LBM.md"
-OUT_SQL = ART / "insert.sql"
+OUT_SQL = ROOT / "docs" / "oss_solutions_lbm_insert.sql"
 
 POINTER_RE = re.compile(r"([A-Za-z0-9_][A-Za-z0-9_./+\-]*\.[A-Za-z0-9]+):(\d+)")
 FILE_RE = re.compile(r"([A-Za-z0-9_][A-Za-z0-9_./+*\-]*\.[A-Za-z0-9]+)")
@@ -288,7 +292,7 @@ def render_md(reg) -> str:
     L.append("4. **指针探测（可选）**：`--probe-list` 输出待验指针，"
              "`tools/probe_oss_pointers.py` 在计算节点按仓浅克隆并回读 `path:line` 的真实行内容，"
              "结果写入 `artifacts/oss_solutions_lbm/pointer_probe.json` 后被本脚本并入条目。")
-    L.append("5. **入库注入**：`artifacts/oss_solutions_lbm/insert.sql` 以 feature_slug="
+    L.append("5. **入库注入**：`docs/oss_solutions_lbm_insert.sql` 以 feature_slug="
              f"{T.ANCHOR_SLUG} 写入 `oss_solutions`；PANORAMA 的「开源实现方式集」表按 "
              "feature_slug 聚合，因此本方式集自动对全员可见（开发单开工前可 "
              f"`SELECT * FROM oss_solutions WHERE feature_slug='{T.ANCHOR_SLUG}'`）。")

@@ -7,13 +7,13 @@
   },
   "provenance": {
     "source_rows": {
-      "path": "artifacts/oss_solutions_lbm/source_rows.json",
-      "sha256": "ab99ec48adf5ee8724d815997f560efa452c8d93b1ff70ee11aa3a00f0167df7",
-      "n_rows": 294,
+      "path": "docs/oss_solutions_lbm_source_rows.json",
+      "sha256": "359fac4c2e2dbf9ebefb6d4dde0924ffb59f468360a985199a39c3e32e0d845d",
+      "n_rows": 458,
       "table": "oss_solutions"
     },
     "source_inventory": {
-      "path": "artifacts/oss_solutions_lbm/source_inventory.json",
+      "path": "docs/oss_solutions_lbm_source_inventory.json",
       "sha256": "1d43be74dcec9074a99eb1306c7c481fd92fdc439de7b3c32908e916e3cc5b46",
       "n_rows": 33,
       "table": "oss_inventory"
