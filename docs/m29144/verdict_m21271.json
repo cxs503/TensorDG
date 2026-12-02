@@ -1,0 +1,26 @@
+{
+  "impl_files": [
+    "benchmarks/compute_worker_gate_validation.py",
+    "docs/COMPUTE-WORKER-GATE-VALIDATION.md"
+  ],
+  "entry": "python -m benchmarks.compute_worker_gate_validation",
+  "run_artifacts": [
+    "tensor_reports id=19242 (P2 advection convergence table + 5/5 verdicts)",
+    "audit re-run m29144: /tmp/cwg_audit_m29144.json (2026-12-02, numbers identical to report)"
+  ],
+  "tests": "no standalone pytest; script has built-in 5-check validation (average_eoc / finest_grid_error / eoc_at_20 / eoc_at_40 / eoc_at_80), 5/5 PASS on re-run",
+  "integration_callers": [
+    "tensordg/advection_1d.py:116 solve_advection",
+    "tensordg.l2_error",
+    "tensordg/convergence.py observed_order / pairwise_orders"
+  ],
+  "benchmark": "tensor_benchmark_cases WHERE anchor_slug='FEAT-COMPUTE-WORKER-GATE' -> 0 rows (NOT registered); reference used = theoretical EOC 3.0 (P2, p+1), measured 2.9996, abs_delta=0.0004 < tol 0.3",
+  "repro_cmd": "python -m benchmarks.compute_worker_gate_validation --json /tmp/cwg_report.json",
+  "external_anchor": "theoretical EOC=3.0 (P2 DG smooth problem, p+1); PR#738 merged (short sha d254b89c, merge befb92a7)",
+  "gaps": [
+    "docs/COMPUTE-WORKER-GATE-VALIDATION.md section 4.2 table (1.211360e-03 / 1.512790e-04 / 1.891100e-05 / 2.363960e-06) does NOT match current solver output (8.550955e-04 / 1.069582e-04 / 1.337199e-05 / 1.671568e-06); stale numbers, never refreshed",
+    "docs section 4.3 Hog Guard Test has no evidence (no job_id / artifact); acceptance item 3 (red-team 32-core 20min intercept+migrate proof) is unsupported",
+    "benchmark case not registered in tensor_benchmark_cases, so the benchmark judge has no registered reference to cross-check got values"
+  ],
+  "level_rationale": "L2: real code input->compute->output driving the actual DG solver, reproducible, matches theoretical EOC. Not L3: deliverable is a standalone benchmark/validation script, not integrated into the main solver or platform (the run_compute tool itself is a platform feature, not delivered in this repo). Not L4: benchmark case absent from tensor_benchmark_cases (0 rows) and the anchor's core acceptance (hog-guard red-team proof) lacks evidence."
+}
