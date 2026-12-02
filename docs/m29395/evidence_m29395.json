@@ -1,0 +1,73 @@
+{
+  "mission": "m29395 (rework round 2 of m17487)",
+  "anchor": "XVAL-DG-ROUND2-CERTIFIED-REFERENCE",
+  "declared_level": 4,
+  "impl_files": [
+    "benchmarks/shu_osher_certified_ref.py",
+    "tensordg/certified_reference.py",
+    "benchmarks/fv_weno5_1d.py",
+    "tensordg/cases/shock_entropy.py"
+  ],
+  "entry": "benchmarks/shu_osher_certified_ref.py",
+  "run_artifacts": [
+    "validation/repro_shu_osher/artifacts/certified/certified_reference.json",
+    "validation/repro_shu_osher/artifacts/certified/certified_reference.npz",
+    "validation/repro_shu_osher/artifacts/certified/benchmark_ref_vs_got.md",
+    "docs/m29395/XVAL-DG-ROUND2-CERTIFIED-REFERENCE.md",
+    "docs/m29395/report_m29395.md",
+    "docs/m29395/fig_m29395_certified_reference.png",
+    "docs/m29395/fig_m29395_convergence_ladder.png"
+  ],
+  "integration_callers": [
+    "benchmarks/shu_osher_certified_ref.py",
+    "tensordg/certified_reference.py",
+    "benchmarks/xval_oss_shu_osher.py:63 (from benchmarks.shu_osher_certified_ref import coarsen, convergence_study, rel_l1, DG_LADDER)",
+    "benchmarks/certified_reference_vortex_2d.py:214 (from benchmarks.shu_osher_certified_ref import load_fv_levels)"
+  ],
+  "benchmark": {
+    "registered_case": "tensor_benchmark_cases id=79 anchor=XVAL-DG-ROUND2-CERTIFIED-REFERENCE status=passed passed_at=2026-12-02T18:19:22Z (F1 fixed this round)",
+    "ref": "certified reference = Richardson extrapolation of the 4-level independent FV-WENO5/HLLC/SSP-RK3 ladder (N=800/1600/3200/6400, r=2, CFL=0.3); uncertainty band U = Roache GCI (Fs=1.25); closed-form oracle anchors = Rankine-Hugoniot plateau density, Hugoniot shock speed, exact global mass budget",
+    "got_vs_ref": {
+      "D1_fv_self_convergence_rel_l1_percent": [
+        0.230839,
+        0.094893,
+        0.041976
+      ],
+      "D1_gate_percent": 1.0,
+      "D1_pass": true,
+      "observed_order_used": 1.1767,
+      "U_gci_percent": 0.041622,
+      "U_over_tau": 0.008324,
+      "U_tau_gate": 0.333333,
+      "U_tau_pass": true,
+      "D3_worst_leg": "DG P1 N=200 CFL=0.4",
+      "D3_worst_rel_l1_percent": 2.448436,
+      "D3_best_leg": "DG P2 N=800 CFL=0.4",
+      "D3_best_rel_l1_percent": 0.564234,
+      "D3_all_11_legs_pass_5pct_case_gate": true,
+      "D3_all_legs_below_15pct_owner_line": true,
+      "oracle_shock_position_rel_error_percent": 0.575818,
+      "oracle_plateau_rho_rel_error_percent": 1.225374e-10,
+      "oracle_mass_integral_rel_error_percent": 8.350131e-07,
+      "oss_cross_implementation_D1_percent_prior_round": 0.011501,
+      "oss_cross_implementation_status_this_round": "WITHHELD: cluster probes cj7040/cj7041 (node330) confirm no Clawpack 5.14.0 tree on currently reachable nodes (NO_CLAWPACK); prior-round m17365 evidence stands (D1=0.011501%, independently recomputed by the m17365 audit, max|delta|=0.0)"
+    },
+    "source": "validation/repro_shu_osher/artifacts/certified/certified_reference.json (this mission rerun, 2026-12-02) + validation/xval_dg_round2/artifacts/xval_round2_audit.json (committed closed-form oracle anchors) + m17365 audit (OSS Clawpack 5.14.0 cross-implementation D1, independently recomputed)"
+  },
+  "repro_cmd": "python3 -m benchmarks.shu_osher_certified_ref --rawdir validation/repro_shu_osher/artifacts/raw --outdir validation/repro_shu_osher/artifacts/certified --doc docs/m29395/XVAL-DG-ROUND2-CERTIFIED-REFERENCE.md && python3 -m pytest -q tests/test_shu_osher_certified_ref.py",
+  "tests": [
+    "tests/test_shu_osher_certified_ref.py: 11 passed, 1 skipped (incl. 2 new drift-guard tests on the committed certified artifact)",
+    "tests/test_certified_reference.py: passed (main-package engine invariants)",
+    "tests/test_xval_oss_shu_osher.py: 5 passed, 2 skipped (Clawpack tree not present on this host)",
+    "tests/test_repro_shu_osher_bundle.py: 12 passed (manifest keys now repo-relative; 3 new certified artifacts pinned by sha256)"
+  ],
+  "external_anchor": "Shu & Osher, J. Comput. Phys. 77 (1988) 439-471 (case definition; tabulated values WITHHELD - paper shows figures only); Roache, ASME J. Fluids Eng. 116 (1994) 405-413 (GCI, Fs=1.25); ASME V&V 20-2009 (reference-uncertainty accounting); Celik et al., ASME J. Fluids Eng. 130 (2008) 078001 (asymptotic-range classification); OSS leg = Clawpack 5.14.0 pyclaw SharpClaw (BSD-3, sha256-pinned tree)",
+  "root_cause_of_prior_L1": "verdict#973 downgraded m17487 L4->L1 because the evidence fields were not machine-checkable: impl_files/entry/run_artifacts carried annotated strings or command lines instead of bare paths, and the run artifacts lived under top-level artifacts/ which is filtered out of main. This round: all evidence paths are bare repo-relative paths committed to the tracked tree; the driver's stale artifacts/m15803 doc references were fixed to the actual outdir.",
+  "cited_kb": [
+    "cap:TensorDG:m15480_CASE-SHU-OSHER-DG"
+  ],
+  "checks_not_run": [
+    "OSS leg (Clawpack pyclaw) fresh rerun: Clawpack tree absent on reachable cluster nodes (probes cj7040/cj7041); prior-round committed evidence cited instead",
+    "N=12800 fifth FV level: not part of the committed ladder; 4-level study already drives GCI to 0.041622%"
+  ]
+}

@@ -44,7 +44,8 @@ Usage::
 
     python -m benchmarks.shu_osher_certified_ref \
         --rawdir validation/repro_shu_osher/artifacts/raw \
-        --outdir artifacts/m15803 [--doc docs/CASE-SHU-OSHER-round2.md]
+        --outdir validation/repro_shu_osher/artifacts/certified \
+        [--doc docs/m29395/XVAL-DG-ROUND2-CERTIFIED-REFERENCE.md]
 
 Artifacts written:
 
@@ -321,7 +322,7 @@ def table_markdown(study: dict) -> str:
     return "\n".join(lines)
 
 
-def report_markdown(study: dict) -> str:
+def report_markdown(study: dict, outdir: str = "validation/repro_shu_osher/artifacts/certified") -> str:
     """Paper-style six-section report with every number injected from ``study``."""
     d = study["differences"]
     o = study["orders"]
@@ -337,8 +338,8 @@ def report_markdown(study: dict) -> str:
     head = [
         "# CASE-SHU-OSHER round 2 — 认证参考解（Richardson + GCI）与 DG 阶梯的机器可裁判决",
         "",
-        "> 本文件由 `benchmarks/shu_osher_certified_ref.py` 程序化生成，所有数字从 "
-        "`artifacts/m15803/certified_reference.json` 注入，无手抄。",
+        f"> 本文件由 `benchmarks/shu_osher_certified_ref.py` 程序化生成，所有数字从 "
+        f"`{outdir}/certified_reference.json` 注入，无手抄。",
         "",
         "## ① 问题设定与基准出处",
         "",
@@ -429,14 +430,14 @@ def report_markdown(study: dict) -> str:
         "python -m benchmarks.shu_osher_case_pool reference --ncells 12800",
         "# 认证 + 对照表 + 本报告：",
         "python -m benchmarks.shu_osher_certified_ref \\",
-        "    --rawdir validation/repro_shu_osher/artifacts/raw --outdir artifacts/m15803 \\",
+        f"    --rawdir validation/repro_shu_osher/artifacts/raw --outdir {outdir} \\",
         "    --doc docs/CASE-SHU-OSHER-round2.md",
         "pytest -q tests/test_shu_osher_certified_ref.py",
         "```",
         "",
-        "工件：`artifacts/m15803/certified_reference.json`（全部数字）、"
-        "`artifacts/m15803/certified_reference.npz`（认证剖面，可被其它格式复用）、"
-        "`artifacts/m15803/benchmark_ref_vs_got.md`（对照表）、"
+        f"工件：`{outdir}/certified_reference.json`（全部数字）、"
+        f"`{outdir}/certified_reference.npz`（认证剖面，可被其它格式复用）、"
+        f"`{outdir}/benchmark_ref_vs_got.md`（对照表）、"
         "`validation/repro_shu_osher/artifacts/raw/*.npz`（每腿 raw）。",
         "",
     ]
@@ -446,7 +447,7 @@ def report_markdown(study: dict) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--rawdir", default="validation/repro_shu_osher/artifacts/raw")
-    ap.add_argument("--outdir", default="artifacts/m15803")
+    ap.add_argument("--outdir", default="validation/repro_shu_osher/artifacts/certified")
     ap.add_argument("--doc", default=None, help="optional path for the generated report")
     ap.add_argument("--json-out", default=None)
     args = ap.parse_args(argv)
@@ -469,7 +470,7 @@ def main(argv=None) -> int:
     (out / "benchmark_ref_vs_got.md").write_text(table_markdown(study) + "\n")
     if args.doc:
         Path(args.doc).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.doc).write_text(report_markdown(study) + "\n")
+        Path(args.doc).write_text(report_markdown(study, args.outdir) + "\n")
 
     print(json.dumps({k: payload[k] for k in
                       ("levels", "observed_order_used", "gci_finest_percent",
