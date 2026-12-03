@@ -730,6 +730,15 @@ from .wall_flux_stencil import (
     wall_heat_flux_stencil,
     wall_heat_flux_stencil_summary,
 )
+# ---- corotational_beam_2d (XVAL-LBM-COROTATIONAL-2NODE-BEAM-NEWMARK-NEWTON)
+from .corotational_beam_2d import (
+    CorotationalBeam2D,
+    NewtonRec,
+    euler_bernoulli_frequency,
+    wrap_angle,
+    straight_beam,
+)
+
 # ---- shipped constants and case registry
 # ---- stepping
 from .stepping import step_metadata
@@ -740,6 +749,12 @@ from .cases import CASES, ELASTIC_ROD_CASE_KEY, LAX_CASE_KEY, VISCOUS_BURGERS_CA
 
 __all__ = [
     "Acoustic2DResult",
+
+    "CorotationalBeam2D",
+    "NewtonRec",
+    "euler_bernoulli_frequency",
+    "wrap_angle",
+    "straight_beam",
     "AcousticMedium",
     "Basis1D",
     "BodyForcePoiseuille",
