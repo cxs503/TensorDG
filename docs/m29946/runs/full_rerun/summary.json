@@ -1,0 +1,40 @@
+{
+ "by_case": {
+  "D1_MODAL": {
+   "max_abs_err_pct": 0.00025118823201055574,
+   "n": 6,
+   "n_fail": 0
+  },
+  "D2_NEWMARK_TIME": {
+   "max_abs_err_pct": 0.40777901006021167,
+   "n": 16,
+   "n_fail": 0
+  },
+  "D3_NONLINEAR_ENERGY": {
+   "max_abs_err_pct": 0.0027266469979769542,
+   "n": 4,
+   "n_fail": 0
+  },
+  "S1_LINEAR_STATIC": {
+   "max_abs_err_pct": 0.0001820135597579639,
+   "n": 4,
+   "n_fail": 0
+  },
+  "S2_ELASTICA": {
+   "max_abs_err_pct": 0.02194980191751716,
+   "n": 24,
+   "n_fail": 0
+  },
+  "S3_PURE_MOMENT": {
+   "max_abs_err_pct": 0.040170815496532494,
+   "n": 12,
+   "n_fail": 0
+  }
+ },
+ "max_abs_err_pct": 0.40777901006021167,
+ "n_fail15": 0,
+ "n_kpi_rows": 66,
+ "note": "audit m29946 staged rerun (full ladder)",
+ "owner_criterion_pct": 15.0,
+ "wall_clock_s": 0.002
+}

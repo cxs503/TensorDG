@@ -1,0 +1,30 @@
+{
+  "impl_files": [
+    "tensordg/corotational_beam_2d.py:173 (class CorotationalBeam2D, consistent+life formulations)",
+    "tensordg/corotational_beam_2d.py:288 (internal_forces, g=dU/dq)",
+    "tensordg/corotational_beam_2d.py:332 (tangent_stiffness, K_T=dg/dq)",
+    "tensordg/corotational_beam_2d.py:636 (solve_newmark, Newmark-beta + full Newton)",
+    "benchmarks/elastica_reference.py:134 (tip_load_elastica, exact elastica dual-route)"
+  ],
+  "entry": "python -m benchmarks.case_corotational_beam_newmark (main; full/quick modes)",
+  "run_artifacts": [
+    "artifacts/case_corotational_beam_newmark/table.csv (38 rows, quick mode, committed in 2842f7b1)",
+    "artifacts/case_corotational_beam_newmark/summary.json",
+    "artifacts/case_corotational_beam_newmark/results.json",
+    "artifacts/case_corotational_beam_newmark/elastica_modal.png",
+    "docs/m29946/runs/full_rerun/table.csv (audit independent full rerun, 66 rows, 0 fail)",
+    "docs/m29946/runs/full_rerun/summary.json",
+    "docs/m29946/runs/full_rerun/results.json"
+  ],
+  "tests": "tests/test_corotational_beam_2d.py (14 passed, audit rerun 2026-12-03, 39 s)",
+  "integration_callers": "tensordg/cases/corotational_beam_static.py (solve_cantilever_tip_load -> straight_beam + solve_static; audit run: tip deflection err 0.000182%, Newton 3 iters, converged)",
+  "benchmark": "tensor_benchmark_cases id=262 CASE-COROTATIONAL-BEAM-NEWMARK, tolerance <15%, status=passed (passed_at 2026-12-03 21:00); audit full rerun on merged tree faac7c89: 66 KPI rows, 0 fail, max_abs_err_pct=0.4078 (D2 amplitude_change dt=T1/400); D2 period_err<=0.148%, observed order in dt p~2.55; both arms (TL/LIFE) agree to ~1e-9",
+  "repro_cmd": "python -m benchmarks.case_corotational_beam_newmark --outdir artifacts/case_corotational_beam_newmark ; python -m pytest tests/test_corotational_beam_2d.py -q",
+  "external_anchor": "joconnor22/LIFE (LIFE/src/FEMElement.cpp + FEMBody.cpp, GPLv3); exact Euler-Bernoulli elastica (quadrature+ODE dual route); PL^3/3EI; (kL)^2 clamped-free roots; Bathe 1996 Ch.9 / Hughes 1987 Ch.9 (Newmark beta=1/4, gamma=1/2)",
+  "audit_notes": [
+    "m29942 committed artifacts are quick-mode (38 rows): 4 D2 period_err rows are NaN (pass15=False) because the 2-period record yields only 2 upward zero-crossings (<3 required by _period_from_signal); the report sentence 'All errors <15% owner criterion' overstates for those 4 rows (NaN is not <15%); the registered full benchmark rerun passes 66/66",
+    "report code line pointers stale: claimed 158/273/317/621 vs merged tree 173/288/332/636; all four functions present",
+    "m29942 report.json (mission_id=29942) was never published to tensor_reports (0 rows for mission 29942); report exists only in the worktree",
+    "quick-mode D2 amplitude_change -13.18% is a 2-period window measurement artifact (head/tail 10% peak-to-peak phase alignment), not solver dissipation: full-run amplitude change <=0.41% at all dt"
+  ]
+}
