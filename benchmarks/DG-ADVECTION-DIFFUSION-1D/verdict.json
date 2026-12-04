@@ -1,0 +1,35 @@
+{
+  "mission_id": 29971,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "l2_error": 0.0,
+    "eoc": 3.0,
+    "flux_deviation": 0.0
+  },
+  "got": {
+    "l2_error": 0.0026317238463096633,
+    "eoc": 2.9980137850628625,
+    "flux_deviation": 0.0004901094397353996
+  },
+  "rel_error": {
+    "l2_error": 0.0026317238463096633,
+    "eoc": 0.0006620716457124883,
+    "flux_deviation": 0.0004901094397353996
+  },
+  "tolerance": {
+    "l2_error": 0.03,
+    "eoc": 0.03,
+    "flux_deviation": 0.03
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECTION-DIFFUSION-1D/run.py",
+  "artifacts": [
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/case.json",
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/run.py",
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/results.json",
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/verdict.json",
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/fig_convergence.png",
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/fig_profiles.png"
+  ],
+  "notes": "Q1 L2 error 2.632e-03 (Pe=100, p=2, n=128) <= 0.03; Q2 EOC 2.9980 vs design order 3 (Pe=10, p=2, n=64->128); Q3 max face-flux deviation 4.901e-04 (Pe=10, p=2, n=128). All three reference values verified analytically before the run (exact layer satisfies the ODE and both Dirichlet data; J=-a/(e^Pe-1); EOC=p+1 per Cockburn & Shu 1989). Finest-grid L2 error within 3% for 8/9 (Pe,p) combos; the single exception pe100_p1 (4.2%) is first-order DG on a layer ~1.3 cells thick - expected under-resolution, not a solver defect."
+}

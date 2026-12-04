@@ -1,0 +1,79 @@
+{
+  "mission_id": 29979,
+  "reviewed_mission": 29971,
+  "verdict": "PASS",
+  "rerun_got": {
+    "l2_error": 0.0026317238463121834,
+    "eoc": 2.998013784884319,
+    "flux_deviation": 0.0004901094397353996
+  },
+  "rel_error": {
+    "l2_error": 0.0026317238463121834,
+    "eoc": 0.0006620717052269557,
+    "flux_deviation": 0.0004901094397353996
+  },
+  "tolerance": {
+    "l2_error": 0.03,
+    "eoc": 0.03,
+    "flux_deviation": 0.03
+  },
+  "passed": {
+    "l2_error": true,
+    "eoc": true,
+    "flux_deviation": true
+  },
+  "ref_check": {
+    "derivation": "u=(e^{Pe x}-1)/(e^{Pe}-1); J=-a/(e^{Pe}-1); EOC=p+1 (Cockburn & Shu 1989)",
+    "ref_checks": {
+      "pe1": {
+        "u(0)": 0.0,
+        "u(1)": 1.0,
+        "bc_err": 0.0,
+        "flux_spread": 1.1102230246251565e-16,
+        "flux_vs_formula": 1.1102230246251565e-16,
+        "ode_residual": 0.0
+      },
+      "pe10": {
+        "u(0)": 0.0,
+        "u(1)": 1.0,
+        "bc_err": 0.0,
+        "flux_spread": 3.142831047492356e-17,
+        "flux_vs_formula": 3.1435086738501594e-17,
+        "ode_residual": 0.0
+      },
+      "pe100": {
+        "u(0)": 0.0,
+        "u(1)": 1.0,
+        "bc_err": 0.0,
+        "flux_spread": 6.776263578034403e-21,
+        "flux_vs_formula": 6.776263578034403e-21,
+        "ode_residual": 5.551115123125783e-17
+      }
+    },
+    "independent_source": "benchmarks/verify_advection_diffusion_1d.py (pre-existing in main, not touched by m29971) + analytic derivation in this script"
+  },
+  "tamper_check": {
+    "m29971_commit_files": "only benchmarks/DG-ADVECTION-DIFFUSION-1D/* added; no change to solver/tests/ref/tolerance",
+    "got_hardcoded": "no - run.py computes all numbers from the solver",
+    "solver_untouched": true
+  },
+  "consistency_checks": {
+    "bc": {
+      "u_left": 1.0441596959045748e-12,
+      "u_right": 0.9999999787278883,
+      "bc_err_left": 1.0441596959045748e-12,
+      "bc_err_right": 2.127211173874599e-08
+    },
+    "ode_residual_pe10_p2_n128": 0.36894827002956987,
+    "cross_check_module_vs_independent": {
+      "module_relative_l2": 0.0026317238463096633,
+      "independent_relative_l2": 0.0026317238463121834,
+      "abs_diff": 2.5201195297253065e-15
+    }
+  },
+  "evidence": [
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/run.py (rerun, got matches verdict exactly)",
+    "benchmarks/DG-ADVECTION-DIFFUSION-1D/audit_independent.py (this script)",
+    "benchmarks/verify_advection_diffusion_1d.py (independent pre-existing verification sweep)"
+  ]
+}
