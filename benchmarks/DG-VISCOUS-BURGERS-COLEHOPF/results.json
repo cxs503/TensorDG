@@ -1,0 +1,50 @@
+{
+  "case_key": "DG-VISCOUS-BURGERS-COLEHOPF",
+  "params": {
+    "nu": 0.05,
+    "cells": 16,
+    "degree": 2,
+    "penalty": 20.0,
+    "final_time": 0.2,
+    "initial_condition": "sin(2*pi*x)",
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "boundary": "periodic"
+  },
+  "solution": {
+    "steps": 4341,
+    "dt": 4.6072333563695005e-05,
+    "lambda_max": 1088001.2075458262,
+    "compute_time_s": 13.467
+  },
+  "quantities": {
+    "relative_l2_error": 0.0012457840830070695,
+    "total_mass": -3.903127820947816e-17,
+    "total_energy": 0.10195024657324732,
+    "reference_energy": 0.10195363424001913,
+    "initial_energy": 0.25,
+    "energy_decay_ratio": 0.4078009862929893
+  },
+  "convergence": {
+    "p2_errors": {
+      "8": 0.0055200254637285786,
+      "16": 0.0012457840830070695
+    },
+    "p1_errors": {
+      "8": 0.07047794243612694,
+      "16": 0.017064090407169098
+    },
+    "p2_orders": {
+      "8->16": 2.1476
+    },
+    "p1_orders": {
+      "8->16": 2.0462
+    }
+  },
+  "reference_validation": {
+    "two_implementations_agree": true,
+    "zero_mean": true
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "code": "DG-VISCOUS-BURGERS-COLEHOPF",
+  "title": "Periodic viscous Burgers vs Cole-Hopf exact solution (nonlinear flux + SIPG diffusion, unsteady)",
+  "physics": "u_t + (u^2/2)_x = nu u_xx on (0,1) periodic with u0 = sin(2*pi*x); the Cole-Hopf transform reduces it to the linear heat equation, giving an exact reference cross-checked with an independent FFT implementation.",
+  "params": {
+    "nu": 0.05,
+    "cells": 16,
+    "degree": 2,
+    "domain": [0, 1],
+    "penalty": 20.0,
+    "boundary": "periodic",
+    "final_time": 0.2,
+    "initial_condition": "sin(2*pi*x)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Cole 1951 / Hopf 1950 (self-anchored: u = -2 nu theta_x/theta, theta from periodic heat kernel)",
+      "locator": "Cole (1951) Bull. AMS 57:751-755; Hopf (1950) Comm. Pure Appl. Math 3:201-230",
+      "quantity": "relative L2 error vs Cole-Hopf exact solution"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation (mean of sin(2*pi*x) = 0)",
+      "locator": "Cole-Hopf transform",
+      "quantity": "total mass (spatial mean of u)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 3.0,
+      "source": "DG design order = degree+1",
+      "locator": "Cockburn & Shu 1989, RKDG",
+      "quantity": "observed order of accuracy in h at fixed degree P2"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs Cole-Hopf exact solution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -m pytest tests/test_viscous_burgers_1d.py -k 'documented or reference or solution'",
+  "compute_estimate": "~1 min CPU (P2/N16 march ~12 s)"
+}
