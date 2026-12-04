@@ -1,0 +1,53 @@
+{
+  "code": "DG-ADVECTION-DIFFUSION-1D",
+  "title": "Steady 1D advection-diffusion exponential boundary layer (exact solution + constant-flux consistency)",
+  "mission_id": 29971,
+  "round": 1,
+  "physics": "a u' - D u'' = 0 on [0,1], u(0)=g_L=0, u(1)=g_R=1, a=1, D=a/Pe. Exact solution u(x) = (e^{Pe x}-1)/(e^{Pe}-1) (exponential boundary layer at x=1 for Pe>>1); exact total flux J = a u - D u' = -a/(e^{Pe}-1) is exactly constant in x.",
+  "solver": "tensordg.advection_diffusion_1d.solve_advection_diffusion_1d (modal Legendre DG, upwind advective face flux, SIPG diffusion, Nitsche-type inhomogeneous Dirichlet)",
+  "params": {
+    "cells": [8, 16, 32, 64, 128],
+    "speed": 1.0,
+    "degree": [1, 2, 3],
+    "peclet": [1, 10, 100],
+    "penalty": 20.0,
+    "left_value": 0.0,
+    "right_value": 1.0
+  },
+  "ref": [
+    {
+      "quantity": "relative L2 error vs exact exponential boundary layer",
+      "value": 0.0,
+      "unit": "dimensionless",
+      "source": "Self-anchored exact solution (steady advection-diffusion)",
+      "locator": "standard exponential layer; verified in benchmarks/verify_advection_diffusion_1d.py",
+      "headline_config": {"peclet": 100, "degree": 2, "ncells": 128},
+      "note": "ref=0 (exact anchor); gate is got <= rel_tol. Headline = most stringent well-resolved case (highest Pe, design degree p=2, finest grid)."
+    },
+    {
+      "quantity": "observed order of accuracy (EOC) vs design order p+1",
+      "value": 3.0,
+      "unit": "dimensionless",
+      "source": "DG design order = degree+1",
+      "locator": "Cockburn & Shu 1989",
+      "headline_config": {"peclet": 10, "degree": 2, "eoc_pair": [64, 128]},
+      "note": "Design order is an asymptotic property; measured in the well-resolved regime (Pe=10, layer ~13 cells at n=128) as tail EOC between n=64 and n=128."
+    },
+    {
+      "quantity": "face-flux consistency: max deviation of a u - D u' from exact constant J",
+      "value": 0.0,
+      "unit": "dimensionless",
+      "source": "Exact flux J = a(g_L - (g_R-g_L)/(e^{Pe}-1))",
+      "locator": "tensordg.advection_diffusion_1d.exact_flux",
+      "headline_config": {"peclet": 10, "degree": 2, "ncells": 128},
+      "note": "ref=0; gate is got <= rel_tol. Measured in the well-resolved regime (Pe=10); the deviation converges to 0 with h."
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact exponential boundary layer",
+    "note": "The 3% gate is the formal PASS/FAIL criterion (per spec). The same 3% band is applied to the EOC (relative to design order) and to the absolute face-flux deviation (u-scale is O(1)) as secondary consistency checks."
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECTION-DIFFUSION-1D/run.py",
+  "compute_estimate": "<1 min CPU (small grids 8-128 cells, P1-P3; measured ~17 s for the full sweep incl. figures)"
+}
