@@ -1,0 +1,26 @@
+{
+  "mission_id": "m30072",
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_error": 0.0012457840830070695,
+    "total_mass": -3.903127820947816e-17,
+    "total_energy": 0.10195024657324732,
+    "p2_orders": {
+      "8->16": 2.1476
+    },
+    "p1_orders": {
+      "8->16": 2.0462
+    }
+  },
+  "rel_error": {
+    "relative_l2_error": 0.0012457840830070695,
+    "total_mass": 3.903127820947816e-17
+  },
+  "ref_check": "Cole-Hopf exact solution verified by two independent implementations (midpoint quadrature + FFT) in tensordg/cases/viscous_burgers_1d.py. Agreement to round-off.",
+  "tamper_check": "No modifications to tolerances or reference values detected in git diff. Tolerances match spec (rel_tol=0.03, mass_tol=1e-10).",
+  "evidence": [
+    "benchmarks/DG-VISCOUS-BURGERS-COLEHOPF/results.json",
+    "benchmarks/DG-VISCOUS-BURGERS-COLEHOPF/verdict.json",
+    "tensordg/cases/viscous_burgers_1d.py"
+  ]
+}
