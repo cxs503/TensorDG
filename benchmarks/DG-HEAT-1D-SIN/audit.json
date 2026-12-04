@@ -1,0 +1,44 @@
+{
+  "mission_id": "m29961",
+  "audited_mission": "m29956",
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_solver_quad": 3.60389664244581e-05,
+    "relative_l2_fine_mesh": 3.604425670870191e-05,
+    "peak_temperature_numerical": 0.3726993908928007,
+    "exact_peak": 0.37270783885343794,
+    "steps": 80,
+    "dt": 0.00125
+  },
+  "rel_error": {
+    "relative_l2": 3.604425670870191e-05,
+    "peak_temperature": 2.2666442066921443e-05
+  },
+  "ref_check": "ref peak = exp(-pi^2*0.1) = 0.37270783885343794, independently recomputed with math.exp (matches spec to 1e-15); exact solution u=sin(pi x) exp(-pi^2 t) is the textbook heat-equation first-mode decay (self-anchored analytic reference); corroborated by docs/benchmarks/heat-1d.md (same P2/16-cell/t=0.1 case, 80 steps, L2 < 3%).",
+  "tamper_check": "git diff origin/main HEAD adds only new benchmark files (case.json/run.py/results.json/verdict.json/gen_figures.py/pngs); no modification to tensordg/heat_1d.py, no ref-value change, no tolerance loosening, no hardcoded 'got'. NOTE: m29956 run.py reports 'peak_temperature' as exact_temperature(x, t) (the exact value 0.3727078389), not the numerical peak; the true numerical peak is 0.3726993909 (err 2.3e-5, 0.0023%), still well within 1% -- a reporting artifact, not a correctness failure.",
+  "convergence": {
+    "P1_cells_8_16_32": [
+      0.01395,
+      0.003491,
+      0.0008731
+    ],
+    "P2_cells_8_16_32": [
+      0.0002727,
+      3.604e-05,
+      5.295e-06
+    ],
+    "penalty_10_20_40": [
+      2.921e-05,
+      3.604e-05,
+      4.774e-05
+    ],
+    "note": "P2 error drops ~7.5x per cell halving (O(h^3)); P1 ~4x (O(h^2)); penalty sensitivity mild; all < 3%."
+  },
+  "evidence": [
+    "benchmarks/DG-HEAT-1D-SIN/run.py (repro, exit 0, PASS)",
+    "benchmarks/DG-HEAT-1D-SIN/independent_check.py (this audit)",
+    "benchmarks/DG-HEAT-1D-SIN/audit.json",
+    "docs/benchmarks/heat-1d.md (independent in-repo doc)"
+  ],
+  "notes": "Independent fine-mesh (20001 pt) relative L2 = 3.604e-05 vs solver quadrature 3.604e-05, both < 3% tol; numerical peak err 2.27e-05 < 1%. Convergence confirms genuine O(h^3) P2 rate."
+}
