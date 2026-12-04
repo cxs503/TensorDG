@@ -1,0 +1,35 @@
+{
+  "code": "DG-HEAT-1D-SIN",
+  "title": "1D heat equation with exact sine-mode decay (SIPG + Crank-Nicolson, u = sin(pi x) e^{-pi^2 t})",
+  "physics": "u_t = u_xx on [0,1] with u0 = sin(pi x) and homogeneous Dirichlet BC; the exact solution u(x,t) = sin(pi x) e^{-pi^2 t} is the classic SIPG/Crank-Nicolson verification.",
+  "params": {
+    "cells": 16,
+    "degree": 2,
+    "penalty": 20.0,
+    "boundary": "Dirichlet (u=0 at both ends)",
+    "final_time": 0.1,
+    "diffusivity": 1.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact (heat equation)",
+      "locator": "tensordg.heat_1d.exact_temperature",
+      "quantity": "relative L2 error vs exact solution sin(pi x) exp(-pi^2 t)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.37270783885343794,
+      "source": "Exact solution u(0.5, 0.1)",
+      "locator": "u(x,t) = sin(pi x) exp(-pi^2 t)",
+      "quantity": "peak temperature at t=0.1 (exp(-pi^2*0.1))"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact solution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-HEAT-1D-SIN/run.py",
+  "compute_estimate": "~1 min CPU (16 cells P2)"
+}
