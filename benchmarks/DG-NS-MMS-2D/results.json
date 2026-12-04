@@ -1,0 +1,269 @@
+{
+  "case": "DG-NS-MMS-2D",
+  "mission_id": 29954,
+  "round": 1,
+  "wall_seconds_total": 203.6,
+  "source_selfcheck": {
+    "points": 24,
+    "time": 0.07,
+    "max_abs_source": 7.926114924647761,
+    "max_abs_difference": 2.458019405793266e-06,
+    "relative_difference": 3.101165487961305e-07,
+    "tolerance": 1e-05,
+    "pass": true
+  },
+  "runs": [
+    {
+      "degree": 1,
+      "ncells": 8,
+      "quadrature": 5,
+      "steps": 28,
+      "diffusive_steps": 0,
+      "dt": 0.00031950246810091495,
+      "errors": {
+        "density": {
+          "l2": 0.0036200732243424753,
+          "relative_l2": 0.0036021074895041527
+        },
+        "momentum_x": {
+          "l2": 0.0029501260599888272,
+          "relative_l2": 0.005842027876292727
+        },
+        "momentum_y": {
+          "l2": 0.001404824896227591,
+          "relative_l2": 0.00355500134948869
+        },
+        "energy": {
+          "l2": 0.012201609824508625,
+          "relative_l2": 0.004475237558487996
+        }
+      },
+      "wall_seconds": 2.72,
+      "observed_order": {
+        "density": null,
+        "momentum_x": null,
+        "momentum_y": null,
+        "energy": null
+      }
+    },
+    {
+      "degree": 1,
+      "ncells": 16,
+      "quadrature": 5,
+      "steps": 61,
+      "diffusive_steps": 61,
+      "dt": 0.0004579385975116909,
+      "errors": {
+        "density": {
+          "l2": 0.0009545554125311121,
+          "relative_l2": 0.0009498181355846949
+        },
+        "momentum_x": {
+          "l2": 0.0006958310103256437,
+          "relative_l2": 0.0013779289687460808
+        },
+        "momentum_y": {
+          "l2": 0.0002804632991317788,
+          "relative_l2": 0.0007097307355336016
+        },
+        "energy": {
+          "l2": 0.00308625113715607,
+          "relative_l2": 0.0011319577664403268
+        }
+      },
+      "wall_seconds": 10.68,
+      "observed_order": {
+        "density": 1.9231180249323583,
+        "momentum_x": 2.083967722203533,
+        "momentum_y": 2.3245064174718104,
+        "energy": 1.9831441348665801
+      }
+    },
+    {
+      "degree": 1,
+      "ncells": 32,
+      "quadrature": 5,
+      "steps": 243,
+      "diffusive_steps": 243,
+      "dt": 8.176457617149746e-05,
+      "errors": {
+        "density": {
+          "l2": 0.00024339771544995876,
+          "relative_l2": 0.00024218977888485743
+        },
+        "momentum_x": {
+          "l2": 0.0001683261036122133,
+          "relative_l2": 0.0003333300915331097
+        },
+        "momentum_y": {
+          "l2": 6.660545260384472e-05,
+          "relative_l2": 0.00016854945732084503
+        },
+        "energy": {
+          "l2": 0.0007820327145057721,
+          "relative_l2": 0.00028682954349947774
+        }
+      },
+      "wall_seconds": 101.96,
+      "observed_order": {
+        "density": 1.97151332253169,
+        "momentum_x": 2.047478051637031,
+        "momentum_y": 2.0740998026311352,
+        "energy": 1.9805545972682397
+      }
+    },
+    {
+      "degree": 2,
+      "ncells": 8,
+      "quadrature": 7,
+      "steps": 77,
+      "diffusive_steps": 77,
+      "dt": 0.00028040417159854933,
+      "errors": {
+        "density": {
+          "l2": 0.0003539951433289639,
+          "relative_l2": 0.00035223833276603456
+        },
+        "momentum_x": {
+          "l2": 0.0002813650263929146,
+          "relative_l2": 0.0005571769796194645
+        },
+        "momentum_y": {
+          "l2": 0.00018841443914855723,
+          "relative_l2": 0.0004767950704994917
+        },
+        "energy": {
+          "l2": 0.0010403038542967534,
+          "relative_l2": 0.00038155677389693456
+        }
+      },
+      "wall_seconds": 11.64,
+      "observed_order": {
+        "density": null,
+        "momentum_x": null,
+        "momentum_y": null,
+        "energy": null
+      }
+    },
+    {
+      "degree": 2,
+      "ncells": 16,
+      "quadrature": 7,
+      "steps": 307,
+      "diffusive_steps": 307,
+      "dt": 6.476116006196367e-05,
+      "errors": {
+        "density": {
+          "l2": 5.6708426112094414e-05,
+          "relative_l2": 5.6426992979809196e-05
+        },
+        "momentum_x": {
+          "l2": 3.388519405190202e-05,
+          "relative_l2": 6.710162353047036e-05
+        },
+        "momentum_y": {
+          "l2": 2.03799387648905e-05,
+          "relative_l2": 5.157276896660654e-05
+        },
+        "energy": {
+          "l2": 0.00015024656795392126,
+          "relative_l2": 5.5106587869308894e-05
+        }
+      },
+      "wall_seconds": 75.14,
+      "observed_order": {
+        "density": 2.6420945458929563,
+        "momentum_x": 3.053716074525312,
+        "momentum_y": 3.208687908391199,
+        "energy": 2.7916010342493704
+      }
+    }
+  ],
+  "eoc_p1_by_field": {
+    "density": [
+      1.9231180249323583,
+      1.97151332253169
+    ],
+    "momentum_x": [
+      2.083967722203533,
+      2.047478051637031
+    ],
+    "momentum_y": [
+      2.3245064174718104,
+      2.0740998026311352
+    ],
+    "energy": [
+      1.9831441348665801,
+      1.9805545972682397
+    ]
+  },
+  "eoc_p1_mean": 2.0485477591927976,
+  "eoc_p1_min": 1.9231180249323583,
+  "eoc_p1_max": 2.3245064174718104,
+  "eoc_p2_by_field": {
+    "density": [
+      2.6420945458929563
+    ],
+    "momentum_x": [
+      3.053716074525312
+    ],
+    "momentum_y": [
+      3.208687908391199
+    ],
+    "energy": [
+      2.7916010342493704
+    ]
+  },
+  "finest_rel_l2_p1": {
+    "density": 0.00024218977888485743,
+    "momentum_x": 0.0003333300915331097,
+    "momentum_y": 0.00016854945732084503,
+    "energy": 0.00028682954349947774
+  },
+  "finest_rel_l2_p2": {
+    "density": 5.6426992979809196e-05,
+    "momentum_x": 6.710162353047036e-05,
+    "momentum_y": 5.157276896660654e-05,
+    "energy": 5.5106587869308894e-05
+  },
+  "checks": {
+    "mms_residual": {
+      "ref": 0.0,
+      "got": 3.101165487961305e-07,
+      "criterion": "absolute < 1e-5 (ref = 0; predeclared) and < rel_tol",
+      "pass": true
+    },
+    "eoc_p1": {
+      "ref": 2.0,
+      "got": 2.0485477591927976,
+      "rel_error": 0.024273879596398817,
+      "eoc_min": 1.9231180249323583,
+      "eoc_max": 2.3245064174718104,
+      "criterion": "|mean - 2.0|/2.0 <= 0.05",
+      "pass": true
+    },
+    "finest_rel_l2_p1": {
+      "density": {
+        "got": 0.00024218977888485743,
+        "criterion": "<= 0.05",
+        "pass": true
+      },
+      "momentum_x": {
+        "got": 0.0003333300915331097,
+        "criterion": "<= 0.05",
+        "pass": true
+      },
+      "momentum_y": {
+        "got": 0.00016854945732084503,
+        "criterion": "<= 0.05",
+        "pass": true
+      },
+      "energy": {
+        "got": 0.00028682954349947774,
+        "criterion": "<= 0.05",
+        "pass": true
+      }
+    }
+  },
+  "verdict": "PASS"
+}
