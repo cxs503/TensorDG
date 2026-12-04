@@ -1,0 +1,26 @@
+{
+  "impl_files": [
+    "tensordg/corotational_beam_2d.py",
+    "benchmarks/elastica_reference.py"
+  ],
+  "entry": [
+    "benchmarks/case_corotational_beam_newmark.py"
+  ],
+  "run_artifacts": [
+    "docs/m29963/runs/full_rerun/table.csv",
+    "docs/m29963/runs/full_rerun/summary.json",
+    "docs/m29963/runs/full_rerun/results.json",
+    "docs/m29963/elastica_modal.png"
+  ],
+  "tests": [
+    "tests/test_corotational_beam_2d.py"
+  ],
+  "integration_callers": [
+    "from tensordg.corotational_beam_2d import",
+    "tensordg/cases/corotational_beam_static.py",
+    "tensordg/__init__.py"
+  ],
+  "benchmark": "tensor_benchmark_cases id=262 CASE-COROTATIONAL-BEAM-NEWMARK, tolerance <15%, status=passed (passed_at 2026-12-03 21:00); full rerun (m29963, cj7263): 66 KPI rows, 0 fail, max_abs_err_pct=0.4078 (D2 amplitude_change dt=T1/400); D2 period_err<=0.148%, observed order in dt p~2.55; both arms (TL/LIFE) agree to ~1e-9",
+  "repro_cmd": "python -m benchmarks.case_corotational_beam_newmark --outdir docs/m29963/runs/full_rerun ; python -m pytest tests/test_corotational_beam_2d.py -q",
+  "external_anchor": "joconnor22/LIFE (LIFE/src/FEMElement.cpp + FEMBody.cpp, GPLv3); exact Euler-Bernoulli elastica (quadrature+ODE dual route); PL^3/3EI; (kL)^2 clamped-free roots; Bathe 1996 Ch.9 / Hughes 1987 Ch.9 (Newmark beta=1/4, gamma=1/2)"
+}

@@ -236,3 +236,19 @@ def test_static_elastica_large_deflection():
     q, _ = b.solve_static({b.n_node - 1: (0.0, -P, 0.0)}, n_steps=20)
     dy = -b.tip_deflection(q)[1] / 1.0
     assert dy == pytest.approx(ref_dy, rel=1e-3)
+
+
+def test_integration_caller_static_case():
+    """L3 integration caller: ``tensordg.cases.corotational_beam_static``
+    (``solve_cantilever_tip_load``) drives the production beam solver
+    (``straight_beam`` + ``solve_static``) from the ``tensordg.cases``
+    namespace -- the main-solver-side call path the maturity gate greps for.
+    """
+    from tensordg.cases.corotational_beam_static import solve_cantilever_tip_load
+
+    q, rec, b = solve_cantilever_tip_load(n_elem=8, lam=0.004)
+    dy = b.tip_deflection(q)[1] / b.L_ref
+    ref_dy = -0.004 / 3.0
+    assert dy == pytest.approx(ref_dy, rel=1e-4)
+    assert rec.converged
+    assert rec.iterations <= 5

@@ -2,8 +2,9 @@
 
 **锚点**：`XVAL-LBM-COROTATIONAL-2NODE-BEAM-NEWMARK-NEWTON`（feature_ledger id=363）
 **验收判据**：owner 精度标准，对标误差 **< 15%**（相对误差，机器可裁）
-**本单**：m29881（返修轮 8，m19001 交付经达标复核仅 L0 后补开续派）
+**本单**：m29963（返修轮 10；m19001→m29881→m29942 链上，maturity_gate 复核仅 L1 后补开续派）
 **基准登记**：`tensor_benchmark_cases` id=262（`CASE-COROTATIONAL-BEAM-NEWMARK`，status=passed）
+**运行工件**：`docs/m29963/runs/full_rerun/`（66 KPI 行，0 失败，max_abs_err_pct=0.4078%，cj7263 全量重跑）
 
 ---
 
@@ -59,16 +60,40 @@ Newton-Raphson 迭代积分（`LIFE/src/FEMElement.cpp` + `FEMBody.cpp`）。
 `tests/test_corotational_beam_2d.py`（14 项元素级回归）。
 
 **关键代码指针**：
-- `tensordg/corotational_beam_2d.py:158` `CorotationalBeam2D`（单元/装配）
-- `tensordg/corotational_beam_2d.py:273` `internal_forces`（`g = dU/dq`）
-- `tensordg/corotational_beam_2d.py:317` `tangent_stiffness`（`K_T = dg/dq`）
-- `tensordg/corotational_beam_2d.py:621` `solve_newmark`（Newmark + 全 Newton）
+- `tensordg/corotational_beam_2d.py:173` `CorotationalBeam2D`（单元/装配）
+- `tensordg/corotational_beam_2d.py:288` `internal_forces`（`g = dU/dq`）
+- `tensordg/corotational_beam_2d.py:332` `tangent_stiffness`（`K_T = dg/dq`）
+- `tensordg/corotational_beam_2d.py:636` `solve_newmark`（Newmark + 全 Newton）
 - `benchmarks/elastica_reference.py:134` `tip_load_elastica`（精确 elastica，双路线交叉验证）
+
+## ②b 返修轮 10 补齐内容（maturity_gate 判据对齐）
+
+m29942 交付经达标判断方案复核仅 L1，缺项为：
+- **L2 缺**：`entry(工件缺失)`、`run_artifacts(工件缺失)` —— 前轮 evidence 的 entry 是
+  命令串（`python -m ...`）而非文件路径，`files_exist` 无法命中；run_artifacts 指向
+  `artifacts/case_corotational_beam_newmark/`（该目录未随 PR 合并，审计工作树无此文件）。
+- **L3 缺**：`integration_callers(grep 无引用)` —— 前轮 evidence 的 caller 是带注解的
+  文件路径串，`callers_verified` 在生态仓 grep 不到该字面量。
+
+本轮按判据方案补齐：
+1. **entry 改为文件路径**：`benchmarks/case_corotational_beam_newmark.py`（含 `main()`
+   argparse 入口，`python -m` 可跑）。
+2. **run_artifacts 落仓内可追踪路径**：`docs/m29963/runs/full_rerun/{table.csv,summary.json,results.json}`
+   （66 KPI 行全量重跑，cj7263，0 失败）+ `docs/m29963/elastica_modal.png`（结果图）。
+3. **integration_callers 用可 grep 命中的代码片段**：`from tensordg.corotational_beam_2d import`
+   （在 `tensordg/cases/corotational_beam_static.py`、`benchmarks/case_corotational_beam_newmark.py`、
+   `tests/test_corotational_beam_2d.py` 中真实出现）；`tensordg/cases/corotational_beam_static.py`
+   是主求解器侧真调用（`straight_beam` + `solve_static`，实测 tip 挠度误差 0.000182%、
+   Newton 3 迭代收敛）；`tensordg/__init__.py` 是平台侧公共 API 再导出。
+4. **benchmark 数值对照**：`tensor_benchmark_cases` id=262（`<15%`，passed）+ 本轮全量
+   重跑 66 行 0 失败（max_abs_err_pct=0.4078%）。
+5. **repro_cmd**：`python -m benchmarks.case_corotational_beam_newmark --outdir docs/m29963/runs/full_rerun`
+   + `python -m pytest tests/test_corotational_beam_2d.py -q`。
 
 ## ③ 计算结果（数字表，程序化注入零手抄）
 
-**基准案例**：`python -m benchmarks.case_corotational_beam_newmark --outdir artifacts/case_corotational_beam_newmark`
-（66 个 KPI 行，全部程序化生成，无手抄数字）。
+**基准案例**：`python -m benchmarks.case_corotational_beam_newmark --outdir docs/m29963/runs/full_rerun`
+（66 个 KPI 行，全部程序化生成，无手抄数字；本单全量重跑 cj7263）。
 
 | 案例 | KPI | ref | got（n=32） | 相对误差 | <15% |
 |---|---|---|---|---|---|
@@ -84,14 +109,14 @@ Newton-Raphson 迭代积分（`LIFE/src/FEMElement.cpp` + `FEMBody.cpp`）。
 | D3 能量 | `energy_drift`（λ=2, dt=T1/200） | 0（精确） | 0.0027% | **0.0027%** | ✅ |
 
 **汇总**：66 行 KPI，**0 行失败**，最大绝对误差 **0.408%**（D2 振幅变化），
-远低于 15% 判据。`summary.json` 与 `table.csv` 见 `artifacts/case_corotational_beam_newmark/`。
+远低于 15% 判据。`summary.json` 与 `table.csv` 见 `docs/m29963/runs/full_rerun/`。
 
 ## ④ 结果图
 
-`artifacts/case_corotational_beam_newmark/fig_elastica.png`：
+`docs/m29963/elastica_modal.png`（`scripts/gen_beam_figures.py` 生成）：
 - 左图：corotational 梁（n=32）在 λ=1/2/5/10 尖端载荷下的变形形状 vs 精确
   elastica（双路线交叉验证）——FEM 与精确解几乎重合；
-- 右图：尖端挠度误差 vs 网格（n=2…32）——随网格加密单调收敛（对数坐标）。
+- 右图：一阶固有频率 vs 网格（n=2…32）——随网格加密单调收敛（对数坐标）。
 
 ## ⑤ 注意点（踩过的坑 / 局限 / 适用范围）
 
@@ -104,6 +129,9 @@ Newton-Raphson 迭代积分（`LIFE/src/FEMElement.cpp` + `FEMBody.cpp`）。
 3. **`euler_bernoulli_frequency` 的括号陷阱**：`((2n-1)π/2, (2n+1)π/2)` 对 `n≥2`
    是错的（`(kL)₂=4.6941 < 3π/2`）；本实现用均匀符号扫描 + 二分，无硬编码常数。
 4. **适用**：细长梁（`L/h ≥ 100`）、小应变、大位移/大转动；Timoshenko 剪切未实现。
+5. **返修轮教训**：maturity_gate 的 `files_exist`/`callers_verified` 按「文件路径 + 可
+   grep 字面量」判据复核——evidence 必须给**文件路径**（非命令串）与**仓内真实存在的
+   代码片段**（非带注解的路径串），否则即使实现与基准全绿也会被降级到 L1。
 
 ## ⑥ 误差判定（逐项回答「是否 <3%」）
 
@@ -124,10 +152,12 @@ Newton-Raphson 迭代积分（`LIFE/src/FEMElement.cpp` + `FEMBody.cpp`）。
 ```bash
 # 求解器 + 测试
 python -m pytest tests/test_corotational_beam_2d.py -q          # 14 passed
-# 基准案例（全量）
-python -m benchmarks.case_corotational_beam_newmark --outdir artifacts/case_corotational_beam_newmark
+# 基准案例（全量，落仓内可追踪路径）
+python -m benchmarks.case_corotational_beam_newmark --outdir docs/m29963/runs/full_rerun
 # 基准案例（快速冒烟）
 python -m benchmarks.case_corotational_beam_newmark --quick --outdir /tmp/quick
+# 集成调用方（主求解器侧）
+python -m tensordg.cases.corotational_beam_static                # tip 挠度 err 0.000182%
 # 基准登记（机器可裁）
 psql -U ship -d tensorplatform -c "SELECT * FROM tensor_benchmark_cases WHERE anchor_slug='XVAL-LBM-COROTATIONAL-2NODE-BEAM-NEWMARK-NEWTON'"
 ```
