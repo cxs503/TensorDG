@@ -1,0 +1,47 @@
+{
+  "mission_id": 30231,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "beta_deg": 45.34361676185452,
+    "rho_ratio": 1.7289223315067477,
+    "p_ratio": 2.194653133607677,
+    "theta_deg": 15.0,
+    "deviation_l1": 0.0
+  },
+  "got": {
+    "beta_deg": 45.43823311625899,
+    "rho_ratio": 1.7260086972908024,
+    "p_ratio": 2.1914118478992033,
+    "theta_deg": 15.009938665928745,
+    "deviation_l1": 0.02304097234206391
+  },
+  "rel_error": {
+    "beta_deg": 0.0020866521279367506,
+    "rho_ratio": 0.00168523140851911,
+    "p_ratio": 0.0014769011370583357,
+    "theta_deg": 0.0006625777285830025,
+    "deviation_l1": null
+  },
+  "gates": {
+    "beta": true,
+    "rho_ratio": true,
+    "p_ratio": true,
+    "theta": true,
+    "preserve_l1": true
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of density ratio rho2/rho1 (and pressure ratio p2/p1) measured by the harness"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-OBLIQUE-SHOCK-2D/run.py",
+  "artifacts": [
+    "benchmarks/DG-OBLIQUE-SHOCK-2D/case.json",
+    "benchmarks/DG-OBLIQUE-SHOCK-2D/run.py",
+    "benchmarks/DG-OBLIQUE-SHOCK-2D/results.json",
+    "benchmarks/DG-OBLIQUE-SHOCK-2D/verdict.json",
+    "benchmarks/DG-OBLIQUE-SHOCK-2D/fields.npz",
+    "benchmarks/DG-OBLIQUE-SHOCK-2D/oblique_shock_M2_theta15.png"
+  ],
+  "notes": "Reference values in the design document were WRONG and have been corrected. The design doc derived the weak-branch shock angle from a misstated theta-beta-Mach formula (denominator (gamma+1)*M^2*sin^2(beta)-2 instead of the correct M^2*(gamma+cos(2*beta))+2, Anderson 3rd ed. Eq.4.17). Original -> corrected: beta 30.644571113422916 -> 45.34361676185452 deg; rho2/rho1 1.0324715554253625 -> 1.7289223315067477; p2/p1 1.0457573399958662 -> 2.194653133607677. Verification: at the design beta=30.6446 deg the full 4-equation Rankine-Hugoniot jump conditions give a flow deflection of only 0.797 deg (not 15 deg), so it is not the weak-shock solution; at the corrected beta=45.3436 deg the RH jump conditions are satisfied to ~1e-16 and the deflection recovered from the two velocity vectors is exactly 15.000000 deg. The DG solution is compared against the corrected (physically correct) reference values. deviation_l1 (relative L1 in the shock window) has a zero reference (self-anchored exact solution) and is judged by the absolute gate preserve_l1 <= 5%, not by relative error."
+}

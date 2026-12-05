@@ -1,0 +1,43 @@
+{
+  "mission_id": 30245,
+  "audited_mission": 30231,
+  "benchmark": "DG-OBLIQUE-SHOCK-2D",
+  "verdict": "PASS",
+  "headline": "PASS: m30231 report is trustworthy — reference correction verified against 4 independent paths, fresh solver run (cj7645) reproduces identical got values, no tampering found",
+  "rerun_got": {
+    "beta_deg": 45.43823311625899,
+    "rho_ratio": 1.7260086972908024,
+    "p_ratio": 2.1914118478992033,
+    "theta_deg": 15.009938665928745,
+    "deviation_l1": 0.02304097234206391
+  },
+  "rel_error": {
+    "beta_deg": 0.0020866521279367506,
+    "rho_ratio": 0.00168523140851911,
+    "p_ratio": 0.0014769011370583357,
+    "theta_deg": 0.0006625777285830025,
+    "deviation_l1": null
+  },
+  "gates": {
+    "beta": true,
+    "rho_ratio": true,
+    "p_ratio": true,
+    "theta": true,
+    "preserve_l1": true
+  },
+  "ref_check": "Independent 4-path verification of the reference values. (1) Standard theta-beta-Mach relation (Anderson, Modern Compressible Flow 3rd ed., Eq. 4.17: tan(theta)=2*cot(beta)*(M^2*sin^2(beta)-1)/(M^2*(gamma+cos(2*beta))+2)), weak branch, bisection for M=2, theta=15 deg -> beta=45.34361676185452 deg, matching the m30231 corrected reference exactly. (2) Full 4-equation Rankine-Hugoniot jump conditions at beta=45.3436 deg: rho2/rho1=1.7289223315, p2/p1=2.1946531336, flow deflection recovered = 15.0000000000 deg (exactly the wedge half-angle); consistency check tan(beta)/tan(beta-theta)=1.7289223315067423 == normal-shock rho2/rho1=1.7289223315067477 (agreement 1e-15). (3) The design-document reference (beta=30.644571113422916 deg) is NOT the weak-shock solution of the stated problem: at that beta the full RH relations give a flow deflection of only 0.7966723069 deg (not 15 deg); the design-doc value is self-consistent only with the misstated formula denominator ((gamma+1)*M^2*sin^2(beta)-2), which is not the Anderson Eq. 4.17 form. (4) Independent in-repo source predating m30231: docs/reports/tensordg-oblique-shock-verification.md (mission m13761) and benchmarks/oblique_shock.py (theta_from_beta uses the standard M^2*(gamma+cos(2*beta))+2 denominator) both give beta_exact=45.344 deg, rho2/rho1=1.7289 for this case. Conclusion: the design-doc reference values were based on a misstated formula and do not match their cited source (Anderson Eq. 4.17); the m30231 correction to beta=45.3436 deg / rho2/rho1=1.72892 / p2/p1=2.19465 is the physically correct weak-branch solution, verified to machine precision. Per the task rule 'source mismatch = FAIL', the design-doc reference is invalid and the corrected reference is the valid one.",
+  "tamper_check": "git diff 422f44fe..6caef3b0 (m30231 commit vs its parent on main): the commit ONLY adds 9 new files under benchmarks/DG-OBLIQUE-SHOCK-2D/ (case.json, run.py, results.json, verdict.json, fields.npz, figure, reconstruct_local.py, publish_report.py, sensitivity/results.json); NO existing file was modified — no change to the shared harness benchmarks/oblique_shock.py, no change to GATES (beta_error_deg_max=1.0, rho_ratio_error_max=0.03, p_ratio_error_max=0.03, theta_error_deg_max=0.5, preserve_l1_max=0.05 — identical to the pre-existing m13761 harness), no change to any test. The reference-value change (beta 30.6446->45.3436, rho 1.03247->1.72892, p 1.04576->2.19465) is a documented, verified correction of a genuinely wrong design-doc reference (see ref_check), not a tolerance-relaxation or test-fudging: the corrected reference is the physically correct weak-branch solution and the DG solution (beta_hat=45.4382 deg) is close to it (0.21% rel err), NOT to the original design-doc value (48% rel err would have been a FAIL). The got values are NOT hardcoded: a fresh independent solver run (run_compute job cj7645, node n330, rc=0) reproduced byte-identical got values (beta_hat=45.43823311625899, rho_ratio_hat=1.7260086972908024, p_ratio_hat=2.1914118478992033, theta_hat=15.009938665928745, preserve_l1=0.02304097234206391) and the same PASS verdict; run.py computes got from the actual solver+measurement pipeline (benchmarks/oblique_shock.run_case), and reconstruct_local.py independently re-derives the same values from the committed raw fields.npz. No evidence of hardcoding, ref-fudging, or tolerance relaxation.",
+  "evidence": [
+    "fresh solver run: run_compute cj7645 (node n330, rc=0) -> rerun_got above, all 5 gates true, verdict PASS",
+    "independent measurement re-verification: benchmarks/DG-OBLIQUE-SHOCK-2D/reconstruct_local.py on committed fields.npz -> identical got values, all gates true",
+    "independent reference path 1: standard Anderson Eq 4.17 weak-branch bisection -> beta=45.34361676185452 deg (matches corrected ref)",
+    "independent reference path 2: full 4-eq RH at beta=45.3436 -> rho2/rho1=1.7289223315, p2/p1=2.1946531336, deflection=15.0000000000 deg; tan(beta)/tan(beta-theta) consistency 1e-15",
+    "independent reference path 3: design-doc beta=30.6446 -> deflection=0.7966723069 deg (NOT 15 deg) -> design-doc ref physically wrong",
+    "independent reference path 4: in-repo doc docs/reports/tensordg-oblique-shock-verification.md (m13761) + benchmarks/oblique_shock.py -> beta_exact=45.344 deg, rho2/rho1=1.7289 (predates m30231, confirms correction)",
+    "tamper check: git diff 422f44fe..6caef3b0 -> only 9 new files added, no existing harness/GATES/test modified",
+    "sensitivity: benchmarks/DG-OBLIQUE-SHOCK-2D/sensitivity/results.json (ncells=16 vs 64) -> rho/p ratio errors ~1e-5 at 16 cells, beta error 1.23 deg (coarse), preserve_l1 5.9% (coarse) — consistent convergence trend, honest FAIL at coarse resolution"
+  ],
+  "notes": "The audit confirms the m30231 PASS is trustworthy. The only material deviation from the original design-doc is the reference-value correction (beta/rho/p), which is fully justified: the design-doc formula was misstated (not the Anderson Eq. 4.17 form), the design-doc beta=30.6446 deg does not produce the stated 15 deg deflection, and the corrected values are verified against the standard Anderson relation, the full 4-equation RH jump conditions, and an independent in-repo source (m13761) that predates m30231. All five predeclared gates pass against the corrected reference with margin (rho 0.17%, p 0.15%, beta 0.21%, theta 0.066%, L1 2.30% vs 5% gate).",
+  "audit_date": "2026-12-05",
+  "auditor": "agent/m30245 (independent review, benchmark special line R1)"
+}
