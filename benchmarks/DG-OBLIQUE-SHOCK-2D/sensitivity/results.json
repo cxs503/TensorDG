@@ -1,0 +1,59 @@
+{
+  "benchmark": "oblique_shock",
+  "gates": {
+    "beta_error_deg_max": 1.0,
+    "rho_ratio_error_max": 0.03,
+    "p_ratio_error_max": 0.03,
+    "theta_error_deg_max": 0.5,
+    "preserve_l1_max": 0.05,
+    "control_preserve_l1_min": 0.1
+  },
+  "cases": [
+    {
+      "case": "wedge_M2_theta15",
+      "description": "M=2 wedge class, theta=15 deg (PR #247 claimed case)",
+      "mach": 2.0,
+      "beta_deg": 45.34361676185452,
+      "theta_deg": 15.000000000000082,
+      "rho_ratio_exact": 1.7289223315067477,
+      "p_ratio_exact": 2.194653133607677,
+      "rh_residual": {
+        "mass": 1.3190832270304253e-16,
+        "normal_momentum": 0.0,
+        "tangential_momentum": 0.0,
+        "energy": 1.675026320038635e-16
+      },
+      "theta_from_vectors_deg": 15.000000000000075,
+      "ncells": 16,
+      "degree": 1,
+      "final_time": 0.06,
+      "cfl": 0.2,
+      "limiter": "tvb",
+      "tvb_constant": 100.0,
+      "steps": 82,
+      "dt": 0.00032090170001222024,
+      "expect_preservation_fail": false,
+      "beta_hat_deg": 46.569299648367036,
+      "beta_error_deg": 1.2256828865125158,
+      "beta_reference_deg": 45.34361676185452,
+      "crossings": 81,
+      "rho_ratio_hat": 1.7289708326889528,
+      "rho_ratio_error": 2.8052840385750527e-05,
+      "p_ratio_hat": 2.194752363107671,
+      "p_ratio_error": 4.521420650680631e-05,
+      "theta_hat_deg": 14.9984703496192,
+      "theta_exact_deg": 15.000000000000082,
+      "theta_error_deg": 0.0015296503808812645,
+      "preserve_l1": 0.059491187831624034,
+      "window_cells": 144,
+      "gates": {
+        "beta": false,
+        "rho_ratio": true,
+        "p_ratio": true,
+        "theta": true,
+        "preserve_l1": false
+      }
+    }
+  ],
+  "verdict": "FAIL"
+}

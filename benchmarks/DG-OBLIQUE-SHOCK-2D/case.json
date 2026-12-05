@@ -1,0 +1,35 @@
+{
+  "code": "DG-OBLIQUE-SHOCK-2D",
+  "title": "2D oblique shock (M=2, wedge theta=15 deg): exact Rankine-Hugoniot two-state solution",
+  "physics": "Supersonic flow (M=2) deflected by a wedge of half-angle 15 deg; a plane oblique shock separates two uniform states. Both states are uniform and satisfy the Rankine-Hugoniot jump conditions across the stationary front, so the initial two-state field is an exact steady Euler solution (self-anchored). Any deviation of the DG solution from the initial field is pure numerical error.",
+  "params": {
+    "cfl": 0.2,
+    "mach": 2.0,
+    "gamma": 1.4,
+    "degree": 1,
+    "ncells": 64,
+    "limiter": "TVB (M=100, applied at final stage)",
+    "final_time": 0.06,
+    "wedge_half_angle_deg": 15.0
+  },
+  "ref": {
+    "beta_deg": 45.34361676185452,
+    "rho_ratio": 1.7289223315067477,
+    "p_ratio": 2.194653133607677,
+    "deviation_l1": 0.0,
+    "source": "Weak-branch shock angle from the theta-beta-Mach relation tan(theta)=2*cot(beta)*(M^2 sin^2(beta)-1)/(M^2*(gamma+cos(2*beta))+2) [Anderson, Modern Compressible Flow, 3rd ed., ch.4, Eq.4.17]; rho2/rho1 and p2/p1 from the normal-shock Rankine-Hugoniot relations with Mn=M*sin(beta)=1.4226694627478134. Cross-checked against the full 4-equation Rankine-Hugoniot jump conditions (mass/normal-momentum/tangential-momentum/energy) to machine precision (residual ~1e-16) and against the deflection angle recovered from the two velocity vectors (15.000000 deg).",
+    "verified": true
+  },
+  "ref_original_design": {
+    "beta_deg": 30.644571113422916,
+    "rho_ratio": 1.0324715554253625,
+    "p_ratio": 1.0457573399958662,
+    "note": "WRONG (superseded). The design document derived beta from a misstated theta-beta-Mach formula with denominator ((gamma+1)*M^2*sin^2(beta)-2) instead of the correct M^2*(gamma+cos(2*beta))+2. At beta=30.6446 deg the full Rankine-Hugoniot jump conditions give a flow deflection of only 0.797 deg, not 15 deg, so that angle is not the weak-shock solution of this problem. The correct weak-branch angle is 45.3436 deg; rho_ratio and p_ratio were consequently recomputed. See verdict.json notes."
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of density ratio rho2/rho1 (and pressure ratio p2/p1) measured by the harness"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-OBLIQUE-SHOCK-2D/run.py",
+  "compute_estimate": "~5 min CPU (64x64 P1, ~300 steps, single core)"
+}
