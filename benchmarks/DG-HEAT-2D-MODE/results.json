@@ -1,0 +1,44 @@
+{
+  "mission_id": "m30232",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "modal_decay_rate": 19.739208802178716,
+    "modal_amplitude_t0.18": 0.02863694577839452,
+    "heat_balance_residual": 0.0,
+    "relative_l2": 0.0
+  },
+  "got": {
+    "relative_l2": 0.0003180473155858082,
+    "absolute_l2": 4.553951865697359e-06,
+    "exact_l2": 0.014318472889197258,
+    "constant_offset": -2.65652200316455e-15,
+    "modal_decay_rate": 19.739767436335875,
+    "modal_amplitude_t0.18": 0.028634066326947177,
+    "heat_balance_residual": 2.6536068400149007e-15,
+    "cells": 16,
+    "degree": 2,
+    "steps": 200,
+    "theta": 0.5,
+    "dt": 0.0009,
+    "wall_seconds": 5.473769426345825
+  },
+  "rel_error": {
+    "relative_l2": 0.0003180473155858082,
+    "modal_decay_rate": 2.8300737013175648e-05,
+    "modal_amplitude_t0.18": 0.00010055022870192118,
+    "heat_balance_residual": 2.6536068400149007e-15
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of the modal amplitude at t=0.18"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-MODE/run.py --cells 16 --degree 2 --steps 200 --theta 0.5",
+  "artifacts": [
+    "benchmarks/DG-HEAT-2D-MODE/case.json",
+    "benchmarks/DG-HEAT-2D-MODE/run.py",
+    "benchmarks/DG-HEAT-2D-MODE/results.json",
+    "benchmarks/DG-HEAT-2D-MODE/verdict.json"
+  ],
+  "notes": "SIPG+Crank-Nicolson (theta=0.5) on 16x16 cells, P2, 200 steps, dt=0.000900. relative L2 error at t=0.18 = 3.180473e-04 (tol 0.02); measured decay rate = 19.739767 vs 2*pi^2 = 19.739209 (rel err 2.830e-05); modal amplitude = 0.0286340663 vs 0.0286369458 (rel err 1.006e-04); heat-balance residual (mean drift) = 2.654e-15 (ref 0). Wall time 5.47 s."
+}
