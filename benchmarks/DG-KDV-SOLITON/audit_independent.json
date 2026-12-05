@@ -1,0 +1,74 @@
+{
+  "ref_symbolic": {
+    "method": "sympy: sech^2 ansatz with claimed c=c0(1+a/2h), w=sqrt(4h^3/3a) substituted into KdV PDE residual; residual must vanish identically in xi",
+    "c_ref": 1.025,
+    "w_ref": 5.163977794943222,
+    "peak_ref": 0.05,
+    "mass_ref": 0.5163977794943223,
+    "symbolic_ok": true
+  },
+  "pde_residual": {
+    "max_core": 7.287581481199915e-12,
+    "rms_core": 1.49924345036052e-12,
+    "domain": [
+      -100.0,
+      100.0
+    ],
+    "N": 8000
+  },
+  "rerun_got": {
+    "relative_l2_error": 7.019310241884652e-07,
+    "peak_height": 0.04998093569362642,
+    "wave_speed": 1.0249893303159328,
+    "mass_drift": 2.901818099272257e-08
+  },
+  "rel_error": {
+    "relative_l2_error": 7.019310241884652e-07,
+    "peak_height": 0.0003812861274717083,
+    "wave_speed": 1.0409447870395084e-05,
+    "mass_drift": 2.901818099272257e-08
+  },
+  "checks": {
+    "relative_l2_error": {
+      "got": 7.019310241884652e-07,
+      "ref": 0.0,
+      "rel_error": 7.019310241884652e-07,
+      "tolerance": 0.05,
+      "pass": true
+    },
+    "peak_height": {
+      "got": 0.04998093569362642,
+      "ref": 0.05,
+      "rel_error": 0.0003812861274717083,
+      "tolerance": 0.05,
+      "pass": true
+    },
+    "wave_speed": {
+      "got": 1.0249893303159328,
+      "ref": 1.025,
+      "rel_error": 1.0409447870395084e-05,
+      "tolerance": 0.05,
+      "pass": true
+    },
+    "mass_drift": {
+      "got": 2.901818099272257e-08,
+      "ref": 0.0,
+      "rel_error": 2.901818099272257e-08,
+      "tolerance": 0.05,
+      "pass": true
+    }
+  },
+  "cross_checks": {
+    "rel_l2_trapz_vs_riemann": 7.401886835609807e-07,
+    "mass_trapz": 0.5163976018298513,
+    "mass_exact_analytic_2aw": 0.5163977794943223,
+    "mass_exact_trapz": 0.5163975868449326,
+    "peak_exact": 0.04998093136326195,
+    "steps": 2108,
+    "dt": 0.023899559378642212,
+    "length": 129.09944487358055,
+    "dx": 0.504294706537424
+  },
+  "all_pass": true,
+  "ref_symbolic_ok": true
+}

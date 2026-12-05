@@ -1,0 +1,96 @@
+{
+  "scalars": {
+    "amplitude": 0.05,
+    "depth": 1.0,
+    "g": 1.0,
+    "width": 5.163977794943222,
+    "speed": 1.025,
+    "speed_sqrt_g_h_plus_a": 1.02469507659596,
+    "relative_speed_difference": 0.00029757477224633214,
+    "speed_measured": 1.0249893303159328,
+    "relative_error_speed_measured_vs_kdv": 1.0409447870395084e-05,
+    "relative_error_speed_measured_vs_sqrt": 0.00028716222678685783,
+    "distance": 51.63977794943222,
+    "end_time": 50.380271170177785,
+    "length": 129.09944487358055,
+    "ncells": 256,
+    "dx": 0.504294706537424,
+    "dt": 0.023899559378642212,
+    "steps": 2108,
+    "relative_l2": 7.401886835609808e-07,
+    "absolute_l2": 9.711224560235461e-08,
+    "max_abs_error": 6.135077758756725e-08,
+    "peak_numerical": 0.04998093569362642,
+    "peak_exact": 0.04998093136326195,
+    "peak_retention": 1.0000000866403316,
+    "mass_numerical": 0.516397636451729,
+    "mass_exact": 0.5163976055987637,
+    "mass_drift": 5.974653050129833e-08
+  },
+  "ref": {
+    "relative_l2_error": {
+      "value": 0.0,
+      "source": "Exact KdV sech^2 solution"
+    },
+    "peak_height": {
+      "value": 0.05,
+      "source": "Exact KdV soliton amplitude a"
+    },
+    "wave_speed": {
+      "value": 1.025,
+      "source": "c = c0 (1 + a/(2h)), c0 = sqrt(g h) = 1"
+    },
+    "mass_drift": {
+      "value": 0.0,
+      "source": "KdV conservation law"
+    }
+  },
+  "got": {
+    "relative_l2_error": 7.401886835609808e-07,
+    "peak_height": 0.04998093569362642,
+    "wave_speed": 1.0249893303159328,
+    "mass_drift": 5.974653050129833e-08
+  },
+  "rel_error": {
+    "relative_l2_error": 7.401886835609808e-07,
+    "peak_height": 0.0003812861274717083,
+    "wave_speed": 1.0409447870395084e-05,
+    "mass_drift": 5.974653050129833e-08
+  },
+  "checks": {
+    "relative_l2_error": {
+      "value": 7.401886835609808e-07,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: 7.402e-07 <= 0.05"
+    },
+    "peak_height": {
+      "value": 0.04998093569362642,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: rel_err=3.813e-04 <= 0.05"
+    },
+    "wave_speed": {
+      "value": 1.0249893303159328,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: rel_err=1.041e-05 <= 0.05"
+    },
+    "mass_drift": {
+      "value": 5.974653050129833e-08,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: 5.975e-08 <= 0.05"
+    }
+  },
+  "independent_pde_residual": {
+    "pde_residual_max_core": 1.1824712216335076e-12,
+    "pde_residual_rms_core": 1.695021008046411e-13,
+    "domain": [
+      -100.0,
+      100.0
+    ],
+    "N": 4000
+  },
+  "all_pass": true
+}
