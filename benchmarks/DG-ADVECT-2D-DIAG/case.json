@@ -1,0 +1,40 @@
+{
+  "code": "DG-ADVECT-2D-DIAG",
+  "title": "2D constant-velocity diagonal advection, self-anchored one-period translation",
+  "mission_id": 30229,
+  "round": 1,
+  "physics": "u_t + (1,1).grad(u) = 0 on the periodic unit square with u0 = 1 + sin(2*pi*x)*sin(2*pi*y); at T=1 the translation (aT,bT)=(1,1) is an integer period, so u(T)=u0 identically (self-anchored).",
+  "params": {
+    "cfl": 0.08,
+    "degree": 2,
+    "ncells": 40,
+    "profile": "1 + sin(2*pi*x)*sin(2*pi*y) (script default periodic profile)",
+    "velocity": [1.0, 1.0],
+    "final_time": 1.0,
+    "lengths": [1.0, 1.0],
+    "time_integrator": "rk4",
+    "device": "cpu"
+  },
+  "ref": [
+    {
+      "quantity": "global relative L2 error at T=1",
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored: integer-period translation on a periodic domain, u(T)=u0 exactly",
+      "locator": "LeVeque 2002 Ch. 19 (periodic advection, integer shift); exact translated profile 1+sin(2*pi*(x-t))*sin(2*pi*(y-t))"
+    },
+    {
+      "quantity": "global mass drift over T=1",
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law (divergence-form advection, periodic domain)",
+      "locator": "LeVeque 2002 Ch. 19"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "global relative L2 error at T=1"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/linear_advection_2d.py --cells 40 --degree 2 --velocity 1 1 --time 1.0 --max-relative-error 0.02",
+  "compute_estimate": "~1 min CPU (40x40 P2, ~700 RK steps, single core)"
+}

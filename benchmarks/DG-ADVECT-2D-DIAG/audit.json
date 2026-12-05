@@ -1,0 +1,35 @@
+{
+  "mission_id": 30240,
+  "round": 1,
+  "role": "independent-review-R1",
+  "reviewed_mission": 30229,
+  "reviewed_branch": "agent/m30229",
+  "verdict": "PASS",
+  "rerun_got": {
+    "global_relative_l2_error_at_T1": 1.1960475732876326e-05,
+    "global_mass_drift_over_T1": 2.220446049250312e-16
+  },
+  "rel_error": {
+    "global_relative_l2_error_at_T1": 1.1960475732876326e-05,
+    "global_mass_drift_over_T1": 2.220446049250312e-16
+  },
+  "ref_check": "Self-anchored reference 0.0 is mathematically correct and independently confirmed: (1) exact solution u(x,y,t)=u0(x-t,y-t) with v=(1,1) on the periodic unit square gives u(x,y,1)=1+sin(2*pi*(x-1))*sin(2*pi*(y-1))=1+sin(2*pi*x)*sin(2*pi*y)=u0(x,y) identically (2pi-periodicity of sin; verified numerically max|uT-u0|=1.11e-15 on a 1001x1001 grid); (2) mass conservation: divergence-form advection on a periodic domain conserves total mass, analytic integral of u0 over [0,1]^2 = 1.0 (sin*sin term integrates to zero), computed mass_0=1.0000000000000004/mass_T=1.0000000000000007, drift=2.22e-16 (machine precision); (3) locator LeVeque 2002 Ch.19 (Finite Volume Methods for Hyperbolic Problems, CUP) is a valid textbook reference for periodic-advection/integer-shift verification and is used consistently by the repo's existing self-anchored benchmark DG-SOLID-ROT-COSBELL-100-P2 (same LeVeque Ch.19 locator). Reference source matches.",
+  "tamper_check": "git diff 422f44fe..HEAD (merge base of agent/m30229) shows ONLY 7 new files added under benchmarks/DG-ADVECT-2D-DIAG/ (case.json, run.py, verdict.json, convergence_study.py, plot_convergence.py, publish_report.py, .gitignore); 615 insertions, 0 deletions. No modification to any existing solver code (tensordg/), no change to ref values, no loosening of tolerance (rel_tol=0.02 unchanged from case.json), no hardcoding of 'got' (run.py computes rel_l2 and mass_drift from the actual solve_advection_2d/error_2d solver output and writes verdict.json itself; the got values in verdict.json are bit-for-bit identical to the fresh rerun). No test-fudging detected.",
+  "evidence": [
+    "rerun: PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-DIAG/run.py -> relative L2=1.1960475732876326e-05 (0.001196%), mass drift=2.220446049250312e-16, verdict=PASS; bit-for-bit identical to m30229 verdict.json got",
+    "independent cross-check via pre-existing suggested_command: PYTHONPATH=. python3 benchmarks/linear_advection_2d.py --cells 40 --degree 2 --velocity 1 1 --time 1.0 --max-relative-error 0.02 -> relative_l2=1.1960475732876326e-05 (identical), steps=5000 dt=2e-4, passed=True (two independent entry points, same solver, same result)",
+    "analytic self-anchored check: max|u(x,y,1)-u0(x,y)|=1.11e-15 on 1001x1001 grid (exact translation identity holds)",
+    "analytic L2 norm: sqrt(1.25)=1.118033988749895 matches computed exact_l2=1.118033988749895 (reference profile correctly implemented)",
+    "convergence/sensitivity (independent rerun): h-order P2 n20->n40 = 3.0001 (theory p+1=3); P1/P2 error ratio at n=40 = 83.057 (higher degree reduces error ~83x) -> genuine convergence, not a coincidental match",
+    "mass conservation: mass_0=1.0000000000000004, mass_T=1.0000000000000007, drift=2.22e-16 (machine precision, DG upwind flux on periodic domain is telescoping-conservative)",
+    "figures valid: runs/contours_T1.png (2400x704 RGBA), runs/centerline_T1.png (1280x1120 RGBA)"
+  ],
+  "checks_not_run": [
+    "No independent third-party (non-repo) literature copy of LeVeque 2002 Ch.19 was fetched; the reference is a standard textbook and the self-anchored property is verified analytically (2pi-periodicity), so the locator is corroborated by the repo's existing DG-SOLID-ROT-COSBELL-100-P2 benchmark which cites the same source"
+  ],
+  "minor_observations": [
+    "verdict.json notes state 'P1/P2 error ratio at n=40 = 83.1' while the exact computed value is 83.05675627391977; this is a cosmetic rounding in the prose notes only, not a measured quantity in the verdict, and does not affect the PASS disposition"
+  ],
+  "disposition": "approve",
+  "remediation": "none required; m30229 PASS claim is substantiated by bit-for-bit reproducible rerun, independent cross-check, analytic reference verification, and clean tamper-check"
+}
