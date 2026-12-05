@@ -1,0 +1,42 @@
+{
+  "mission_id": 30230,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "tau_w": 0.011283791670955126,
+    "u_eta1": 0.003145984141005703,
+    "momentum": 0.0011283791670955127
+  },
+  "got": {
+    "tau_w_finest_p1": 0.011252872887719582,
+    "tau_w_p2": 0.011536122195477708,
+    "tau_w_coarsest_p1": 0.010813962715965951,
+    "u_eta1_finest_p1": 0.003148832664349028,
+    "u_eta1_p2": 0.0031329259286036943,
+    "momentum_finest_p1": 0.001128163439609203,
+    "momentum_p2": 0.001127496266310828
+  },
+  "rel_error": {
+    "tau_w_finest_p1": -0.002740105820557617,
+    "tau_w_p2": 0.022362210494552948,
+    "tau_w_coarsest_p1": -0.04163750702687386,
+    "u_eta1_finest_p1": 0.0009054474579819089,
+    "u_eta1_p2": -0.0041507559532179125,
+    "momentum_finest_p1": -0.00019118350692791096,
+    "momentum_p2": -0.000782450447890949
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of wall shear stress tau_w at t=0.05"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-STOKES-FIRST-PLATE/run.py",
+  "artifacts": [
+    "benchmarks/DG-STOKES-FIRST-PLATE/case.json",
+    "benchmarks/DG-STOKES-FIRST-PLATE/run.py",
+    "benchmarks/DG-STOKES-FIRST-PLATE/results.json",
+    "benchmarks/DG-STOKES-FIRST-PLATE/profile.png",
+    "benchmarks/DG-STOKES-FIRST-PLATE/wall_shear_convergence.png",
+    "benchmarks/DG-STOKES-FIRST-PLATE/momentum_budget.png"
+  ],
+  "notes": "Stokes' first problem (impulsively started plate, U=0.02, Mach 0.017) on the TensorDG compressible NS solver (tensordg/ns_dg_2d.py, HLLC + BR1 viscous operator, SSP-RK3). Reference values verified programmatically: tau_w = mu*U/sqrt(pi*nu*t) = 0.01128379167, u(eta=1) = U*erfc(1) = 0.00314598414, momentum = 2*mu*U*sqrt(t/(pi*nu)) = 0.00112837917 (all match the machine-inserted spec). The gate is rel_tol=0.03 on tau_w at t=0.05 (plus the two supplementary references u(eta=1) and the momentum budget): the finest P1 (ny=32) and the P2 (ny=8) configs all pass; the coarsest P1 ny=8 sits at the resolution floor (~4% on tau_w, 2.7 cells per layer width) and is reported for transparency. u(eta=1) is evaluated from the DG solution at y=0.1 (Legendre basis at the cell-local coordinate). Momentum budget (wall-closure-free) is within 0.02% on ny=32."
+}
