@@ -1,0 +1,48 @@
+{
+  "code": "DG-STOKES-FIRST-PLATE",
+  "mission_id": 30230,
+  "round": 1,
+  "title": "Stokes' first problem: impulsively started plate, unsteady wall shear stress",
+  "physics": "2D compressible NS DG with a moving-wall Dirichlet boundary (plate impulsively started at U=0.02, Mach 0.017); exact similarity solution u(y,t) = U*erfc(y/(2*sqrt(nu*t))) and wall shear tau_w(t) = mu*U/sqrt(pi*nu*t) for constant-property Navier-Stokes.",
+  "params": {
+    "mu": 0.05,
+    "nu": 0.05,
+    "rho": 1.0,
+    "mach": 0.017,
+    "width": 0.1,
+    "height": "3 layer widths (no-slip lid)",
+    "speed_U": 0.02,
+    "final_time": 0.05,
+    "mesh_ladder": "ny=8/16/32 P1, ny=8 P2 (script defaults)",
+    "viscous_heating_kappaT": 4.1e-05
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.011283791670955126,
+      "source": "Closed form tau_w(t) = mu*U/sqrt(pi*nu*t) with the script's documented constants (U=0.02, mu=0.05, nu=0.05, t=0.05); computed programmatically, cross-checked at runtime by the script's wall_shear_exact()",
+      "locator": "Schlichting, Boundary-Layer Theory, ch. 5; White, Viscous Fluid Flow, sec. 3-4.1",
+      "quantity": "wall shear stress tau_w at t=0.05"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.003145984141005703,
+      "source": "Closed form u = U*erfc(1) = 0.02*erfc(1); computed programmatically",
+      "locator": "Schlichting ch. 5; White sec. 3-4.1",
+      "quantity": "velocity u at eta=1 (y=0.1) at t=0.05"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0011283791670955127,
+      "source": "Closed form (1/Lx)*int rho*u dA = 2*mu*U*sqrt(t/(pi*nu)); computed programmatically",
+      "locator": "Schlichting ch. 5 (momentum integral of the similarity solution)",
+      "quantity": "x-momentum per unit length at t=0.05 (momentum budget, wall-closure-free estimator)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of wall shear stress tau_w at t=0.05"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/verify_ns_stokes_first.py transient",
+  "compute_estimate": "~10 min CPU (5 mesh/degree configs, 4 workers)"
+}

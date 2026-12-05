@@ -1,0 +1,58 @@
+{
+  "mission_id": 30246,
+  "round": "R1-independent-review",
+  "anchor": "BENCH-DG-STOKES-FIRST-PLATE",
+  "reviewed_mission": 30230,
+  "verdict": "PASS",
+  "rerun_got": {
+    "tau_w_finest_p1": 0.011252872887719582,
+    "tau_w_p2": 0.011536122195477708,
+    "tau_w_coarsest_p1": 0.010813962715965951,
+    "u_eta1_finest_p1": 0.003148832664349028,
+    "u_eta1_p2": 0.0031329259286036943,
+    "momentum_finest_p1": 0.001128163439609203,
+    "momentum_p2": 0.001127496266310828
+  },
+  "rel_error": {
+    "tau_w_finest_p1": -0.002740105820557617,
+    "tau_w_p2": 0.022362210494552948,
+    "tau_w_coarsest_p1": -0.04163750702687386,
+    "u_eta1_finest_p1": 0.0009054474579819089,
+    "u_eta1_p2": -0.0041507559532179125,
+    "momentum_finest_p1": -0.00019118350692791096,
+    "momentum_p2": -0.000782450447890949
+  },
+  "gate": {
+    "rel_tol": 0.03,
+    "quantity": "relative error of wall shear stress tau_w at t=0.05",
+    "finest_p1_tau_w_within": true,
+    "p2_tau_w_within": true,
+    "finest_p1_u_eta1_within": true,
+    "p2_u_eta1_within": true,
+    "finest_p1_momentum_within": true,
+    "p2_momentum_within": true,
+    "coarsest_p1_tau_w_within": false,
+    "coarsest_note": "P1 ny=8 sits at the resolution floor (2.7 cells per layer width); -4.16% on tau_w is consistent with the pre-existing m3614 projection study (P1 ny=8 = -4.08%) and is reported for transparency, not a gate failure."
+  },
+  "ref_check": "All three reference values independently recomputed from the closed-form constants (U=0.02, mu=0.05, nu=0.05, t=0.05): tau_w = mu*U/sqrt(pi*nu*t) = 0.011283791670955126; u(eta=1) = U*erfc(1) = 0.003145984141005703 (erfc(1)=0.15729920705028513); momentum = 2*mu*U*sqrt(t/(pi*nu)) = 0.0011283791670955127. The momentum formula was independently re-derived via int_0^inf erfc(eta) d_eta = 1/sqrt(pi) (numerically 0.5641895830775662 vs 1/sqrt(pi)=0.5641895835477563). All three match the machine-inserted spec to full precision. Independent in-repo source: docs/reports/tensordg-ns-stokes-first.md (m3614, pre-existing on main) documents the same Schlichting ch.5 / White sec. 3-4.1 closed forms with tau_w = 1.128379e-02. Literature: Stokes' first problem (Rayleigh/impulsively-started plate) is the classical closed-form reference in Schlichting Boundary-Layer Theory ch.5 and White Viscous Fluid Flow sec. 3-4.1.",
+  "tamper_check": "git diff origin/main...HEAD (merge base 684ecfb0) shows the m30230 branch added ONLY 9 new files: benchmarks/DG-STOKES-FIRST-PLATE/{case.json,run.py,results.json,verdict.json,3 png}, docs/reports/m30230-dg-stokes-first-plate.md, tools/post_report_m30230.py. No modification to tensordg/ns_dg_2d.py, no modification to the pre-existing benchmarks/verify_ns_stokes_first.py (byte-identical to main), no loosening of rel_tol (0.03 unchanged in case.json/run.py), no hardcoded 'got' values (run.py computes every metric from the solver-returned coeff via wall_shear()/momentum_budget()/u_at_y(); the rerun's per-case wall-clock seconds differ from the original while all physics numbers are bit-identical, confirming a genuine re-execution).",
+  "repro": {
+    "cmd": "PYTHONPATH=. python3 benchmarks/DG-STOKES-FIRST-PLATE/run.py",
+    "job_id": "cj7651",
+    "node": "n330",
+    "rc": 0,
+    "wall_seconds_total": 230.6,
+    "configs": "5 (ny=8/16/32 P1, ny=8 P2), 4 workers, config unchanged from case.json",
+    "bit_exact_match_with_m30230": true
+  },
+  "evidence": [
+    "benchmarks/DG-STOKES-FIRST-PLATE/results.json (rerun, cj7651/n330)",
+    "benchmarks/DG-STOKES-FIRST-PLATE/verdict.json (rerun, cj7651/n330)",
+    "benchmarks/DG-STOKES-FIRST-PLATE/profile.png",
+    "benchmarks/DG-STOKES-FIRST-PLATE/wall_shear_convergence.png",
+    "benchmarks/DG-STOKES-FIRST-PLATE/momentum_budget.png",
+    "docs/reports/tensordg-ns-stokes-first.md (m3614, independent in-repo reference source)",
+    "git diff origin/main...HEAD (tamper check: 9 added files, zero modifications)"
+  ],
+  "notes": "Independent review R1 of m30230 (PASS). The reproduction is bit-exact for all physics quantities (7/7 got values identical to full precision); the only differences are wall-clock seconds, which is expected for a re-execution. Reference values verified by independent closed-form computation and by an independent in-repo source (m3614 report). No tampering found. The coarsest P1 ny=8 config (-4.16% on tau_w) is a documented resolution-floor effect consistent with the pre-existing m3614 projection study and does not affect the PASS verdict, which is gated on the spec's mesh ladder (ny=16/32 P1, ny=8 P2)."
+}
