@@ -1,0 +1,43 @@
+{
+  "code": "DG-HEAT-2D-MODE",
+  "title": "2D heat equation cosine-mode decay (SIPG, insulated boundaries)",
+  "physics": "u_t = Delta(u) (kappa=1) on the unit square with insulated (Neumann) boundaries and u0 = cos(pi*x)*cos(pi*y); the exact solution is the single eigenmode u = cos(pi*x)*cos(pi*y)*exp(-2*pi^2*t).",
+  "params": {
+    "bc": "neumann on all four sides",
+    "capacity": 1.0,
+    "reaction": 0.0,
+    "final_time": 0.18,
+    "degree_ladder": [1, 2],
+    "ncells_ladder": [8, 16, 32],
+    "time_stepping": "theta-scheme (Crank-Nicolson theta=0.5) via solve_transient_diffusion_2d"
+  },
+  "ref": [
+    {
+      "unit": "1/s (dimensionless units)",
+      "value": 19.739208802178716,
+      "source": "Exact eigenvalue 2*pi^2 (pi^2 + pi^2); computed programmatically",
+      "locator": "Separation of variables for the heat equation (standard; e.g. LeVeque 2002 Ch. 12 diffusion modes)",
+      "quantity": "modal decay rate (eigenvalue of -Delta for cos(pi*x)cos(pi*y) with Neumann BC)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.02863694577839452,
+      "source": "exp(-2*pi^2*0.18); computed programmatically",
+      "locator": "Exact eigenmode decay",
+      "quantity": "modal amplitude at t=0.18"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Energy conservation: with insulated boundaries and no reaction the total energy is constant",
+      "locator": "Heat equation energy identity",
+      "quantity": "heat balance residual (stored + lost vs initial energy, insulated domain)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of the modal amplitude at t=0.18"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-MODE/run.py --cells 16 --degree 2 --steps 200 --theta 0.5",
+  "compute_estimate": "~2 min CPU (32x32 P2, 200 implicit steps, single core)"
+}

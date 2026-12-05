@@ -1,0 +1,46 @@
+{
+  "mission_id": "m30243",
+  "round": 1,
+  "verdict": "PASS",
+  "role": "independent_reviewer",
+  "reviewed_mission": "m30232",
+  "rerun_got": {
+    "relative_l2": 0.0003180473155858082,
+    "absolute_l2": 4.553951865697359e-06,
+    "exact_l2": 0.014318472889197258,
+    "constant_offset": -2.65652200316455e-15,
+    "modal_decay_rate": 19.739767436335875,
+    "modal_amplitude_t0.18": 0.028634066326947177,
+    "heat_balance_residual": 2.6536068400149007e-15,
+    "cells": 16,
+    "degree": 2,
+    "steps": 200,
+    "theta": 0.5,
+    "dt": 0.0009,
+    "wall_seconds": 5.47
+  },
+  "rel_error": {
+    "relative_l2": 0.0003180473155858082,
+    "modal_decay_rate": 2.8300737013175648e-05,
+    "modal_amplitude_t0.18": 0.00010055022870192118,
+    "heat_balance_residual": 2.6536068400149007e-15
+  },
+  "ref_check": "Independent recomputation: lambda_exact = 2*pi^2 = pi^2+pi^2 = 19.739208802178716 (matches case.json); amp_exact = exp(-2*pi^2*0.18) = exp(-3.553057584392169) = 0.02863694577839452 (matches case.json). Physical basis: for u_t=Delta(u) on [0,1]^2 with Neumann BC, separation of variables gives eigenfunctions cos(n*pi*x)cos(m*pi*y) with -Delta eigenvalues (n^2+m^2)*pi^2; n=m=1 gives 2*pi^2. Standard result (LeVeque 2002 Ch.12 diffusion modes). Energy identity: insulated + no reaction => total heat constant; cosine mode has zero mean so residual ~0. All three reference values independently confirmed.",
+  "tamper_check": "git diff of m30232 branch (HEAD ae9a57bb, parent 422f44fe) shows ONLY 9 new files under benchmarks/DG-HEAT-2D-MODE/ (case.json, run.py, verdict.json, results.json, ladder_results.json, gen_figures.py, publish_report.py, 2 PNG figures). No changes to tensordg/ solver code, no changes to tests/, no changes to reference values, no tolerance relaxation. run.py computes all 'got' values from the actual solver output (l2_error_2d, cosine_amplitude, field_mean) - no hardcoded results. Independent rerun with identical command reproduces the exact reported numbers (rel_l2=3.180473e-04, decay=19.739767, amp=0.0286340663, heat_bal=2.654e-15), confirming results are not fabricated.",
+  "evidence": [
+    "Independent rerun: PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-MODE/run.py --cells 16 --degree 2 --steps 200 --theta 0.5 -> Verdict PASS, rel_l2=3.180473e-04 (tol 0.02), decay=19.739767 vs 19.739209 (rel err 2.830e-05), amp=0.0286340663 vs 0.0286369458 (rel err 1.006e-04), heat_bal=2.654e-15, wall 5.47s",
+    "Reference recomputation: 2*pi^2 = 19.739208802178716; exp(-2*pi^2*0.18) = 0.02863694577839452 (both match case.json exactly)",
+    "Convergence ladder (ladder_results.json): P1 8->16->32 cells rel_l2 = 4.567e-2 -> 1.163e-2 -> 3.005e-3 (ratios 3.93, 3.87, O(h^2)); P2 8->16->32 = 5.033e-4 -> 3.180e-4 -> 1.682e-4 (monotone decrease)",
+    "Time convergence (independent): 16x16 P2, steps 50/100/200/400 -> rel_l2 = 2.136e-3 / 1.175e-3 / 3.180e-4 / 6.546e-5; decay-rate rel err = 4.231e-4 / 1.072e-4 / 2.830e-5 / 8.579e-6 (ratios ~3.3-4.0, consistent with CN O(dt^2))",
+    "Penalty sensitivity (independent): penalty 10/20/40 -> rel_l2 = 1.077e-4 / 3.180e-4 / 7.484e-4 (all < 0.02); decay/amp errors unchanged at 2.83e-5 / 1.006e-4",
+    "Theta sensitivity (independent): CN theta=0.5 -> rel_l2 = 3.180e-4; BE theta=1.0 -> rel_l2 = 3.168e-2 (confirms CN is the correct 2nd-order scheme; BE would fail tolerance)",
+    "Solver integrity: tensordg/transient_diffusion_2d.py is a real SIPG+theta-scheme implementation (mass_matrix + shift*operator factorization, splu solve); tests/test_transient_diffusion_2d.py validates energy conservation and harmonic fields"
+  ],
+  "checks_not_run": [
+    "Independent literature retrieval of LeVeque 2002 Ch.12 (not accessible in worktree; the separation-of-variables result is standard and verified by direct eigenvalue computation)",
+    "Cross-platform (non-TensorDG) solver comparison for the same case"
+  ],
+  "overstated_claims": [],
+  "disposition": "approve",
+  "remediation": "None required. The m30232 PASS verdict is confirmed by independent rerun, reference recomputation, and tamper check."
+}
