@@ -1,0 +1,10 @@
+{
+  "case": "heat",
+  "degree": 3,
+  "ncells": 16,
+  "final_time": 0.01,
+  "error_dt": 7.002836172578658e-07,
+  "error_dt_half": 6.979429330090979e-07,
+  "estimated_time_error_at_dt": 3.1209123316905487e-09,
+  "note": "CN global time error estimate from the dt vs dt/2 pair"
+}

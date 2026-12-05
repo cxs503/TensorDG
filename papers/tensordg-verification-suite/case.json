@@ -1,0 +1,135 @@
+{
+  "suite": "tensordg-verification-suite",
+  "mission": "m30264",
+  "title": "TensorDG 2D convergence-order verification: heat / advection / cosine-bell rotation, P1-P3",
+  "criterion": {
+    "metric": "relative L2 error",
+    "theoretical_order": "k+1 for smooth data; min(k+1, 2) for the C^1 cosine bell at P2/P3 (regularity-limited, see cases.rotation.theoretical_order_note)",
+    "observed_order_definition": "least-squares slope of log2(error) vs log2(h) over the ladder",
+    "order_tolerance": 0.5
+  },
+  "cases": {
+    "heat": {
+      "equation": "C u_t - div(k grad u) = 0, C = k = 1",
+      "domain": "[0,1]^2, homogeneous Dirichlet on all four sides",
+      "exact": "u(x,y,t) = exp(-2 pi^2 t) sin(pi x) sin(pi y)",
+      "initial": "sin(pi x) sin(pi y) (L2-projected onto the DG space)",
+      "final_time": 0.01,
+      "final_time_note": "the single (P3, n=32) run uses T = 0.005 to halve its step count; the relative L2 error of the eigenmode is T-invariant to O(T h^{2k})",
+      "time_integrator": "Crank-Nicolson (theta = 0.5), dt = 1e-4",
+      "time_error": "CN global error ~ (T dt^2 / 12) lambda^3 ~ 6e-8 relative; empirically 3.1e-9 at the probe configuration (data/time_error_probe.json)",
+      "resolutions_by_degree": {
+        "1": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "2": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "3": [
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "degrees": [
+        1,
+        2,
+        3
+      ],
+      "theoretical_order": {
+        "1": 2,
+        "2": 3,
+        "3": 4
+      },
+      "solver": "tensordg.transient_diffusion_2d.solve_transient_diffusion_2d (SIPG, penalty = 20)"
+    },
+    "advection": {
+      "equation": "u_t + (1, 0.5) . grad u = 0, periodic",
+      "domain": "[0,1]^2 periodic",
+      "exact": "initial profile translated by (1, 0.5) T along periodic characteristics",
+      "initial": "1 + sin(2 pi x) sin(2 pi y) (solver default profile)",
+      "final_time": 0.5,
+      "time_integrator": "RK4, cfl = 0.08 (dt ~ 0.08 h; time error O(h^4) with 4e-5 prefactor)",
+      "resolutions_by_degree": {
+        "1": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "2": [
+          4,
+          8,
+          16,
+          32
+        ],
+        "3": [
+          4,
+          8,
+          16,
+          32
+        ]
+      },
+      "degrees": [
+        1,
+        2,
+        3
+      ],
+      "theoretical_order": {
+        "1": 2,
+        "2": 3,
+        "3": 4
+      },
+      "solver": "tensordg.advection_2d.solve_advection_2d (modal Legendre DG, upwind flux)"
+    },
+    "rotation": {
+      "equation": "u_t + a . grad u = 0, a = omega (-(y-0.5), x-0.5), omega = 2 pi",
+      "domain": "[0,1]^2 periodic",
+      "exact": "initial bell rotated by -omega T (identity map after one revolution, T = 1)",
+      "initial": "LeVeque (2002) cosine bell, centre (0.5, 0.75), radius 0.15, amplitude 1",
+      "final_time": 1.0,
+      "time_integrator": "RK4, cfl = 0.5 with exact component speed bound (pi, pi)",
+      "metric_note": "relative L2 on the disk of radius 0.45 about (0.5, 0.5): the rigid-rotation velocity is discontinuous across the periodic seam, generating an O(1) seam layer that stays at its own radius (>= 0.5 from the centre) and never enters the bell trajectory annulus [0.10, 0.40]",
+      "resolutions_by_degree": {
+        "1": [
+          16,
+          32,
+          64,
+          128
+        ],
+        "2": [
+          16,
+          32,
+          64
+        ],
+        "3": [
+          16,
+          32,
+          64
+        ]
+      },
+      "resolutions_note": "n = 8 (bell spans 1.2 cells) is pre-asymptotic and excluded; P2/P3 stop at n = 64 because the n = 128 runs need ~4.2 h (P2) / ~8.4 h (P3) single-threaded on the contended cluster node, beyond the 2 h job cap; the 3-point ladders suffice for the criterion; n = 64/128 runs were submitted to the cluster (cj7683/cj7684/cj7685) because they exceed the local short-test budget",
+      "degrees": [
+        1,
+        2,
+        3
+      ],
+      "theoretical_order": {
+        "1": 2,
+        "2": 2,
+        "3": 2
+      },
+      "theoretical_order_note": "the cosine bell is C^1: continuous value and first derivative at the support circle, but its second derivative jumps there, so u in H^2 \\ H^3. The DG L2 error estimate is O(h^{min(k+1, s)}) with s the Sobolev regularity, hence O(h^2) for P2/P3 (the full design order k+1 requires u in H^{k+1}). Observed pairwise orders (2.38, 2.15 for P2; 2.25 for P3) decrease toward 2, consistent with this limit and inconsistent with the full k+1.",
+      "solver": "tensordg.advection_2d_var.DGAdvection2D (modal Legendre DG, upwind flux, RK4)"
+    }
+  },
+  "deliverable": "papers/tensordg-verification-suite/data/convergence_table.json",
+  "reproduction": "see papers/tensordg-verification-suite/README.md"
+}
