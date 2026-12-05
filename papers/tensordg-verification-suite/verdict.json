@@ -1,0 +1,122 @@
+{
+  "mission": "m30264",
+  "criterion": {
+    "metric": "relative L2 error",
+    "theoretical_order": "k+1 (DG polynomial degree k)",
+    "observed_order_definition": "least-squares slope of log2(error) vs log2(h) over the ladder",
+    "order_tolerance": 0.5
+  },
+  "pairs": {
+    "heat": {
+      "P1": {
+        "theoretical_order": 2,
+        "observed_order": 2.027149760819438,
+        "pairwise_orders": [
+          2.064034728704858,
+          2.016660314555999,
+          2.0042507212852687
+        ],
+        "order_error": 0.027149760819438207,
+        "pass": true
+      },
+      "P2": {
+        "theoretical_order": 3,
+        "observed_order": 3.043339043355634,
+        "pairwise_orders": [
+          2.9709400970098505,
+          2.9913719248215296,
+          3.185027481080225
+        ],
+        "order_error": 0.04333904335563421,
+        "pass": true
+      },
+      "P3": {
+        "theoretical_order": 4,
+        "observed_order": 3.9041882479929293,
+        "pairwise_orders": [
+          3.9948262129104926,
+          3.993942853680013,
+          3.6938774754925814
+        ],
+        "order_error": 0.0958117520070707,
+        "pass": true
+      }
+    },
+    "advection": {
+      "P1": {
+        "theoretical_order": 2,
+        "observed_order": 2.0637015473037166,
+        "pairwise_orders": [
+          2.1034989143001357,
+          2.064104413149053,
+          2.02336702584685
+        ],
+        "order_error": 0.06370154730371658,
+        "pass": true
+      },
+      "P2": {
+        "theoretical_order": 3,
+        "observed_order": 2.9854280283945425,
+        "pairwise_orders": [
+          2.9604882842061078,
+          2.993454184959475,
+          2.9996662304964006
+        ],
+        "order_error": 0.014571971605457534,
+        "pass": true
+      },
+      "P3": {
+        "theoretical_order": 4,
+        "observed_order": 3.9837241540487436,
+        "pairwise_orders": [
+          3.9875421081778186,
+          3.980540281980622,
+          3.9841513626771645
+        ],
+        "order_error": 0.016275845951256418,
+        "pass": true
+      }
+    },
+    "rotation": {
+      "P1": {
+        "theoretical_order": 2,
+        "observed_order": 2.0613704926055036,
+        "pairwise_orders": [
+          1.809513805648361,
+          2.2133826301290735,
+          2.1105443295312094
+        ],
+        "order_error": 0.061370492605503646,
+        "pass": true
+      },
+      "P2": {
+        "theoretical_order": 2,
+        "observed_order": 2.2669588530569382,
+        "pairwise_orders": [
+          2.384140450429741,
+          2.1497772556841297
+        ],
+        "order_error": 0.26695885305693823,
+        "pass": true,
+        "note": "regularity-limited: cosine bell in H^2\\H^3, L2 error O(h^2) for k >= 2 (design order k+1 requires u in H^{k+1})"
+      },
+      "P3": {
+        "theoretical_order": 2,
+        "observed_order": 2.208306619362199,
+        "pairwise_orders": [
+          2.2386736038735493,
+          2.177939634850844
+        ],
+        "order_error": 0.20830661936219919,
+        "pass": true,
+        "note": "regularity-limited: cosine bell in H^2\\H^3, L2 error O(h^2) for k >= 2 (design order k+1 requires u in H^{k+1})"
+      }
+    }
+  },
+  "overall": {
+    "all_pass": true,
+    "n_pass": 9,
+    "n_total": 9,
+    "criterion": "|observed_order - theoretical_order| < 0.5 for all 9 pairs (theoretical = k+1 for smooth data, min(k+1,2) for the C^1 cosine bell at P2/P3)"
+  }
+}
