@@ -1,0 +1,52 @@
+{
+  "code": "DG-KDV-SOLITON",
+  "title": "KdV solitary-wave propagation vs exact sech^2 solution (shape preservation, nonlinear wave speed, mass conservation)",
+  "physics": "Korteweg-de Vries equation eta_t + c0 eta_x + (3c0/2h) eta eta_x + (c0 h^2/6) eta_xxx = 0 with c0 = sqrt(g h); the exact travelling solitary wave is eta = a sech^2((x - c t)/w) with w = sqrt(4 h^3/(3 a)) and c = c0 (1 + a/(2h)), propagated by the TensorDG pseudo-spectral KdV solver for ten soliton widths.",
+  "params": {
+    "g": 1.0,
+    "depth": 1.0,
+    "dtype": "float64",
+    "length": "auto (>= 2.5 * propagation distance)",
+    "ncells": 256,
+    "widths": 10.0,
+    "dealias": true,
+    "amplitude": 0.05,
+    "time_stepping": "RK4 with 2/3-rule dealiasing"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact KdV solitary wave (self-anchored: a sech^2((x-ct)/w) is an exact solution of the KdV equation)",
+      "locator": "Zabusky & Kruskal 1965, Phys. Rev. Lett. 15, 240-243 (soliton); tensordg.dispersive.kdv_soliton",
+      "quantity": "relative L2 error vs exact sech^2 solution after 10 soliton widths"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.05,
+      "source": "Exact KdV soliton amplitude a",
+      "locator": "Zabusky & Kruskal 1965; tensordg.dispersive.kdv_soliton",
+      "quantity": "peak height (nodal max of eta)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.025,
+      "source": "Exact KdV soliton speed (c0 = sqrt(g h) = 1, a = 0.05, h = 1)",
+      "locator": "Zabusky & Kruskal 1965; tensordg.dispersive.kdv_soliton",
+      "quantity": "nonlinear wave speed c = c0 (1 + a/(2h))"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation of the KdV integral (the sech^2 profile has finite mass)",
+      "locator": "KdV conservation law (Zabusky & Kruskal 1965)",
+      "quantity": "global mass drift over the propagation window"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error vs exact sech^2 solution after 10 soliton widths"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -c \"from tensordg.dispersive import run_soliton_benchmark; print(run_soliton_benchmark())\"",
+  "compute_estimate": "~1 min CPU (256 cells, ~10^4 RK4 steps, single core)"
+}

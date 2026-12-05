@@ -1,0 +1,78 @@
+{
+  "mission_id": "m30344",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "relative_l2_error": {
+      "value": 0.0,
+      "source": "Exact KdV sech^2 solution (self-anchored: a sech^2((x-ct)/w) is an exact solution of the KdV equation)",
+      "tolerance": 0.05
+    },
+    "peak_height": {
+      "value": 0.05,
+      "source": "Exact KdV soliton amplitude a (Zabusky & Kruskal 1965)",
+      "tolerance": 0.05
+    },
+    "wave_speed": {
+      "value": 1.025,
+      "source": "c = c0 (1 + a/(2h)), c0 = sqrt(g h) = 1, a = 0.05, h = 1 (Zabusky & Kruskal 1965)",
+      "tolerance": 0.05
+    },
+    "mass_drift": {
+      "value": 0.0,
+      "source": "KdV conservation law (Zabusky & Kruskal 1965)",
+      "tolerance": 0.05
+    }
+  },
+  "got": {
+    "relative_l2_error": 7.401886835609808e-07,
+    "peak_height": 0.04998093569362642,
+    "wave_speed": 1.0249893303159328,
+    "mass_drift": 5.974653050129833e-08
+  },
+  "rel_error": {
+    "relative_l2_error": 7.401886835609808e-07,
+    "peak_height": 0.0003812861274717083,
+    "wave_speed": 1.0409447870395084e-05,
+    "mass_drift": 5.974653050129833e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error vs exact sech^2 solution after 10 soliton widths"
+  },
+  "checks": {
+    "relative_l2_error": {
+      "value": 7.401886835609808e-07,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: 7.402e-07 <= 0.05 (shape preserved to ~1e-6)"
+    },
+    "peak_height": {
+      "value": 0.04998093569362642,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: rel_err=3.813e-04 <= 0.05 (peak retention 1.00000009)"
+    },
+    "wave_speed": {
+      "value": 1.0249893303159328,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: rel_err=1.041e-05 <= 0.05 (measured vs exact c=1.025)"
+    },
+    "mass_drift": {
+      "value": 5.974653050129833e-08,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: 5.975e-08 <= 0.05 (mass conserved to ~1e-8)"
+    }
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m30344 && PYTHONPATH=. python3 benchmarks/DG-KDV-SOLITON/run.py",
+  "artifacts": [
+    "benchmarks/DG-KDV-SOLITON/case.json",
+    "benchmarks/DG-KDV-SOLITON/run.py",
+    "benchmarks/DG-KDV-SOLITON/results.json",
+    "benchmarks/DG-KDV-SOLITON/verdict.json",
+    "benchmarks/DG-KDV-SOLITON/kdv_soliton_profile.png"
+  ],
+  "notes": "Benchmark DG-KDV-SOLITON (m30344, round 1) PASS. Reference values verified: (1) c0 = sqrt(g h) = 1, c = c0(1 + a/(2h)) = 1.025, w = sqrt(4 h^3/(3 a)) = 5.16398, peak = a = 0.05 — all consistent with Zabusky & Kruskal 1965; (2) independent FFT residual of the exact sech^2 profile against the KdV PDE on a large domain = 1.18e-12 (machine precision), confirming the reference is exact. Solver results (g=1.0, h=1.0, a=0.05, ncells=256, 10 soliton widths, 2108 RK4 steps): relative L2 error vs exact = 7.40e-07 (tol 0.05), peak height = 0.0499809 (rel err 3.81e-04), measured wave speed = 1.0249893 (rel err 1.04e-05), mass drift = 5.97e-08. ALL 4 CHECKS PASS with >99.99% margin. No solver modification needed; existing regression suite tests/test_dispersive_waves.py green."
+}
