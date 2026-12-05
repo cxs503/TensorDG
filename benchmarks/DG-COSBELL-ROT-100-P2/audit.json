@@ -1,0 +1,72 @@
+{
+  "mission_id": 30238,
+  "round": 1,
+  "case": "DG-COSBELL-ROT-100-P2",
+  "anchor": "CASE-DG-SOLID-BODY-ROTATION-2D",
+  "audited_mission": 30228,
+  "verdict": "PASS",
+  "rerun": {
+    "job_id": "cj7624",
+    "node": "n330",
+    "rc": 0,
+    "wall_s": 744.506,
+    "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-100-P2/run.py",
+    "config_unchanged": true,
+    "selftest_vs_preregistered_driver": "PASS (12/12 metrics bit-identical at 25:2)"
+  },
+  "rerun_got": {
+    "disk_relative_l1_error": 0.0007279359460957146,
+    "peak_retention": 1.0000003428254176,
+    "global_mass_drift": 1.650626342481622e-16,
+    "disk_relative_l2_error": 0.0007120259440727658,
+    "global_relative_l1_error": 0.0007281005088526157,
+    "disk_coverage_of_l1": 1.0,
+    "projection_relative_l1_disk": 4.898335955849475e-05,
+    "steps": 6022,
+    "dt": 0.00016605778811026238,
+    "dofs": 90000,
+    "bit_identical_to_m30228_verdict": true,
+    "bit_identical_to_sibling_m29434": true
+  },
+  "independent_recomputation": {
+    "method": "own code (scratch/independent_metrics.py): analytic GL7 nodes/weights verified against stored quadrature (max node diff 1.5e-14), own disk mask r<=0.45 about (0.5,0.5), own mass/peak/L1 integrals over raw nodal fields from rerun fields.npz",
+    "l1_disk_rel_nodal_gl7": 0.0007278525699317504,
+    "l1_disk_rel_reported_modal_10pt": 0.0007279359460957146,
+    "rel_diff_between_conventions": 1.19e-4,
+    "mass_drift_rel": 1.650626342481621e-16,
+    "peak_retention_spec_convention": 1.0000003428254176,
+    "uex_minus_u0_maxabs": 0.0002639583059678805,
+    "disk_coverage_of_l1_mass": 1.0,
+    "note": "convention difference = modal DG field + 10-pt quadrature (reported) vs nodal field + GL7 (independent); both far below every gate; mass drift and peak identical to 15 digits"
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0007279359460957146,
+    "peak_retention": 3.428254176096601e-07,
+    "global_mass_drift": 1.650626342481622e-16,
+    "note": "ref=0 quantities: |got-ref|/|ref| undefined; per pre-registered gates the error quantity itself is bounded (L1 <= 0.05, mass <= 1e-12). Peak retention (ref=1.0) uses plain relative error |got-1|/1."
+  },
+  "gates": {
+    "G1_disk_l1_lt_5e-2": {"got": 0.0007279359460957146, "pass": true, "margin": 68.7},
+    "G2_mass_drift_lt_1e-12": {"got": 1.650626342481622e-16, "pass": true, "margin": 6.1e5},
+    "G3_peak_retention_gt_0.95": {"got": 1.0000003428254176, "pass": true, "margin": 0.0500003}
+  },
+  "ref_check": "Self-anchored exact solution: rigid rotation omega=2*pi has period T=1, so u(T)=u(0) identically (characteristics are closed circles about (0.5,0.5)); no third-party solver needed. Independent sources: (1) mathematical identity, verified numerically in this audit: max|uex-u0| = 2.64e-4 equals the P2 projection error only (consistent with reported projection L1 4.9e-5), i.e. the stored exact field is the analytic bell, not the projected one; (2) in-repo docs/CASE-DG-SOLID-BODY-ROTATION-2D.md (case definition + why-disk-norm argument); (3) pre-registered driver benchmarks/solid_body_rotation_case_pool.py with GATES fixed at merge 5c3c532c (2026-11-12, mission m16276), ~3 weeks before the declared run; (4) LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19, DOI 10.1017/cbo9780511791253 (standard rotating cosine bell test). Disk mask r<=0.45 contains the whole trajectory annulus r in [0.10,0.40]; coverage of analytic L1 mass = 1.000000 (auditable, not silent).",
+  "tamper_check": "git diff origin/main...HEAD = 9 files, ALL additions (benchmarks/DG-COSBELL-ROT-100-P2/*, docs/m30228/*, publish_report_m30228.py); zero modifications to tensordg/ (solver), benchmarks/solid_body_rotation_case_pool.py (pre-registered gates), validation/ (ladder artifact), tests/. run.py computes all metrics from live solver output (no hardcoded got). Selftest in rerun cj7624: 12/12 metrics bit-identical between run.py and the pre-registered driver at 25:2. Rerun bit-identical to m30228 verdict.json and to sibling m29434 verdict.json (same config, deterministic RK4 float64). No tolerance loosening, no ref change, no test edit.",
+  "evidence": [
+    "cluster job cj7624 (n330, rc=0, 744.5 s): selftest PASS + declared run",
+    "benchmarks/DG-COSBELL-ROT-100-P2/runs/results.json (rerun, cj7624)",
+    "benchmarks/DG-COSBELL-ROT-100-P2/runs/fields.npz (rerun raw fields)",
+    "scratch/independent_metrics.py + its stdout (independent GL7 recomputation, both fields.npz versions)",
+    "benchmarks/DG-COSBELL-ROT-100-P2/verdict.json (m30228, audited)",
+    "benchmarks/DG-SOLID-ROT-COSBELL-100-P2/verdict.json (sibling m29434, bit-identical got)",
+    "validation/solid_body_rotation_2d/results.json (pre-registered ladder artifact, 2026-11-12)",
+    "docs/CASE-DG-SOLID-BODY-ROTATION-2D.md (in-repo case documentation)",
+    "git diff origin/main...HEAD --stat (tamper check: additions only)"
+  ],
+  "friction": [
+    "knowledge engine offline (127.0.0.1:8021 connection refused) at audit time -> knowledge_base three-check degraded to API/DB probes",
+    "oss_solutions / knowledge_base / negative_knowledge_ledger tables: psql permission denied for agent role",
+    "negative_knowledge_ledger API search: 0 hits for TensorDG / COSBELL (no known negative knowledge for this case)"
+  ],
+  "timestamp_utc": "2026-12-05T05:45:00+00:00"
+}
