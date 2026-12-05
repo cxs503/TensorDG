@@ -1,0 +1,40 @@
+{
+  "mission_id": 30370,
+  "round": 1,
+  "role": "independent-review-R1",
+  "reviewed_mission": 30342,
+  "reviewed_branch": "agent/m30342",
+  "anchor": "BENCH-DG-ADVECT-3D-SEPARABLE",
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_error_at_T1_P2_n32": 2.1324303914999254e-05,
+    "max_relative_mass_drift_over_T1": 2.220446049250313e-16,
+    "eoc_P2_fine_pair_16_to_32": 3.0000163218692197
+  },
+  "rel_error": {
+    "relative_l2_error_at_T1_P2_n32": 2.1324303914999254e-05,
+    "max_relative_mass_drift_over_T1": 2.220446049250313e-16,
+    "eoc_P2_fine_pair_16_to_32": 5.44062307324585e-06
+  },
+  "ref_check": "All three design refs independently confirmed, none taken on trust. (1) Closed-form exact solution u(x,y,z,t)=1+sin(2pi(x-t))sin(2pi(y-0.5t))sin(2pi(z-0.25t)): symbolic PDE residual u_t+a.grad(u) evaluated with sympy is exactly 0, so the ref=0.0 L2 target is a genuine exact solution, not an assumption. (2) Analytic mass = 1.0 and analytic L2 norm = sqrt(1.125) = 1.0606601717798212, each re-confirmed by an independent 64^3 Gauss-Legendre quadrature of the analytic profile (errors 6.7e-16 and 2.2e-16); the rerun's exact_l2=1.060660171780 matches to 12 digits. (3) EOC design value 3.0 = p+1 for modal Legendre DG degree p=2 (Cockburn & Shu 1998, JCP 141:199-224), corroborated in-repo by docs/CASE-DG-ADVECT-ORDER.md (same citation, plus an external numerical table from arXiv:2404.15453 for the 1D analogue). Locator LeVeque 2002 Ch.19 (periodic advection, exact translated profile) is a standard textbook reference used consistently by the repo's 2D sibling DG-ADVECT-2D-DIAG and DG-SOLID-ROT-COSBELL-100-P2. At T=1 the shift (1, 0.5, 0.25) is NOT an integer period, so the L2 error is a genuine accuracy measure, not self-anchored. Reference sources match the spec.",
+  "tamper_check": "git diff origin/main HEAD shows ONLY 5 new files under benchmarks/DG-ADVECT-3D-SEPARABLE/ (case.json, run.py, verdict.json, publish_report.py, .gitignore; 732 insertions, 0 deletions); the m30342 commit 100df3ae adds exactly these files. No modification to any solver code (tensordg/ tree is byte-identical to origin/main), no test changes, no ref-value changes, no tolerance loosening (rel_tol=0.03 as specified), no hardcoding of got (run.py computes all metrics from live solve_advection_3d/error_3d/mass_3d output and writes verdict.json itself). The solver tensordg/advection_3d.py is a genuine modal-Legendre DG implementation (Gauss-Legendre projection, upwind numerical flux with periodic roll, classical RK4, dt = cfl/((2p+1)*sum|a_i|/h_i)); all 6 stored step counts (525/1050/2100/875/1750/3500) match the CFL formula exactly. publish_report.py is a pure report publisher (reads results.json/verdict.json, zero hand-copy). No test-fudging or result fabrication detected.",
+  "evidence": [
+    "rerun (config unchanged, repro_cmd verbatim): cluster job cj7877 on n330, rc=0, 'PYTHONPATH=. python3 benchmarks/DG-ADVECT-3D-SEPARABLE/run.py' -> verdict=PASS; all 6 ladder relL2 values, all EOC values and all got values bit-for-bit identical to m30342 results.json (only wall_seconds differs); gates rel_l2/mass_drift/eoc all True",
+    "independent error pipeline (own tensor-product Gauss-Legendre quadrature, no tensordg error_3d/mass_3d import): cross-validated against the solver on P2 n=8 -> relL2=1.365159025281e-03 bit-for-bit; applied to the rerun checkpoint primary_coeff.pt (P2 32^3) -> relL2=2.132430391500e-05 (reported 2.1324303914999254e-05, agreement to 13 digits), exact_l2=1.060660171780, mass=1.000000000000000",
+    "EOC recomputed independently from the ladder: P2 fine pair log2(1.705963613e-04/2.132430391e-05)=3.000016321869 (stored 3.0000163218692197); P2 coarse 3.000410237467; P1 fine 2.118021491057 (diagnostic, above design 2.0, not gated)",
+    "symbolic verification: sympy residual of u_t+a.grad(u) for the closed-form profile = 0 exactly",
+    "analytic refs: mass=1.0, L2 norm=sqrt(1.125)=1.0606601717798212, each confirmed by independent 64^3 quadrature (errors 6.7e-16 / 2.2e-16)",
+    "mass conservation: max relative drift over all 6 runs = 2.22e-16 (machine precision; upwind DG on periodic domain is telescoping-conservative, [0,0,0] mode is the cell average)",
+    "determinism: local single-core P2 n=8 solve reproduced the cluster value 1.365159025e-03 bit-for-bit; cluster rerun reproduced m30342 bit-for-bit (two independent machines, same result)",
+    "figures valid from the rerun: runs/slice_T1.png (46KB), runs/centerline_T1.png (24KB), runs/convergence.png (34KB); convergence plot shows P2 ladder tracking the design-order-3 line and P1 tracking order 2"
+  ],
+  "checks_not_run": [
+    "No third-party copy of LeVeque 2002 Ch.19 was fetched; the reference is a standard textbook and the exact-solution property is verified symbolically (PDE residual 0) and analytically (mass/norm), and the locator is corroborated by two in-repo benchmarks citing the same source",
+    "knowledge_base / negative_knowledge_ledger / oss_solutions queries (keywords=TensorDG) could not be executed: psql role eco_admin does not exist on 127.0.0.1:5432 and the corresponding API endpoints return 404 (recorded as ecosystem friction)"
+  ],
+  "minor_observations": [
+    "The audit's own first independent-evaluation attempt produced a spurious 0.475 relL2 due to a layout bug in the auditor's script (missing transpose from (x_cell,y_cell,z_cell,x_node,y_node,z_node) to interleaved (x_idx,y_idx,z_idx) before reshape); after the fix the independent pipeline matches the solver bit-for-bit. The solver was never at fault; the bug is documented here so future auditors do not misattribute it",
+    "case.json compute_estimate says '~2 min CPU' but the actual single-core wall time is ~23 min (P2 32^3 alone ~14.7 min); the estimate is optimistic by ~10x, harmless but worth correcting",
+    "cluster queue wait for the 32-core rerun was ~36 min (congested queue); total audit compute wall ~29 min on n330"
+  ]
+}

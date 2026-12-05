@@ -1,0 +1,158 @@
+{
+  "code": "DG-ADVECT-3D-SEPARABLE",
+  "mission_id": 30342,
+  "round": 1,
+  "params": {
+    "cfl": 0.08,
+    "degree": [
+      1,
+      2
+    ],
+    "domain": "periodic unit cube [0,1]^3",
+    "ncells": [
+      8,
+      16,
+      32
+    ],
+    "velocity": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "final_time": 1.0,
+    "mass_analytic": 1.0,
+    "time_stepping": "classical RK4",
+    "device": "cpu"
+  },
+  "velocity": [
+    1.0,
+    0.5,
+    0.25
+  ],
+  "final_time": 1.0,
+  "ladder": {
+    "1": [
+      {
+        "degree": 1,
+        "ncells": 8,
+        "relative_l2": 0.029456394474700092,
+        "absolute_l2": 0.03124322442354958,
+        "exact_l2": 1.0606601717798214,
+        "mass_0": 1.0,
+        "mass_T": 1.0,
+        "mass_drift_abs": 0.0,
+        "mass_drift_rel": 0.0,
+        "steps": 525,
+        "dt": 0.0019047619047619048,
+        "wall_seconds": 3.8774394900538027
+      },
+      {
+        "degree": 1,
+        "ncells": 16,
+        "relative_l2": 0.006081080203267409,
+        "absolute_l2": 0.0064499595730044814,
+        "exact_l2": 1.0606601717798214,
+        "mass_0": 1.0,
+        "mass_T": 1.0,
+        "mass_drift_abs": 0.0,
+        "mass_drift_rel": 0.0,
+        "steps": 1050,
+        "dt": 0.0009523809523809524,
+        "wall_seconds": 20.348447640193626
+      },
+      {
+        "degree": 1,
+        "ncells": 32,
+        "relative_l2": 0.0014008535372562099,
+        "absolute_l2": 0.001485829553464542,
+        "exact_l2": 1.0606601717798214,
+        "mass_0": 1.0,
+        "mass_T": 1.0,
+        "mass_drift_abs": 0.0,
+        "mass_drift_rel": 0.0,
+        "steps": 2100,
+        "dt": 0.0004761904761904762,
+        "wall_seconds": 329.4164871000685
+      }
+    ],
+    "2": [
+      {
+        "degree": 2,
+        "ncells": 8,
+        "relative_l2": 0.0013651590252810601,
+        "absolute_l2": 0.0014479698062613822,
+        "exact_l2": 1.060660171779821,
+        "mass_0": 1.0,
+        "mass_T": 0.9999999999999998,
+        "mass_drift_abs": 2.220446049250313e-16,
+        "mass_drift_rel": 2.220446049250313e-16,
+        "steps": 875,
+        "dt": 0.001142857142857143,
+        "wall_seconds": 9.977893589995801
+      },
+      {
+        "degree": 2,
+        "ncells": 16,
+        "relative_l2": 0.00017059636134378244,
+        "absolute_l2": 0.00018094476592790868,
+        "exact_l2": 1.060660171779821,
+        "mass_0": 1.0,
+        "mass_T": 1.0,
+        "mass_drift_abs": 0.0,
+        "mass_drift_rel": 0.0,
+        "steps": 1750,
+        "dt": 0.0005714285714285715,
+        "wall_seconds": 104.06803056993522
+      },
+      {
+        "degree": 2,
+        "ncells": 32,
+        "relative_l2": 2.1324303914999254e-05,
+        "absolute_l2": 2.2617839853568222e-05,
+        "exact_l2": 1.0606601717798212,
+        "mass_0": 1.0,
+        "mass_T": 1.0,
+        "mass_drift_abs": 0.0,
+        "mass_drift_rel": 0.0,
+        "steps": 3500,
+        "dt": 0.00028571428571428574,
+        "wall_seconds": 885.429127309937
+      }
+    ]
+  },
+  "eoc": {
+    "1": {
+      "coarse_pair": 2.276181329795134,
+      "fine_pair": 2.1180214910570956
+    },
+    "2": {
+      "coarse_pair": 3.000410237466734,
+      "fine_pair": 3.0000163218692197
+    }
+  },
+  "got": {
+    "relative_l2_error_at_T1_P2_n32": 2.1324303914999254e-05,
+    "max_relative_mass_drift_over_T1": 2.220446049250313e-16,
+    "eoc_P2_fine_pair_16_to_32": 3.0000163218692197
+  },
+  "ref": {
+    "relative_l2_error_at_T1_P2_n32": 0.0,
+    "max_relative_mass_drift_over_T1": 0.0,
+    "eoc_P2_fine_pair_16_to_32": 3.0
+  },
+  "rel_error": {
+    "relative_l2_error_at_T1_P2_n32": 2.1324303914999254e-05,
+    "max_relative_mass_drift_over_T1": 2.220446049250313e-16,
+    "eoc_P2_fine_pair_16_to_32": 5.44062307324585e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact solution at T=1"
+  },
+  "gates": {
+    "rel_l2": true,
+    "mass_drift": true,
+    "eoc": true
+  },
+  "verdict": "PASS"
+}

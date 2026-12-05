@@ -1,0 +1,35 @@
+{
+  "mission_id": 30342,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "relative_l2_error_at_T1_P2_n32": 0.0,
+    "max_relative_mass_drift_over_T1": 0.0,
+    "eoc_P2_fine_pair_16_to_32": 3.0
+  },
+  "got": {
+    "relative_l2_error_at_T1_P2_n32": 2.1324303914999254e-05,
+    "max_relative_mass_drift_over_T1": 2.220446049250313e-16,
+    "eoc_P2_fine_pair_16_to_32": 3.0000163218692197
+  },
+  "rel_error": {
+    "relative_l2_error_at_T1_P2_n32": 2.1324303914999254e-05,
+    "max_relative_mass_drift_over_T1": 2.220446049250313e-16,
+    "eoc_P2_fine_pair_16_to_32": 5.44062307324585e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact solution at T=1"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-3D-SEPARABLE/run.py",
+  "artifacts": [
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/case.json",
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/run.py",
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/runs/results.json",
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/runs/primary_coeff.pt",
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/runs/slice_T1.png",
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/runs/centerline_T1.png",
+    "benchmarks/DG-ADVECT-3D-SEPARABLE/runs/convergence.png"
+  ],
+  "notes": "3D separable periodic advection, closed-form exact solution (LeVeque 2002 Ch.19); at T=1 the shift (1,0.5,0.25) is not an integer period, so the L2 error is a genuine accuracy measure. Primary config P2 32^3: relL2=2.132430e-05 (gate <= 0.03) -> PASS. Max mass drift over all 6 runs = 2.220e-16 (gate <= 0.03) -> PASS; analytic mass = 1.0, measured mass_T = 1.000000000000000. EOC P2 finest pair = 3.0000 vs design 3.0 (predeclared band +/-15%) -> PASS. EOC P1 = 2.1180 vs design 2.0 (diagnostic). exact_l2 = 1.060660171780 matches analytic sqrt(1.125) = 1.060660171780. RK4, cfl=0.08, steps(P2 n=32) = 3500, dt = 2.857143e-04."
+}

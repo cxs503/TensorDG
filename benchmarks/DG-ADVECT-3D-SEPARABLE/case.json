@@ -1,0 +1,64 @@
+{
+  "code": "DG-ADVECT-3D-SEPARABLE",
+  "title": "3D periodic linear advection with separable trigonometric profile (exact closed-form solution, design-order convergence)",
+  "mission_id": 30342,
+  "round": 1,
+  "physics": "3D tensor-product DG advection of u0 = 1 + sin(2*pi*x)*sin(2*pi*y)*sin(2*pi*z) on the periodic unit cube, translated rigidly by velocity*t; the exact solution u(x,y,z,t) = 1 + sin(2*pi*(x-a_x*t))*sin(2*pi*(y-a_y*t))*sin(2*pi*(z-a_z*t)) is available in closed form at every time. At T=1 the shift (1, 0.5, 0.25) is NOT an integer period, so u(T) != u0 and the L2 error is a genuine accuracy measure (unlike the self-anchored 2D sibling).",
+  "params": {
+    "cfl": 0.08,
+    "degree": [1, 2],
+    "domain": "periodic unit cube [0,1]^3",
+    "ncells": [8, 16, 32],
+    "velocity": [1.0, 0.5, 0.25],
+    "final_time": 1.0,
+    "mass_analytic": 1.0,
+    "time_stepping": "classical RK4",
+    "device": "cpu"
+  },
+  "ref": [
+    {
+      "quantity": "relative L2 error vs exact closed-form solution at T=1",
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact solution of the linear advection equation (closed form, no third-party solver); the 3D profile is the exact analogue of the 2D periodic-advection reference",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (periodic advection, exact translated profile); tensordg.advection_3d.exact_solution_3d"
+    },
+    {
+      "quantity": "global mass drift over T=1 (analytic mass = 1)",
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law (divergence-form advection on periodic domain); the [0,0,0] mode is the cell average and the global integral telescopes to round-off",
+      "locator": "tensordg.advection_3d.mass_3d; LeVeque 2002 Ch. 19"
+    },
+    {
+      "quantity": "observed order of accuracy (EOC) on the finest pair",
+      "unit": "dimensionless",
+      "value": 3.0,
+      "source": "Design order p+1 for modal Legendre DG of degree p=2 (theoretical convergence order)",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141 (RKDG convergence theory)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact solution at T=1"
+  },
+  "gates": {
+    "rel_l2": {
+      "quantity": "relative L2 error at T=1, primary config P2 on 32^3 cells (finest of the ladder)",
+      "ref": 0.0,
+      "rule": "measured <= rel_tol (0.03); ref=0 so deviation equals the measured quantity"
+    },
+    "mass_drift": {
+      "quantity": "max relative global mass drift over T=1 across all 6 ladder runs",
+      "ref": 0.0,
+      "rule": "measured <= rel_tol (0.03); ref=0 so deviation equals the measured quantity"
+    },
+    "eoc": {
+      "quantity": "EOC of the P2 ladder on the finest pair (16 -> 32 cells)",
+      "ref": 3.0,
+      "rule": "PREDECLARED: |got - 3.0| / 3.0 <= 0.15 (i.e. EOC in [2.55, 3.45]); the spec rel_tol is scoped to the L2 quantity, so the EOC band is declared here before inspecting results"
+    }
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-3D-SEPARABLE/run.py",
+  "compute_estimate": "~2 min CPU (6 runs; P2 32^3 ~700 RK4 steps, single core)"
+}
