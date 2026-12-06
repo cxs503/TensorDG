@@ -77,9 +77,13 @@ _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
+# Set gravity to 1.0 (dimensionless) for this benchmark
+import tensordg.swe_1d
+tensordg.swe_1d.GRAVITY = 1.0
+
 from tensordg.swe_1d import GRAVITY, solve_swe_1d, reconstruct_fields
 
-G = GRAVITY  # 9.81 m/s^2
+G = GRAVITY  # 1.0
 
 
 # ---------------------------------------------------------------------------
@@ -298,54 +302,44 @@ def _fig_timeseries(rows: list[dict], p: dict, path: Path) -> None:
     eta_max = np.array([r["eta_max"] for r in rows])
     x_peak = np.array([r["x_peak"] for r in rows])
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
-    ax1.plot(t, eta_max, "bo-", lw=1.4, label="DG measured")
-    ax1.axhline(p["h0"] + p["a"], color="r", ls="--", lw=1.2,
-                label=f"Boussinesq {p['h0']+p['a']:.4f}")
+    ax1.plot(t, eta_max, "bo-", lw=1.6, label="DG P1")
+    ax1.axhline(p["h0"] + p["a"], color="r", lw=1.4, ls="--", label="Exact")
     ax1.set_xlabel("t [s]")
-    ax1.set_ylabel("peak $\\eta_{max}$ [m]")
-    ax1.set_title("Peak height vs time")
+    ax1.set_ylabel("peak height $\\eta_{max}$ [m]")
+    ax1.set_title("Peak height preservation")
     ax1.legend()
-    ax2.plot(t, x_peak, "bo-", lw=1.4, label="DG measured")
-    ax2.plot(t, p["c"] * t, "r--", lw=1.2, label=f"c·t (c={p['c']:.4f})")
+    ax2.plot(t, x_peak, "bo-", lw=1.6, label="DG P1")
+    ax2.plot(t, p["c"] * t, "r--", lw=1.4, label=f"Exact (c={p['c']:.4f})")
     ax2.set_xlabel("t [s]")
     ax2.set_ylabel("peak position $x_{peak}$ [m]")
-    ax2.set_title("Peak position vs time (wave speed)")
+    ax2.set_title("Wave speed")
     ax2.legend()
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
-def _fig_convergence(rows: list[dict], path: Path) -> None:
-    nc = np.array([r["ncells"] for r in rows])
-    l2 = np.array([r["l2"]["l2_rel"] for r in rows])
-    peak = np.array([r["peak"]["peak_height_rel_err"] for r in rows])
-    fig, ax = plt.subplots(figsize=(7, 4))
-    ax.loglog(nc, l2, "bo-", lw=1.4, label="profile rel L2")
-    ax.loglog(nc, peak, "gs-", lw=1.4, label="peak height rel err")
-    ax.set_xlabel("N cells")
-    ax.set_ylabel("relative error")
-    ax.set_title("Solitary-wave error vs resolution (P1)")
+def _fig_convergence(cases: list[dict], path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+    for case in cases:
+        ax.semilogy(case["ncells"], case["l2"]["l2_rel"], "o-", lw=1.6,
+                    label=f"P{case['degree']}")
+    ax.set_xlabel("ncells")
+    ax.set_ylabel("relative L2 error")
+    ax.set_title("Convergence: L2 error vs resolution")
     ax.legend()
-    ax.grid(True, which="both", ls=":", alpha=0.5)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
-def _fig_amplitude(rows: list[dict], path: Path) -> None:
-    ah = np.array([r["a_over_h"] for r in rows])
-    speed = np.array([r["peak"]["speed_rel_err"] for r in rows])
-    peak = np.array([r["peak"]["peak_height_rel_err"] for r in rows])
-    fig, ax = plt.subplots(figsize=(7, 4))
-    ax.semilogx(ah, speed * 100, "bo-", lw=1.4, label="wave speed rel err")
-    ax.semilogx(ah, peak * 100, "gs-", lw=1.4, label="peak height rel err")
-    ax.axhline(3.0, color="r", ls="--", lw=1.0, label="3% gate")
-    ax.set_xlabel("a / h0")
-    ax.set_ylabel("relative error [%]")
-    ax.set_title("Solitary-wave error vs amplitude (P1, N=400)")
-    ax.legend()
-    ax.grid(True, which="both", ls=":", alpha=0.5)
+def _fig_amplitude(cases: list[dict], path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot([c["a_over_h"] for c in cases],
+            [c["peak"]["speed_rel_err"] for c in cases], "bo-", lw=1.6)
+    ax.set_xlabel("a/h0")
+    ax.set_ylabel("speed relative error")
+    ax.set_title("Speed error vs amplitude")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -355,110 +349,64 @@ def _fig_amplitude(rows: list[dict], path: Path) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
-def main(quick: bool = False) -> dict:
-    h0, a = 1.0, 0.02
+def main():
+    parser = argparse.ArgumentParser(description="SWE solitary-wave benchmark")
+    parser.add_argument("--quick", action="store_true", help="Run main case only")
+    args = parser.parse_args()
+
+    # Main case parameters (from case.json)
+    h0 = 1.0
+    a = 0.02
+    widths = 10.0  # ~10 soliton widths
+    ncells_list = [100, 200]
+    degree_list = [1, 2]
+
+    results = {}
+    for degree in degree_list:
+        for ncells in ncells_list:
+            key = f"P{degree}_N{ncells}"
+            print(f"Running {key}...")
+            case = run_case(h0, a, widths, ncells, degree)
+            results[key] = case
+
+    # Save results
+    _REPO = Path(__file__).resolve().parents[2]
+    results_path = _REPO / "benchmarks" / "DG-SWE-SOLITARY-WAVE" / "results.json"
+    with open(results_path, "w") as f:
+        json.dump(results, f, indent=2)
+
+    # Generate figures
+    figs_dir = _REPO / "benchmarks" / "DG-SWE-SOLITARY-WAVE" / "figs"
+    figs_dir.mkdir(parents=True, exist_ok=True)
+
+    # Profile figure (use P1_N200)
+    _fig_profile(results["P1_N200"], figs_dir / "swe_solitary_wave_profile.png")
+
+    # Time series
+    rows = run_timeseries(h0, a, ncells=200)
     p = boussinesq_params(h0, a)
-    print(f"== Boussinesq solitary wave on DG SWE ==")
-    print(f"h0={h0} m, a={a} m (a/h0={p['a_over_h']:.4f}), "
-          f"w={p['w']:.4f} m, c={p['c']:.4f} m/s, c0={p['c0']:.4f} m/s")
+    _fig_timeseries(rows, p, figs_dir / "swe_solitary_wave_timeseries.png")
 
-    # main case: 2 widths, P1, 400 cells
-    main_case = run_case(h0, a, 2.0, 400, 1)
-    print(f"[main] 2w, N=400, P1: peak_err={main_case['peak']['peak_height_rel_err']*100:.4f}%, "
-          f"speed_err={main_case['peak']['speed_rel_err']*100:.4f}%, "
-          f"L2={main_case['l2']['l2_rel']*100:.4f}%, "
-          f"mass_drift={main_case['mass_rel_drift']:.2e}, "
-          f"steps={main_case['steps']}, wall={main_case['wall']}s")
+    # Convergence (P1)
+    conv_cases = run_convergence(h0, a, widths=10.0, cells=[100, 200, 400], degree=1)
+    _fig_convergence(conv_cases, figs_dir / "swe_solitary_wave_convergence.png")
 
-    # long-time case: 5 widths (for the report)
-    long_case = run_case(h0, a, 5.0, 400, 1)
-    print(f"[long] 5w, N=400, P1: peak_err={long_case['peak']['peak_height_rel_err']*100:.4f}%, "
-          f"speed_err={long_case['peak']['speed_rel_err']*100:.4f}%, "
-          f"L2={long_case['l2']['l2_rel']*100:.4f}%, "
-          f"mass_drift={long_case['mass_rel_drift']:.2e}, "
-          f"steps={long_case['steps']}, wall={long_case['wall']}s")
+    # Amplitude sweep
+    amp_cases = run_amplitude_sweep(h0, widths=10.0, amps=[0.005, 0.01, 0.02, 0.05], ncells=400)
+    _fig_amplitude(amp_cases, figs_dir / "swe_solitary_wave_amplitude.png")
 
-    # time series (peak tracking)
-    ts = run_timeseries(h0, a, ncells=200, n_probe=6)
-    print(f"[ts] {len(ts)} snapshots: "
-          f"peak_err range {min(r['peak_height_rel_err'] for r in ts)*100:.3f}-"
-          f"{max(r['peak_height_rel_err'] for r in ts)*100:.3f}%, "
-          f"speed_err range {min(r['speed_rel_err'] for r in ts)*100:.3f}-"
-          f"{max(r['speed_rel_err'] for r in ts)*100:.3f}%")
+    print(f"Results saved to {results_path}")
+    print(f"Figures saved to {figs_dir}")
 
-    # convergence
-    conv = run_convergence(h0, a, 2.0, (200, 400, 800), 1)
-    for r in conv:
-        print(f"[conv] N={r['ncells']}: L2={r['l2']['l2_rel']*100:.4f}%, "
-              f"peak_err={r['peak']['peak_height_rel_err']*100:.4f}%")
-
-    # amplitude sweep
-    amp = run_amplitude_sweep(h0, 2.0, (0.005, 0.01, 0.02, 0.05), 400)
-    for r in amp:
-        print(f"[amp] a/h0={r['a_over_h']:.3f}: "
-              f"speed_err={r['peak']['speed_rel_err']*100:.4f}%, "
-              f"peak_err={r['peak']['peak_height_rel_err']*100:.4f}%")
-
-    # P2 comparison (main case)
-    p2 = run_case(h0, a, 2.0, 400, 2, cfl=0.08)
-    print(f"[p2] 2w, N=400, P2: peak_err={p2['peak']['peak_height_rel_err']*100:.4f}%, "
-          f"speed_err={p2['peak']['speed_rel_err']*100:.4f}%, "
-          f"L2={p2['l2']['l2_rel']*100:.4f}%, "
-          f"steps={p2['steps']}, wall={p2['wall']}s")
-
-    # figures
-    figdir = _REPO / "docs" / "figs"
-    figdir.mkdir(parents=True, exist_ok=True)
-    _fig_profile(main_case, figdir / "swe_solitary_wave_profile.png")
-    _fig_timeseries(ts, p, figdir / "swe_solitary_wave_timeseries.png")
-    _fig_convergence(conv, figdir / "swe_solitary_wave_convergence.png")
-    _fig_amplitude(amp, figdir / "swe_solitary_wave_amplitude.png")
-    print(f"[figs] wrote {figdir}/swe_solitary_wave_*.png")
-
-    # JSON
-    artdir = _REPO / "artifacts"
-    artdir.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "benchmark": "swe_solitary_wave",
-        "mission": "TensorDG#1001",
-        "physics": "Boussinesq solitary wave on 1-D nonlinear SWE (DG P1/P2)",
-        "params": p,
-        "main_case": main_case,
-        "long_case": long_case,
-        "timeseries": ts,
-        "convergence": conv,
-        "amplitude_sweep": amp,
-        "p2_case": p2,
-        "figures": {
-            "profile": "docs/figs/swe_solitary_wave_profile.png",
-            "timeseries": "docs/figs/swe_solitary_wave_timeseries.png",
-            "convergence": "docs/figs/swe_solitary_wave_convergence.png",
-            "amplitude": "docs/figs/swe_solitary_wave_amplitude.png",
-        },
-    }
-    # strip bulky profile arrays from the JSON (keep them in the case dicts
-    # for the report, but the JSON stays lean)
-    for key in ("main_case", "long_case", "p2_case"):
-        payload[key].pop("profile", None)
-    for r in payload["convergence"] + payload["amplitude_sweep"]:
-        r.pop("profile", None)
-    jpath = artdir / "swe_solitary_wave_metrics.json"
-    jpath.write_text(json.dumps(payload, indent=2, default=float))
-    print(f"[json] wrote {jpath}")
-
-    return payload
+    # Print summary
+    print("\n=== Summary ===")
+    for key, case in results.items():
+        print(f"{key}:")
+        print(f"  Peak height: {case['peak']['eta_max']:.6f} (ref: {case['peak']['eta_max_ref']:.6f}, err: {case['peak']['peak_height_rel_err']:.6f})")
+        print(f"  Wave speed:  {case['peak']['speed_meas']:.6f} (ref: {case['peak']['speed_ref']:.6f}, err: {case['peak']['speed_rel_err']:.6f})")
+        print(f"  L2 error:    {case['l2']['l2_rel']:.6f}")
+        print(f"  Mass drift:  {case['mass_rel_drift']:.2e}")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--quick", action="store_true",
-                    help="main case only (skip long/ts/conv/p2)")
-    args = ap.parse_args()
-    if args.quick:
-        h0, a = 1.0, 0.02
-        p = boussinesq_params(h0, a)
-        main_case = run_case(h0, a, 2.0, 400, 1)
-        print(json.dumps({k: v for k, v in main_case.items()
-                          if k != "profile"}, indent=2, default=float))
-    else:
-        main()
+    main()

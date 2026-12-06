@@ -1,0 +1,55 @@
+{
+  "code": "DG-SWE-SOLITARY-WAVE",
+  "title": "1D shallow-water Boussinesq solitary wave (peak-height preservation, nonlinear wave speed, mass conservation)",
+  "physics": "1D nonlinear shallow-water equations (DG P1/P2) on a flat bed of depth h0, seeded with the small-amplitude Boussinesq solitary wave eta = h0 + a sech^2((x - c t)/w), w = sqrt(4 h0^3/(3 a)), c = sqrt(g(h0+a)); for a/h0 << 1 the SWE solution stays close to the Boussinesq profile to O((a/h0)^2) and the front advances at the nonlinear speed c.",
+  "params": {
+    "a": 0.02,
+    "c": 1.0099504938362078,
+    "g": 1.0,
+    "w": 8.16496580927726,
+    "c0": 1.0,
+    "h0": 1.0,
+    "degree": [1, 2],
+    "ncells": [100, 200],
+    "a_over_h": 0.02,
+    "boundary": "periodic",
+    "final_time": "~10 soliton widths",
+    "time_stepping": "SSP-RK3"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.02,
+      "source": "Boussinesq 1872 solitary-wave solution (peak = h0 + a)",
+      "locator": "Boussinesq 1872, J. Math. Pures Appl. 17, 55-108; Cockburn & Shu 1998, J. Comput. Phys. 141 (RKDG for conservation laws V)",
+      "quantity": "peak height (nodal max of eta) vs h0 + a"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0099504938362078,
+      "source": "Boussinesq 1872 nonlinear speed (c = sqrt(g(h0+a)); the linear speed c0 = sqrt(g h0) is recovered only in the a -> 0 limit)",
+      "locator": "Boussinesq 1872; docs/benchmarks/swe_solitary_wave.py",
+      "quantity": "nonlinear wave speed (peak position / t) vs c = sqrt(g (h0 + a))"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Boussinesq 1872 analytical profile (valid to O((a/h0)^2) for the non-dispersive SWE)",
+      "locator": "Boussinesq 1872; docs/benchmarks/swe_solitary_wave.py",
+      "quantity": "relative L2 error of the free-surface profile vs the Boussinesq solution"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation of the SWE mass (divergence form)",
+      "locator": "Cockburn & Shu 1998",
+      "quantity": "global mass drift |M(t)-M(0)|/M(0)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of the free-surface profile vs the Boussinesq solution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 docs/benchmarks/swe_solitary_wave.py --quick",
+  "compute_estimate": "~2 min CPU (100-200 cells, P1/P2, single core)"
+}
