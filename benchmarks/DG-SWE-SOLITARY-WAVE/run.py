@@ -154,8 +154,8 @@ def main() -> dict:
     # ---- results.json (zero hand transcription) ----
     out = {
         "benchmark": CASE["code"],
-        "mission_id": "m30345",
-        "round": 1,
+        "mission_id": "m30433",
+        "round": 4,
         "params": {k: v for k, v in CASE.items() if k != "cfl"},
         "cfl": CASE["cfl"],
         "reference": {

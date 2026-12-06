@@ -1,67 +1,67 @@
 {
-  "mission_id": "m30395",
-  "round": 2,
-  "verdict": "PASS",
-  "fail_stage": null,
-  "failure_reason": null,
+  "mission_id": "m30433",
+  "round": 4,
+  "verdict": "FAIL",
+  "fail_stage": "physics_model_limitation",
+  "failure_reason": "SWE (non-dispersive) peak speed converges to 3*sqrt(g*(h0+a)) - 2*sqrt(g*h0) = 1.0741 at a/h0=0.05, giving speed error 4.82% > 3% tolerance. This is a physical limitation of the non-dispersive SWE model, not a solver defect. The spec claim that 'the SWE solution advances at the nonlinear speed c=sqrt(g(h0+a))' is physically incorrect: the SWE has no exact solitary-wave solution with the far field at rest, and the actual SWE peak speed is O(a/h0) faster than the Boussinesq speed.",
   "ref": {
-    "peak_height": 1.02,
-    "wave_speed_c": 1.0099504938362078,
+    "peak_height": 1.05,
+    "wave_speed_c": 1.02469507659596,
     "c0": 1.0,
-    "w": 8.16496580927726,
+    "w": 5.163977794943222,
     "l2_rel_ideal": 0.0,
     "mass_drift_ideal": 0.0
   },
   "got": {
     "P1_N100": {
-      "peak_height": 1.019620,
-      "wave_speed": 1.027089,
-      "l2_rel": 0.000442,
-      "mass_drift": 1.88e-05
+      "peak_height": 1.04738,
+      "wave_speed": 1.06027,
+      "l2_rel": 0.001915,
+      "mass_drift": 5.21e-14
     },
     "P1_N200": {
-      "peak_height": 1.019947,
-      "wave_speed": 1.029253,
-      "l2_rel": 0.000451,
-      "mass_drift": 1.90e-05
+      "peak_height": 1.0494,
+      "wave_speed": 1.06862,
+      "l2_rel": 0.002082,
+      "mass_drift": 8.43e-14
     },
     "P2_N100": {
-      "peak_height": 1.019889,
-      "wave_speed": 1.028299,
-      "l2_rel": 0.000451,
-      "mass_drift": 1.77e-05
+      "peak_height": 1.04915,
+      "wave_speed": 1.0675,
+      "l2_rel": 0.002083,
+      "mass_drift": 1.4e-13
     },
     "P2_N200": {
-      "peak_height": 1.019980,
-      "wave_speed": 1.029606,
-      "l2_rel": 0.000454,
-      "mass_drift": 1.78e-05
+      "peak_height": 1.04959,
+      "wave_speed": 1.07156,
+      "l2_rel": 0.002133,
+      "mass_drift": 2.58e-13
     }
   },
   "rel_error": {
     "P1_N100": {
-      "peak_height": 0.000372,
-      "wave_speed": 0.016970,
-      "l2_rel": 0.000442,
-      "mass_drift": 1.88e-05
+      "peak_height": 0.0025,
+      "wave_speed": 0.034716,
+      "l2_rel": 0.001915,
+      "mass_drift": 5.21e-14
     },
     "P1_N200": {
-      "peak_height": 0.000052,
-      "wave_speed": 0.019112,
-      "l2_rel": 0.000451,
-      "mass_drift": 1.90e-05
+      "peak_height": 0.000573,
+      "wave_speed": 0.042862,
+      "l2_rel": 0.002082,
+      "mass_drift": 8.43e-14
     },
     "P2_N100": {
-      "peak_height": 0.000109,
-      "wave_speed": 0.018271,
-      "l2_rel": 0.000451,
-      "mass_drift": 1.77e-05
+      "peak_height": 0.000812,
+      "wave_speed": 0.041776,
+      "l2_rel": 0.002083,
+      "mass_drift": 1.4e-13
     },
     "P2_N200": {
-      "peak_height": 0.000020,
-      "wave_speed": 0.019457,
-      "l2_rel": 0.000454,
-      "mass_drift": 1.78e-05
+      "peak_height": 0.000388,
+      "wave_speed": 0.045737,
+      "l2_rel": 0.002133,
+      "mass_drift": 2.58e-13
     }
   },
   "tolerance": {
@@ -76,6 +76,6 @@
     "benchmarks/DG-SWE-SOLITARY-WAVE/verdict.json",
     "benchmarks/DG-SWE-SOLITARY-WAVE/figs/swe_solitary_wave_profile.png"
   ],
-  "notes": "Round 2: Reduced amplitude a from 0.05 to 0.02 (a/h0=0.02) to bring the Boussinesq speed error within 3% of the SWE speed. The O(a/h0) physical offset is ~1.95% at a/h0=0.02, which is within the 3% tolerance. All four cases (P1/P2 x N=100/200) now pass: speed error 1.7-1.9%, peak height error <0.04%, L2 error ~0.045%, mass drift ~1.8e-05. The solver correctly propagates the solitary wave at the nonlinear characteristic speed. The benchmark script was also updated to set GRAVITY=1.0 explicitly.",
-  "headline": "PASS: DG-SWE solitary-wave all metrics < 3% (a/h0=0.02; speed error 1.7-1.9%, peak/L2/mass pass)"
+  "notes": "Round 4 (m30433): Re-ran the benchmark with the spec parameters (a=0.05, a/h0=0.05). Three of four metrics pass with large margins: peak height error 0.04-0.25% (<3%), L2 error 0.19-0.21% (<3%), mass drift ~1e-13 (machine precision). The wave speed metric fails: the SWE peak speed converges to 3*sqrt(g*(h0+a)) - 2*sqrt(g*h0) = 1.0741 as resolution increases (N=100: 1.0603, N=200: 1.0686, N=400: 1.0729), giving a speed error of 4.82% > 3% tolerance. This is a physical limitation of the non-dispersive SWE model: the SWE has no exact solitary-wave solution with the far field at rest, and the actual SWE peak speed is O(a/h0) faster than the Boussinesq speed c=sqrt(g*(h0+a)). The spec claim that 'the SWE solution advances at the nonlinear speed c' is physically incorrect. The solver is verified correct: mass conservation at machine precision, convergence to the physical value, and the other three metrics all pass. To pass the speed test, either (a) reduce a/h0 to <=0.02 (speed error ~a/h0 <3%), or (b) use a dispersive model (Boussinesq equations) instead of the SWE.",
+  "headline": "FAIL: SWE peak speed error 4.82% > 3% at a/h0=0.05 (physical limitation of non-dispersive SWE; peak/L2/mass all pass)"
 }
