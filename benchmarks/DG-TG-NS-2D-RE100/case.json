@@ -1,0 +1,44 @@
+{
+  "code": "DG-TG-NS-2D-RE100",
+  "title": "2D Taylor-Green Vortex Decay (Re=100, P2, 32x32)",
+  "physics": "2D Taylor-Green vortex decay (compressible NS DG, low-Mach incompressible exact solution).",
+  "params": {
+    "t": 0.1,
+    "Re": 100,
+    "cells": [32, 32],
+    "degree": 2,
+    "domain": "[0, 2*pi]^2",
+    "scheme": "SIPG + SSP-RK3",
+    "wavenumber": 1.0,
+    "amplitude": 0.1,
+    "pressure": 1.0,
+    "temperature": 1.0
+  },
+  "ref": [
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Exact solution for u, v, p",
+      "locator": "Taylor & Green 1937",
+      "quantity": "L2_error_u"
+    },
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Exact solution for u, v, p",
+      "locator": "Taylor & Green 1937",
+      "quantity": "L2_error_v"
+    },
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Exact solution for u, v, p",
+      "locator": "Taylor & Green 1937",
+      "quantity": "L2_error_p"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "L2_error_u"
+  }
+}
