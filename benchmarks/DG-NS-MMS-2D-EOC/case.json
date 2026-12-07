@@ -1,0 +1,75 @@
+{
+  "code": "DG-NS-MMS-2D-EOC",
+  "mission_id": 30506,
+  "round": 1,
+  "title": "2D Navier-Stokes MMS Order Verification (P1-P3)",
+  "physics": "2D compressible Navier-Stokes manufactured-solution (MMS) order-of-accuracy verification. A smooth, 1-periodic, time-dependent manufactured state (rho, u, v, p) with a symbolically derived source term is an exact solution of the coupled convective+viscous operator; the observed order of accuracy (EOC) of the primitive fields u, v, p is measured on a mesh ladder and compared against the DG design order p+1.",
+  "params": {
+    "t": 0.1,
+    "cells": [
+      16,
+      16
+    ],
+    "domain": "[0, 1]^2",
+    "scheme": "SIPG (BR1) + SSP-RK3",
+    "degrees": [
+      1,
+      2,
+      3
+    ],
+    "mu": 0.01,
+    "prandtl": 0.71,
+    "gamma": 1.4,
+    "cfl": 0.1,
+    "cfl_viscous": 0.5,
+    "ladder": {
+      "1": [
+        8,
+        16,
+        32
+      ],
+      "2": [
+        8,
+        16
+      ],
+      "3": [
+        8,
+        16
+      ]
+    }
+  },
+  "ref": [
+    {
+      "quantity": "EOC_u",
+      "value": 0.0,
+      "unit": "order",
+      "source": "Exact manufactured solution",
+      "locator": "MMS method, Feyel & de Buhan 1997",
+      "note": "PLACEHOLDER in the machine spec. Corrected reference: DG design order p+1 (P1->2, P2->3, P3->4) for smooth solutions in the L2 norm, Cockburn & Shu 1989; same convention as the repo's verify_ns_mms_order ('Design order is degree + 1')."
+    },
+    {
+      "quantity": "EOC_v",
+      "value": 0.0,
+      "unit": "order",
+      "source": "Exact manufactured solution",
+      "locator": "MMS method, Feyel & de Buhan 1997",
+      "note": "PLACEHOLDER in the machine spec. Corrected reference: DG design order p+1 (Cockburn & Shu 1989)."
+    },
+    {
+      "quantity": "EOC_p",
+      "value": 0.0,
+      "unit": "order",
+      "source": "Exact manufactured solution",
+      "locator": "MMS method, Feyel & de Buhan 1997",
+      "note": "PLACEHOLDER in the machine spec. Corrected reference: DG design order p+1 (Cockburn & Shu 1989)."
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "EOC_u",
+    "criterion": "|EOC_field - (p+1)design| / (p+1)design <= 0.1 for every degree and every gated field (EOC_u, EOC_v, EOC_p)"
+  },
+  "suggested_command": "python -m benchmarks.ns_mms_order_extended --degrees 1 2 3 --cells 16 --t 0.1 --output-dir benchmarks/results/DG-NS-MMS-2D-EOC",
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-NS-MMS-2D-EOC/combine.py  # shard mode: run_case.py --degree D --ncells N per ladder level (fresh process), then combine.py assembles EOC + verdict",
+  "compute_estimate": "~15 min CPU (P3 n=16 at t=0.1 is the dominant cost; explicit viscous sub-stepping scales as h^-3)"
+}
