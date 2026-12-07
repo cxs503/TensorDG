@@ -1,0 +1,10 @@
+{
+  "nq_high": 32,
+  "disk_relative_l1_error_nq32": 0.00016494727188748258,
+  "disk_reference_l1_nq32": 0.021018972474340133,
+  "disk_reference_l1_nq64": 0.021018972474680035,
+  "global_relative_l1_error_nq32": 0.00016495797889666883,
+  "solver_nq12_disk_rel_l1": 0.0001649383396444654,
+  "solver_nq12_disk_abs_l1": 3.466834428432228e-06,
+  "solver_nq12_disk_ref_l1": 0.021018972519701605
+}

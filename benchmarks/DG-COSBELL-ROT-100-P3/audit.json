@@ -1,0 +1,80 @@
+{
+  "mission_id": 30708,
+  "round": 1,
+  "audited_mission": 30643,
+  "case": "DG-COSBELL-ROT-100-P3",
+  "anchor": "BENCH-DG-COSBELL-ROT-100-P3",
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj8683",
+    "node": "node315",
+    "rc": 0,
+    "wall_s": 1442.74,
+    "steps": 8430,
+    "dt": 0.00011862396204033214,
+    "dofs": 160000,
+    "timestamp_utc": "2026-12-07T22:59:11.056441+00:00",
+    "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-100-P3/run.py",
+    "config_changed": false
+  },
+  "rerun_got": {
+    "disk_relative_l1_error": 0.0001649383396444654,
+    "disk_relative_l2_error": 0.00019105014426632304,
+    "global_relative_l1_error": 0.00016494903936368967,
+    "global_mass_drift": 4.951879013737899e-16,
+    "peak_retention": 0.9999945532022301,
+    "disk_coverage_of_l1": 1.0,
+    "projection_relative_l1_disk": 7.152517066789767e-06
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0001649383396444654,
+    "peak_retention": 5.4467977699257375e-06,
+    "global_mass_drift": 4.951879013737899e-16,
+    "note": "ref=0 quantities: |got-ref|/|ref| undefined; the error quantity itself is bounded by the pre-registered gates (L1 <= 0.05, mass <= 1e-12). Peak retention uses |got-1|/1."
+  },
+  "ref_check": "Self-anchored exact solution verified independently: rigid rotation with omega=2*pi has period T=1, so the flow map at T is the identity and u(T)=u(0) identically (checked against the analytic rotated profile in tensordg/advection_2d_var.py: theta=omega*T=2*pi -> c=1, s=0). Literature anchor: LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (rotating cosine bell test), DOI 10.1017/cbo9780511791253. Independent in-repo sources: (a) pre-registered driver benchmarks/solid_body_rotation_case_pool.py with GATES fixed before any declared-mesh run; (b) sibling benchmark DG-COSBELL-ROT-100-P2 (m30228, PASS, identical configuration at P2: disk L1 = 7.28e-4); (c) negative_knowledge_ledger entry 4f064d3b-64f0-4d13-a2be-e9af15712306 which independently records 'same-config cosine bell m30228 = 7.1e-4 PASS' for smooth profiles. Closed-form L1 mass of the bell 2*pi*int_0^0.15 0.5(1+cos(pi r/0.15)) r dr = 2.101897247461459e-02 matches the nq=64 quadrature to 7e-12. P3 (1.65e-4) < P2 (7.28e-4) at the same mesh, consistent with one higher order. Sources consistent: PASS.",
+  "tamper_check": "git diff origin/main..HEAD touches ONLY 7 new files (benchmarks/DG-COSBELL-ROT-100-P3/* + publish_report_m30643.py); no solver code, no ref values, no tolerances, no tests modified. run.py metric block is a verbatim copy of the pre-registered driver's _norm_pair (diffed line by line; only two extra P3-specific diagnostics added, not part of the gates). write_verdict.py reads every number from runs/results.json (zero hand-copy); previous verdict.json got-block is bit-identical to the previous runs/results.json. No hardcoded got values found. Fresh rerun (cj8683, node315) reproduces the previous declared run (node330) bit-for-bit on all 9 recorded quantities. Clean.",
+  "gates": {
+    "G1_DECLARED (disk L1 < 5e-2)": true,
+    "G2_MASS (drift < 1e-12)": true,
+    "G3_PEAK (retention > 0.95)": true,
+    "coverage == 1.0": true,
+    "rerun bit-identical to previous declared run": true,
+    "independent nq32 L1 within 1e-7 abs of solver nq12": true
+  },
+  "bit_identity_vs_previous": {
+    "disk_relative_l1_error": true,
+    "disk_relative_l2_error": true,
+    "global_relative_l1_error": true,
+    "global_mass_drift": true,
+    "peak_retention": true,
+    "disk_coverage_of_l1": true,
+    "steps": true,
+    "dt": true,
+    "dofs": true
+  },
+  "independent_recompute": {
+    "nq9_dump_nodes": {
+      "disk_relative_l1_error": 0.00016494383585657977,
+      "global_mass_drift": 3.3012526758252665e-16,
+      "peak_retention": 0.9999945532022301
+    },
+    "nq32_high_order": {
+      "disk_relative_l1_error": 0.00016494727188748258,
+      "global_relative_l1_error": 0.00016495797889666883
+    },
+    "solver_nq12_disk_rel_l1": 0.0001649383396444654,
+    "spread_note": "nq=9/12/32 estimates: 1.649438e-04 / 1.649383e-04 / 1.649473e-04 (spread 9e-09 absolute, 5.4e-05 relative) -- norm-quadrature-order sensitivity, 3 orders below the 5e-2 gate"
+  },
+  "evidence": [
+    "benchmarks/DG-COSBELL-ROT-100-P3/runs/results.json (fresh rerun cj8683)",
+    "benchmarks/DG-COSBELL-ROT-100-P3/runs/fields.npz (fresh rerun)",
+    "benchmarks/DG-COSBELL-ROT-100-P3/audit_recompute.py + audit_recompute.json",
+    "benchmarks/DG-COSBELL-ROT-100-P3/audit_recompute_hi.py + audit_recompute_hi.json",
+    "benchmarks/DG-COSBELL-ROT-100-P3/verdict.json (previous, m30643)",
+    "benchmarks/solid_body_rotation_case_pool.py (pre-registered GATES)",
+    "benchmarks/DG-COSBELL-ROT-100-P2/verdict.json (sibling P2, m30228)",
+    "validation/solid_body_rotation_2d/results.json (P1/P2 ladder, observed orders 1.80/2.72)",
+    "negative_knowledge_ledger entry 4f064d3b-64f0-4d13-a2be-e9af15712306"
+  ]
+}

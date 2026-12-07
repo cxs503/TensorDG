@@ -1,0 +1,16 @@
+{
+  "node_check": true,
+  "nx": 100,
+  "ny": 100,
+  "nq": 9,
+  "disk_relative_l1_error": 0.00016494383585657977,
+  "disk_absolute_l1": 3.466949941437549e-06,
+  "disk_reference_l1": 0.02101897244861029,
+  "global_relative_l1_error": 0.00016495450129110217,
+  "disk_coverage_of_l1": 1.0,
+  "global_mass_drift": 3.3012526758252665e-16,
+  "mass0": 0.02101897244861029,
+  "mass1": 0.0210189724486103,
+  "peak_nodal": 0.9999945532022301,
+  "peak_retention": 0.9999945532022301
+}
