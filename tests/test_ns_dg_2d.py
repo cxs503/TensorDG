@@ -32,6 +32,8 @@ from tensordg.ns_dg_2d import (
     shear_wave_exact,
     solve_navier_stokes_dg_2d,
     solve_shear_wave_dg_2d,
+    solve_taylor_green_dg_2d,
+    taylor_green_exact,
 )
 
 WAVE_AMPLITUDE = 0.01
@@ -217,3 +219,62 @@ def test_wall_energy_flux_is_conductive_only():
     wall_flux = KAPPA * (bottom - top) / 1.0
     ratio = float(residual[..., 3].abs().max()) / wall_flux
     assert ratio < 5.0, ratio
+
+# ---------------------------------------------------------------------------
+# 2-D Taylor--Green vortex (m30658 regression)
+# ---------------------------------------------------------------------------
+
+def _taylor_green_error(ncells, degree):
+    """Relative L2 error of the TGV solver vs the exact incompressible solution.
+
+    Re = 100, U = 1 (amplitude), L = 2*pi (domain size), so the kinematic
+    viscosity is ``nu = U L / Re = 2*pi / 100`` and ``mu = nu * rho`` with
+    ``rho = p / T = 1``.  The DG state is conservative, so the primitive
+    velocity and pressure are recovered as ``u = (rho u)/rho`` and
+    ``p = (gamma-1)(E - 0.5 rho (u^2 + v^2))`` before the comparison.
+    """
+    nu = 2.0 * np.pi / 100.0
+    _, _, coeff, metadata = solve_taylor_green_dg_2d(
+        ncells=ncells, degree=degree, final_time=0.1, amplitude=0.1,
+        wavenumber=1.0, mu=nu, pressure=1.0, temperature=1.0,
+        domain=((0.0, 2.0 * np.pi), (0.0, 2.0 * np.pi)),
+    )
+    nodes, weights, basis, derivative, signs = legendre_operators(
+        degree, max(degree + 2, 3)
+    )
+    nx, ny = ncells
+    dx, dy = 2.0 * np.pi / nx, 2.0 * np.pi / ny
+    x = (torch.arange(nx, dtype=torch.float64) + 0.5) * dx
+    y = (torch.arange(ny, dtype=torch.float64) + 0.5) * dy
+    xq = x[:, None, None, None] + 0.5 * dx * nodes[None, None, :, None]
+    yq = y[None, :, None, None] + 0.5 * dy * nodes[None, None, None, :]
+    nodal = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
+    rho = nodal[..., 0].clamp_min(1e-12)
+    u_num = nodal[..., 1] / rho
+    v_num = nodal[..., 2] / rho
+    p_num = (1.4 - 1.0) * (nodal[..., 3] - 0.5 * rho * (u_num ** 2 + v_num ** 2))
+    exact = taylor_green_exact(xq, yq, 0.1, 0.1, 1.0, nu, 1.0, 1.0)
+    u_ex = exact["velocity_x"]
+    v_ex = exact["velocity_y"]
+    p_ex = exact["pressure"]
+    err_u = float((u_num - u_ex).pow(2).sum().sqrt() / u_ex.pow(2).sum().sqrt())
+    err_v = float((v_num - v_ex).pow(2).sum().sqrt() / v_ex.pow(2).sum().sqrt())
+    err_p = float((p_num - p_ex).pow(2).sum().sqrt() / p_ex.pow(2).sum().sqrt())
+    return {"err_u": err_u, "err_v": err_v, "err_p": err_p}, metadata
+
+
+def test_taylor_green_vortex_reproduces_the_exact_solution():
+    """3 % gate on the 2-D Taylor--Green vortex (P2, 16 cells, Re = 100).
+
+    Regression for m30658: the DG-TG-NS-2D-RE100 benchmark's first-round
+    evaluation read the conservative modes ``(rho u, E)`` directly as the
+    primitive ``(u, p)``, which reported a 117 % velocity error and a 327 %
+    pressure error off a solver that was actually tracking the exact solution
+    to < 0.1 %.  This judge uses the correct conservative -> primitive
+    conversion and must stay inside the 3 % gate on all three fields.
+    """
+    errors, metadata = _taylor_green_error((16, 16), 2)
+    assert metadata["steps"] > 0
+    assert errors["err_u"] < 0.03, errors
+    assert errors["err_v"] < 0.03, errors
+    assert errors["err_p"] < 0.03, errors
