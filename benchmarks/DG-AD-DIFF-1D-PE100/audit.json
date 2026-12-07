@@ -1,0 +1,52 @@
+{
+  "mission_id": "m30668",
+  "round": "R3-independent-recheck",
+  "case": "DG-AD-DIFF-1D-PE100",
+  "verdict": "PASS",
+  "repro_cmd": "python benchmarks/DG-AD-DIFF-1D-PE100/run.py",
+  "rerun_got": {
+    "absolute_l2": 0.00017420357278661935,
+    "exact_l2": 0.07071067811835334,
+    "relative_l2": 0.0024636105524973584,
+    "max_pointwise": 0.0013203837688023912,
+    "reproduction": "bit-identical to m30642 results.json except meta.elapsed_s (0.047 -> 0.042 wall time); all error numbers reproduce exactly"
+  },
+  "rel_error": {
+    "L2_error_u": 0.0024636105524973584,
+    "tolerance": 0.02,
+    "margin": "4.06x below tolerance"
+  },
+  "independent_recomputation": {
+    "method": "re-solved with tensordg solver (same config: Pe=100, 20 cells, P2, Shishkin mesh C=2, penalty=20), L2 error recomputed with an independent 32-point Gauss-Legendre quadrature per cell (solver's own advection_diffusion_error uses 9 points)",
+    "abs_l2_mine": 0.00017420369452771347,
+    "exact_l2_mine": 0.07071067811865475,
+    "rel_l2_mine": 0.0024636122741659213,
+    "agreement_with_solver": "rel_l2 agrees to 7 significant figures (2.4636106e-3 vs 2.4636123e-3, rel diff 7e-7, consistent with 9-pt vs 32-pt quadrature difference)",
+    "exact_l2_analytic_60digit": 0.07071067811865475,
+    "analytic_formula": "||u||^2 = [e^{2P}/(2P) - 2(e^P-1)/P + 1]/(e^P-1)^2, P=100, mpmath 60 digits; matches solver exact_l2=0.07071067811835334 to 3.0e-13",
+    "bvp_crosscheck": "scipy.integrate.solve_bvp (independent ODE path, status=0) reproduces u(x)=(exp(100x)-1)/(exp(100)-1) to max pointwise deviation 2.02e-6 (BVP tolerance level)",
+    "sensitivity_independent": {
+      "40c_P2_rel_l2": 0.0003265568534890881,
+      "20c_P3_rel_l2": 0.0008482303224967275,
+      "note": "matches m30642 claims (3.266e-4, 8.482e-4) to 4 significant figures; monotone convergence 7.54x (refine) and 2.90x (degree) confirmed"
+    }
+  },
+  "ref_check": "PASS. Reference u(x)=(exp(Pe*x)-1)/(exp(Pe)-1) independently verified three ways: (1) direct substitution into a*u' - D*u''=0 with u(0)=0, u(1)=1 (a=1, D=1/Pe=0.01) - exact; (2) scipy solve_bvp independent numerical solution agrees to 2.02e-6; (3) closed-form L2 norm at 60-digit precision matches solver to 3e-13. Source: standard singularly-perturbed advection-diffusion layer problem (Roos/Stynes/Tobiska, Robust Numerical Methods for Singularly Perturbed Differential Equations, Ch.1 - cited in run.py docstring; module docstring tensordg/advection_diffusion_1d.py derives the same formula). Note: knowledge_base/negative_knowledge_ledger/oss_solutions API endpoints returned 404 on this API instance (v2.2.0), so the pre-work knowledge 三查 could not be completed via API - recorded as environment limitation, not a skip of the reference check itself.",
+  "tamper_check": "PASS. (1) git diff origin/main...HEAD touches only: results.json (elapsed_s only), verdict.json (R3 notes), solution_comparison.png, scratch/post_report_m30642.py - no case.json/run.py/solver changes by m30642. (2) case.json ref/tolerance never modified across rounds (m30616 added history entries only; m30535 round-2 Shishkin mesh change is documented in case.json history and run.py docstring, tolerance 0.02 unchanged since round 1). (3) run.py changes across rounds are mission_id/round metadata only. (4) tensordg/advection_diffusion_1d.py last modified at m30535 (round 2), untouched by m30616/m30642. (5) grep for the got values (0.0024636105524973584 / 0.00017420357278661935) across all .py/.json: no hardcoded results anywhere. (6) advection_diffusion_error is a genuine 9-point Gauss-Legendre quadrature; solve_advection_diffusion_1d is a genuine dense DG assembly (upwind advective flux + SIPG diffusion, Nitsche-type inhomogeneous Dirichlet).",
+  "observations_non_blocking": [
+    "One-sided interior face-flux traces (face_fluxes diagnostic) deviate from the exact constant flux J=-1/(e^100-1)~-3.7e-44 by up to 2.25e-2 in the outflow layer cells; consistent with O((Pe*h)^2)-scale trace error for u'~Pe*u in the layer (h_fine~0.006, Pe*h~0.6). The module docstring's 'agree to discretisation accuracy' phrasing is optimistic for one-sided traces in the layer region; the numerical (upwind+SIPG) face coupling itself is confirmed by the 2.5e-3 L2 accuracy. Not an acceptance criterion of this benchmark; no action required for this recheck.",
+    "run.py hardcodes mission_id/round into the verdict.json it writes (m30616/round 4); the R3 re-run therefore overwrote m30642's verdict.json, which was restored from git. Cosmetic; consider parameterising in a future round."
+  ],
+  "evidence": [
+    "benchmarks/DG-AD-DIFF-1D-PE100/results.json (R3 re-run output, numbers bit-identical to m30642)",
+    "benchmarks/DG-AD-DIFF-1D-PE100/verdict.json (m30642 R3 verdict, restored after re-run side effect)",
+    "benchmarks/DG-AD-DIFF-1D-PE100/solution_comparison.png (R3 re-run plot: exact vs DG profile + pointwise error)",
+    "benchmarks/DG-AD-DIFF-1D-PE100/convergence_r3.png (R3 independent sensitivity figure)",
+    "scratch/audit_m30668_independent.py (independent verification script: 32-pt quadrature, 60-digit analytic norm, BVP cross-check, flux diagnostic, sensitivity)",
+    "scratch/audit_m30668_independent.json (machine-readable independent numbers)"
+  ],
+  "checks_not_run": [
+    "knowledge_base / negative_knowledge_ledger / oss_solutions API queries (endpoints 404 on this API instance)",
+    "cluster submission not needed: full re-run wall time 0.042 s, sensitivity runs <1 s each"
+  ]
+}
