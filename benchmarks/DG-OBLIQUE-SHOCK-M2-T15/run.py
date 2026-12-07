@@ -34,6 +34,7 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -139,7 +140,15 @@ def make_comparison_figure(record, measured, solution, x, y, out_path: Path) -> 
     plt.close(fig)
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mission-id", type=int, default=MISSION_ID,
+                        help="mission id recorded in verdict.json")
+    parser.add_argument("--round", type=int, default=ROUND,
+                        help="round recorded in verdict.json")
+    args = parser.parse_args(argv)
+    mission_id = args.mission_id
+    round_no = args.round
     cfg = json.loads((HERE / "case.json").read_text())
     case = build_case(cfg)
     ref = cfg["ref"]
@@ -237,8 +246,8 @@ def main() -> int:
 
     # ---- verdict.json (mission-required schema) -------------------------- #
     verdict_payload = {
-        "mission_id": MISSION_ID,
-        "round": ROUND,
+        "mission_id": mission_id,
+        "round": round_no,
         "verdict": verdict,
         "ref": refq,
         "got": got,

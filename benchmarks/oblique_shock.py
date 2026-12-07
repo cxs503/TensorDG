@@ -644,6 +644,185 @@ def _parse_cases(names: list[str] | None) -> list[Case]:
     return [lookup[name] for name in names]
 
 
+def l2_relative_error(num: np.ndarray, exact: np.ndarray,
+                      window: np.ndarray) -> float:
+    """Relative L2 error of ``num`` against ``exact`` over ``window``.
+
+    On a uniform cell-centre grid the cell-area factor cancels in the ratio,
+    so the relative L2 error is the ratio of discrete l2 norms.
+    """
+    d = num[window] - exact[window]
+    e = exact[window]
+    denom = float(np.sqrt(np.sum(e * e)))
+    if denom == 0.0:
+        return 0.0 if float(np.sum(d * d)) == 0.0 else float("inf")
+    return float(np.sqrt(np.sum(d * d)) / denom)
+
+
+def run_spec_case(mach: float, theta_deg: float, cells, degree: int,
+                  output_dir, domain=((0.0, 4.0), (0.0, 2.0)),
+                  front_origin=(2.0, 1.0), final_time: float = 0.06,
+                  cfl: float = 0.2, mission_id=None, round_no: int = 1,
+                  rel_tol: float = 0.05, make_figures: bool = True) -> dict:
+    """Run the design-doc spec case (M, theta wedge) and write the verdict unit.
+
+    Entry point behind the spec ``suggested_command``
+    (``python -m benchmarks.oblique_shock --M ... --theta ... --cells ... --degree ...``).
+    Builds the exact Rankine--Hugoniot two-state field, marches it with the
+    HLLC DG solver + TVB limiter, measures the three design-doc quantities
+    (``shock_angle_error``, ``L2_error_rho``, ``L2_error_p``) and writes
+    ``results.json``, ``verdict.json``, ``fields.npz`` and a comparison figure
+    into ``output_dir``.  Returns the verdict payload.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    nx, ny = int(cells[0]), int(cells[1])
+    case = Case(
+        name=f"wedge_M{mach}_theta{theta_deg}_P{degree}",
+        description=f"M={mach} wedge, theta={theta_deg} deg, P{degree}, {nx}x{ny}",
+        solution_factory="wedge",
+        mach=float(mach),
+        value=float(theta_deg),
+        ncells=(nx, ny),
+        degree=int(degree),
+        final_time=float(final_time),
+        cfl=float(cfl),
+        limiter="tvb",
+        tvb_constant=100.0,
+        limiter_stage="final",
+    )
+    x0, y0 = float(front_origin[0]), float(front_origin[1])
+    record, measured, solution, (x, y) = run_case(
+        case, domain=domain, x0=x0, y0=y0
+    )
+    x = x.cpu().numpy()
+    y = y.cpu().numpy()
+
+    density = measured["fields"]["density"]
+    pressure = measured["fields"]["pressure"]
+    s_field = measured["s_field"]
+    inside = measured["inside"]
+    window = inside  # interior window (away from the transmissive boundary)
+    rho_exact = np.where(s_field > 0.0, solution.downstream.rho,
+                         solution.upstream.rho)
+    p_exact = np.where(s_field > 0.0, solution.downstream.p,
+                       solution.upstream.p)
+    l2_rho = l2_relative_error(density, rho_exact, window)
+    l2_p = l2_relative_error(pressure, p_exact, window)
+
+    shock_angle_error = record["beta_error_deg"]
+    beta_exact = solution.beta_deg
+    rel_error = {
+        "shock_angle_error": (abs(record["beta_hat_deg"] - beta_exact) / beta_exact
+                              if shock_angle_error is not None else None),
+        "L2_error_rho": l2_rho,
+        "L2_error_p": l2_p,
+    }
+    gates = {
+        "shock_angle_error": (rel_error["shock_angle_error"] is not None
+                              and rel_error["shock_angle_error"] <= rel_tol),
+        "L2_error_rho": l2_rho <= rel_tol,
+        "L2_error_p": l2_p <= rel_tol,
+    }
+    verdict = "PASS" if all(gates.values()) else "FAIL"
+
+    got = {
+        "shock_angle_error": shock_angle_error,
+        "L2_error_rho": l2_rho,
+        "L2_error_p": l2_p,
+        "beta_hat_deg": record["beta_hat_deg"],
+        "rho_ratio_hat": record["rho_ratio_hat"],
+        "p_ratio_hat": record["p_ratio_hat"],
+        "theta_hat_deg": record["theta_hat_deg"],
+        "preserve_l1": record["preserve_l1"],
+    }
+    refq = {
+        "shock_angle_error": 0.0,
+        "L2_error_rho": 0.0,
+        "L2_error_p": 0.0,
+        "beta_deg": solution.beta_deg,
+        "rho_ratio": solution.rho_ratio,
+        "p_ratio": solution.p_ratio,
+        "theta_deg": solution.theta_deg,
+    }
+
+    # Write the critical JSON artifacts immediately after the computation,
+    # before the slow fields.npz save and figure: the verdict must survive a
+    # hard process kill right at the end of a long run.
+    results = dict(record)
+    results["ncells"] = [nx, ny]
+    results["domain"] = [list(domain[0]), list(domain[1])]
+    results["front_origin"] = [x0, y0]
+    results["shock_angle_error_deg"] = shock_angle_error
+    results["L2_error_rho"] = l2_rho
+    results["L2_error_p"] = l2_p
+    results["rel_error"] = rel_error
+    results["gates"] = gates
+    results["verdict"] = verdict
+    (output_dir / "results.json").write_text(json.dumps(results, indent=2))
+
+    repro_cmd = (f"python -m benchmarks.oblique_shock --M {mach} "
+                 f"--theta {theta_deg} --cells {nx} {ny} --degree {degree} "
+                 f"--output-dir {output_dir}")
+    verdict_payload = {
+        "mission_id": mission_id,
+        "round": round_no,
+        "verdict": verdict,
+        "ref": refq,
+        "got": got,
+        "rel_error": rel_error,
+        "gates": gates,
+        "tolerance": {
+            "rel_tol": rel_tol,
+            "quantity": "shock_angle_error",
+            "note": ("Self-anchored exact solution: the reference is the exact "
+                     "Rankine-Hugoniot two-state field, so the design-doc ref "
+                     "values are 0.0 and the measured quantity IS the numerical "
+                     "error. rel_error=|got-ref|/|ref| is undefined for a zero "
+                     "reference; the tolerance is applied to the underlying "
+                     "physical quantity: shock_angle_error passes when the "
+                     "recovered shock angle is within rel_tol of the exact RH "
+                     "angle, and L2_error_rho / L2_error_p (already relative) "
+                     "pass when <= rel_tol."),
+        },
+        "repro_cmd": repro_cmd,
+        "artifacts": [
+            f"{output_dir}/results.json",
+            f"{output_dir}/verdict.json",
+            f"{output_dir}/fields.npz",
+        ],
+        "notes": (
+            f"Self-anchored exact-solution benchmark: M={mach}, wedge theta="
+            f"{theta_deg} deg, P{degree}, {nx}x{ny} cells, domain "
+            f"{domain[0][0]}..{domain[0][1]} x {domain[1][0]}..{domain[1][1]}, "
+            f"front origin ({x0}, {y0}). Reference = exact Rankine-Hugoniot "
+            f"two-state field (beta={solution.beta_deg:.6f} deg, "
+            f"rho2/rho1={solution.rho_ratio:.6f}, p2/p1={solution.p_ratio:.6f}, "
+            f"deflection {solution.theta_deg:.6f} deg; RH jump residual "
+            f"~1e-16). Solver: HLLC DG P{degree}, TVB limiter (M=100, final "
+            f"stage), CFL {cfl}, final_time {final_time}."
+        ),
+    }
+    (output_dir / "verdict.json").write_text(json.dumps(verdict_payload, indent=2))
+
+    np.savez_compressed(
+        output_dir / "fields.npz",
+        density=density, pressure=pressure,
+        velocity_x=measured["fields"]["velocity_x"],
+        velocity_y=measured["fields"]["velocity_y"],
+        s_field=s_field, xc=x, yc=y,
+    )
+    if make_figures:
+        _plot_case(record, measured, solution, output_dir)
+
+    print(json.dumps({
+        "verdict": verdict, "gates": gates, "got": got,
+        "rel_error": rel_error, "steps": record["steps"], "dt": record["dt"],
+    }, indent=2))
+    return verdict_payload
+
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -657,7 +836,43 @@ def main(argv=None):
     parser.add_argument("--output-dir",
                         default="docs/benchmarks/results/oblique_shock")
     parser.add_argument("--no-figures", action="store_true")
+    # design-doc suggested_command interface (spec case M/theta/cells/degree)
+    parser.add_argument("--M", type=float, default=None,
+                        help="Mach number of the spec wedge case")
+    parser.add_argument("--theta", type=float, default=None,
+                        help="wedge half-angle in deg of the spec case")
+    parser.add_argument("--cells", type=int, nargs=2, default=None,
+                        metavar=("NX", "NY"),
+                        help="mesh size of the spec case")
+    parser.add_argument("--domain", type=float, nargs=4,
+                        default=[0.0, 4.0, 0.0, 2.0],
+                        metavar=("XMIN", "XMAX", "YMIN", "YMAX"),
+                        help="domain of the spec case (default [0,4]x[0,2])")
+    parser.add_argument("--cfl", type=float, default=0.2)
+    parser.add_argument("--front-origin", type=float, nargs=2,
+                        default=[2.0, 1.0], metavar=("X0", "Y0"))
+    parser.add_argument("--mission-id", type=int, default=None)
+    parser.add_argument("--round", type=int, default=1)
+    parser.add_argument("--rel-tol", type=float, default=0.05)
     args = parser.parse_args(argv)
+    if args.M is not None and args.theta is not None:
+        if args.cells is None:
+            raise SystemExit("--cells NX NY is required together with --M/--theta")
+        run_spec_case(
+            mach=args.M, theta_deg=args.theta, cells=args.cells,
+            degree=args.degree if args.degree is not None else 2,
+            output_dir=args.output_dir,
+            domain=((args.domain[0], args.domain[1]),
+                    (args.domain[2], args.domain[3])),
+            front_origin=(args.front_origin[0], args.front_origin[1]),
+            final_time=args.final_time if args.final_time is not None else 0.06,
+            cfl=args.cfl,
+            mission_id=args.mission_id,
+            round_no=args.round,
+            rel_tol=args.rel_tol,
+            make_figures=not args.no_figures,
+        )
+        return
     cases = _parse_cases(args.case)
     for case in cases:
         if args.ncells is not None:
