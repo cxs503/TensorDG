@@ -1,0 +1,54 @@
+{
+  "mission_id": 30643,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "peak_retention": 1.0,
+    "global_mass_drift": 0.0,
+    "source": "LeVeque 2002 Ch.19 (self-anchored u(T=1)=u(0)); DOI 10.1017/cbo9780511791253"
+  },
+  "got": {
+    "disk_relative_l1_error": 0.0001649383396444654,
+    "peak_retention": 0.9999945532022301,
+    "global_mass_drift": 4.951879013737899e-16,
+    "disk_relative_l2_error": 0.00019105014426632304,
+    "global_relative_l1_error": 0.00016494903936368967,
+    "disk_coverage_of_l1": 1.0,
+    "projection_relative_l1_disk": 7.152517066789767e-06,
+    "steps": 8430,
+    "dt": 0.00011862396204033214,
+    "dofs": 160000,
+    "wall_s": 1202.398
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0001649383396444654,
+    "peak_retention": 5.4467977699257375e-06,
+    "global_mass_drift": 4.951879013737899e-16,
+    "note": "ref=0 quantities: |got-ref|/|ref| undefined; per the pre-registered gates the error quantity itself is bounded (L1 <= 0.05, mass <= 1e-12). Peak retention uses the plain relative error |got-1|/1."
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution",
+    "mass_drift_gate": 1e-12,
+    "peak_gate": 0.95,
+    "source": "case.json tolerance block + pre-registered GATES in benchmarks/solid_body_rotation_case_pool.py"
+  },
+  "gates": {
+    "G1_DECLARED (disk L1 < 5e-2)": true,
+    "G2_MASS (drift < 1e-12)": true,
+    "G3_PEAK (retention > 0.95)": true,
+    "coverage == 1.0 (disk masks whole L1 mass)": true
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-100-P3/run.py",
+  "artifacts": [
+    "benchmarks/DG-COSBELL-ROT-100-P3/case.json",
+    "benchmarks/DG-COSBELL-ROT-100-P3/run.py",
+    "benchmarks/DG-COSBELL-ROT-100-P3/make_figures.py",
+    "benchmarks/DG-COSBELL-ROT-100-P3/write_verdict.py",
+    "benchmarks/DG-COSBELL-ROT-100-P3/runs/results.json",
+    "benchmarks/DG-COSBELL-ROT-100-P3/runs/fields.npz",
+    "benchmarks/DG-COSBELL-ROT-100-P3/verdict.json"
+  ],
+  "notes": "Self-anchored reference verified: omega=2*pi => period T=1, u(T)=u(0) identically; no third-party solver needed (design values confirmed as-is, no corrections). Gate metrics restricted to the disk r=0.45 about (0.5,0.5) (contains the bell trajectory annulus r in [0.10,0.40]) because the rigid-rotation velocity is discontinuous across the periodic seam; disk coverage of the analytic L1 mass = 1.000000 (auditable). Declared run: 8430 RK4 steps, dt=1.186240e-04, 160000 DOFs, 1202.398 s wall on cluster node node330 (submitted via compute gate, no pinned node). All three declared gates PASS: disk-relative L1 = 1.649e-04 << 0.05, mass drift = 4.95e-16 << 1e-12, peak retention = 0.999995 > 0.95."
+}

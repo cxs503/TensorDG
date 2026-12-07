@@ -1,0 +1,57 @@
+{
+  "code": "DG-COSBELL-ROT-100-P3",
+  "title": "2D cosine bell rigid-body rotation transport (LeVeque C1 bell, one full revolution, 100x100 P3 CFL 0.5)",
+  "mission_id": 30643,
+  "round": 1,
+  "physics": "Passive scalar advection by rigid rotation on a periodic unit square; after one full revolution (omega=2*pi, T=1) every characteristic is a closed circle so u(T)=u(0) exactly (self-anchored reference).",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 3,
+    "ncells": 100,
+    "profile": "cosine_bell (LeVeque C1, compact support)",
+    "final_time": 1.0,
+    "bell_center": [0.5, 0.75],
+    "bell_radius": 0.15,
+    "disk_radius": 0.45,
+    "rotation_center": [0.5, 0.5],
+    "time_stepping": "classical RK4, dt=T/steps (exact endpoint alignment)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (self-anchored: u(T=1)=u(0) exact)",
+      "locator": "Ch. 19, rotating cosine bell; DOI 10.1017/cbo9780511791253",
+      "quantity": "disk-relative L1 error after one revolution"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution (u(T=1)=u(0))",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "peak retention after one revolution (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law (divergence-form advection on periodic domain)",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "global mass drift over one revolution"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution"
+  },
+  "ref_verification": {
+    "date": "2026-12-07",
+    "method": "self-anchored exact solution: rigid rotation with omega=2*pi has period T=1, so u(T)=u(0) identically; all three reference values follow from the PDE itself (no third-party solver needed). Cross-checked against the pre-registered driver benchmarks/solid_body_rotation_case_pool.py (GATES fixed before any declared-mesh run) and the sibling benchmark benchmarks/DG-COSBELL-ROT-100-P2 (mission 30228) which already recorded PASS on the identical configuration at P2.",
+    "corrections": "none (design values confirmed)"
+  },
+  "norm_convention": "The rigid-rotation velocity is discontinuous across the periodic seam, injecting an O(1) error layer at the domain edges; gate metrics are therefore restricted to the disk |x-(0.5,0.5)|<=0.45 which contains the whole bell trajectory annulus r in [0.10,0.40]. The global norm is reported (never gated) and the disk coverage of the analytic L1 mass is recorded so the masking is auditable.",
+  "zero_ref_convention": "For the two quantities with ref=0 (disk-relative L1 error, mass drift) the ratio |got-ref|/|ref| is undefined; per the pre-registered gates the error quantity itself is bounded: relative_l1_disk <= 0.05 (G1_DECLARED) and mass_drift_rel <= 1e-12 (G2_MASS, float64 machine-precision line). Peak retention (ref=1.0) uses the plain relative error |got-1|/1 <= 0.05 (G3_PEAK).",
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-100-P3/run.py",
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-100-P3/run.py",
+  "compute_estimate": "~18 min CPU (single core, ~8430 RK4 steps, 160000 DOFs; submit via cluster_queue, do not pin a node)"
+}
