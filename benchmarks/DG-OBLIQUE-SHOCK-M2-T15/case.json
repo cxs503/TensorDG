@@ -1,0 +1,36 @@
+{
+  "code": "DG-OBLIQUE-SHOCK-M2-T15",
+  "title": "2D Oblique Shock (M=2, theta=15 deg, P2)",
+  "physics": "Supersonic flow (M=2) deflected by a wedge of half-angle 15 deg; a plane oblique shock separates two uniform states. Both states are uniform and satisfy the Rankine-Hugoniot jump conditions across the stationary front, so the initial two-state field is an exact steady Euler solution (self-anchored). Any deviation of the DG solution from the initial field is pure numerical error.",
+  "params": {
+    "M": 2.0,
+    "theta": 15.0,
+    "cells": [100, 50],
+    "degree": 2,
+    "domain": "[0, 4] x [0, 2]",
+    "scheme": "HLLC DG + TVB limiter",
+    "gamma": 1.4,
+    "cfl": 0.2,
+    "final_time": 0.06,
+    "limiter": "TVB (M=100, applied at final stage)",
+    "front_origin": [2.0, 1.0]
+  },
+  "ref": {
+    "shock_angle_error": 0.0,
+    "L2_error_rho": 0.0,
+    "L2_error_p": 0.0,
+    "beta_deg": 45.34361676185452,
+    "rho_ratio": 1.7289223315067477,
+    "p_ratio": 2.194653133607677,
+    "theta_deg": 15.0,
+    "source": "Exact Rankine-Hugoniot two-state solution (weak branch). beta from the theta-beta-Mach relation tan(theta)=2*cot(beta)*(M^2 sin^2(beta)-1)/(M^2*(gamma+cos(2*beta))+2) [Anderson, Modern Compressible Flow, 3rd ed., ch.4, Eq.4.17]; rho2/rho1 and p2/p1 from the normal-shock Rankine-Hugoniot relations with Mn=M*sin(beta)=1.4226694627478134. Cross-checked against the full 4-equation Rankine-Hugoniot jump conditions (mass/normal-momentum/tangential-momentum/energy) to machine precision (residual ~1e-16) and against the deflection angle recovered from the two velocity vectors (15.000000 deg).",
+    "verified": true
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "shock_angle_error",
+    "note": "Design-doc ref values are 0.0 (self-anchored exact solution: the measured quantity IS the error). rel_error=|got-ref|/|ref| is undefined for a zero reference, so the tolerance is applied to the underlying physical quantity: shock_angle_error passes when |beta_hat-beta_exact|/beta_exact <= 0.05 (the recovered shock angle is within 5% of the exact RH angle). L2_error_rho and L2_error_p are already relative errors and pass when <= 0.05 (5%), consistent with the m30231 preserve_l1 gate."
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-OBLIQUE-SHOCK-M2-T15/run.py",
+  "compute_estimate": "~8 min CPU (100x50 P2, single core)"
+}

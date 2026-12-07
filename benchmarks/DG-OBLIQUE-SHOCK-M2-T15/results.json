@@ -1,0 +1,70 @@
+{
+  "case": "wedge_M2_theta15_P2",
+  "description": "2D Oblique Shock (M=2, theta=15 deg, P2)",
+  "mach": 2.0,
+  "beta_deg": 45.34361676185452,
+  "theta_deg": 15.000000000000082,
+  "rho_ratio_exact": 1.7289223315067477,
+  "p_ratio_exact": 2.194653133607677,
+  "rh_residual": {
+    "mass": 1.3190832270304253e-16,
+    "normal_momentum": 0.0,
+    "tangential_momentum": 0.0,
+    "energy": 1.675026320038635e-16
+  },
+  "theta_from_vectors_deg": 15.000000000000075,
+  "ncells": [
+    100,
+    50
+  ],
+  "degree": 2,
+  "final_time": 0.06,
+  "cfl": 0.2,
+  "limiter": "tvb",
+  "tvb_constant": 100.0,
+  "steps": 208,
+  "dt": 5.727288747852527e-05,
+  "expect_preservation_fail": false,
+  "beta_hat_deg": 45.35052951875874,
+  "beta_error_deg": 0.006912756904220885,
+  "beta_reference_deg": 45.34361676185452,
+  "crossings": 59,
+  "rho_ratio_hat": 1.7288228222923063,
+  "rho_ratio_error": 5.755563024894784e-05,
+  "p_ratio_hat": 2.194477725955386,
+  "p_ratio_error": 7.992500026768567e-05,
+  "theta_hat_deg": 15.001957083399676,
+  "theta_exact_deg": 15.000000000000082,
+  "theta_error_deg": 0.001957083399593884,
+  "preserve_l1": 0.009034359041121869,
+  "window_cells": 4136,
+  "gates": {
+    "shock_angle_error": true,
+    "L2_error_rho": true,
+    "L2_error_p": true
+  },
+  "domain": [
+    [
+      0.0,
+      4.0
+    ],
+    [
+      0.0,
+      2.0
+    ]
+  ],
+  "front_origin": [
+    2.0,
+    1.0
+  ],
+  "shock_angle_error_deg": 0.006912756904220885,
+  "L2_error_rho": 0.02616676197373703,
+  "L2_error_p": 0.03484187745915204,
+  "rel_error": {
+    "shock_angle_error": 0.0001524527022298818,
+    "L2_error_rho": 0.02616676197373703,
+    "L2_error_p": 0.03484187745915204
+  },
+  "verdict": "PASS",
+  "figure": "oblique_shock_M2_theta15_P2.png"
+}

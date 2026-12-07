@@ -519,8 +519,10 @@ def run_case(case: Case, domain=((0.0, 1.0), (0.0, 1.0)),
                                     if case.beta_override_offset_deg is None
                                     else solution.beta_deg
                                     + case.beta_override_offset_deg)
+    ncells_arg = (case.ncells, case.ncells) if isinstance(case.ncells, int) \
+        else tuple(case.ncells)
     x, y, coeff, metadata = solve_euler_dg_2d(
-        initial, ncells=(case.ncells, case.ncells), degree=case.degree,
+        initial, ncells=ncells_arg, degree=case.degree,
         domain=domain, final_time=case.final_time, cfl=case.cfl,
         limiter=case.limiter, tvb_constant=case.tvb_constant,
         limiter_stage=case.limiter_stage, periodic=(False, False),

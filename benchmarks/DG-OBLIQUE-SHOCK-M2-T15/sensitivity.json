@@ -1,0 +1,37 @@
+{
+  "points": [
+    {
+      "label": "P2 50x25",
+      "ncells": [
+        50,
+        25
+      ],
+      "degree": 2,
+      "L2_error_rho": 0.033118847307211,
+      "L2_error_p": 0.04230944787727521,
+      "beta_error_deg": 0.12244014985979135,
+      "rho_ratio_error": 9.604610934185185e-07,
+      "p_ratio_error": 1.1806368461692584e-06,
+      "theta_error_deg": 1.0048598726442037e-05,
+      "preserve_l1": 0.016713698826222926,
+      "steps": 106
+    },
+    {
+      "label": "P1 100x50",
+      "ncells": [
+        100,
+        50
+      ],
+      "degree": 1,
+      "L2_error_rho": 0.025805169783322607,
+      "L2_error_p": 0.034077525161796886,
+      "beta_error_deg": 0.02906096715928186,
+      "rho_ratio_error": 4.978622856695911e-05,
+      "p_ratio_error": 7.039444717621278e-05,
+      "theta_error_deg": 0.0018243608208141637,
+      "preserve_l1": 0.008918575047355912,
+      "steps": 130
+    }
+  ],
+  "note": "Same M=2/theta=15deg/[0,4]x[0,2]/HLLC/TVB(final,M=100)/CFL0.2/t=0.06 configuration. Point 1: P2 50x25 (lower resolution-convergence point; the 100x50 P2 upper point is the main run.py result). Point 2: P1 at the production 100x50 resolution (degree sensitivity vs the main P2). L2 errors are relative to the exact Rankine-Hugoniot two-state field over the interior window; the shock layer dominates and converges roughly first order in h."
+}
