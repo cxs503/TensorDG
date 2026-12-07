@@ -1,13 +1,14 @@
 {
-  "mission_id": "m30616",
-  "round": 4,
+  "mission_id": "m30642",
+  "round": 3,
   "verdict": "PASS",
   "ref": {
     "unit": "relative",
     "value": 0.0,
     "source": "Exact solution u(x) = (exp(Pe*x) - 1) / (exp(Pe) - 1)",
     "locator": "Standard advection-diffusion textbook",
-    "quantity": "L2_error_u"
+    "quantity": "L2_error_u",
+    "verified": "R3 independent re-derivation: -eps*u''+u'=0, u(0)=0, u(1)=1, Pe=1/eps=100 -> u=(exp(Pe*x)-1)/(exp(Pe)-1); exact L2 norm on [0,1] = 0.07071067811865475 (analytic quadrature), matches solver's exact_l2=0.07071067811835334 to 4e-13"
   },
   "got": {
     "absolute_l2": 0.00017420357278661935,
@@ -24,8 +25,10 @@
   },
   "repro_cmd": "python benchmarks/DG-AD-DIFF-1D-PE100/run.py",
   "artifacts": [
+    "benchmarks/DG-AD-DIFF-1D-PE100/case.json",
+    "benchmarks/DG-AD-DIFF-1D-PE100/run.py",
     "benchmarks/DG-AD-DIFF-1D-PE100/results.json",
     "benchmarks/DG-AD-DIFF-1D-PE100/solution_comparison.png"
   ],
-  "notes": "Pe=100.0, 20 cells, P2, upwind DG + SIPG, penalty=20.0, mesh=shishkin (h_min=0.005991, h_max=0.094009). Wall time: 0.041s. Boundary values u(0)=7.848e-12, u(1)=1.000e+00."
+  "notes": "R3 re-run of m30616 deliverables (branch merged, solver untouched): numbers reproduce bit-for-bit (relL2=2.463611e-03, maxpt=1.320384e-03, wall 0.047s). Pe=100, 20 cells, P2, upwind DG + SIPG, penalty=20.0, Shishkin mesh (h_min=0.005991, h_max=0.094009) per design-round decision: uniform 20-cell mesh under-resolves the O(1/Pe) outflow layer and FAILs at ~29% (documented in run.py docstring). Sensitivity (R3, local): 40 cells P2 -> relL2 3.266e-04 (7.5x down); 20 cells P3 -> relL2 8.482e-04 (2.9x down); monotone convergence confirmed. Boundary values u(0)=7.848e-12, u(1)=1.000e+00. PASS: 2.46e-3 <= 2.0e-2."
 }
