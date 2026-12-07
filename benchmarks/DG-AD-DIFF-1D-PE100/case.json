@@ -1,0 +1,41 @@
+{
+  "code": "DG-AD-DIFF-1D-PE100",
+  "title": "1D Advection-Diffusion Steady State (Pe=100, P2)",
+  "physics": "Steady 1D advection-diffusion with exponential boundary layer. Equation: a*u'(x) - D*u''(x) = 0, u(0)=0, u(1)=1, a=1, D=1/Pe.",
+  "params": {
+    "Pe": 100,
+    "cells": 20,
+    "degree": 2,
+    "domain": "[0, 1]",
+    "scheme": "upwind DG + SIPG",
+    "speed": 1.0,
+    "left_value": 0.0,
+    "right_value": 1.0,
+    "penalty": 20.0,
+    "mesh": "boundary-layer-adapted (Shishkin-type, sigma = min(1/2, C*eps*ln(N)), eps=1/Pe, C=2; 10 coarse cells on [0,1-sigma], 10 fine cells on [1-sigma,1])"
+  },
+  "ref": {
+    "unit": "relative",
+    "value": 0.0,
+    "source": "Exact solution u(x) = (exp(Pe*x) - 1) / (exp(Pe) - 1), standard advection-diffusion textbook",
+    "locator": "tensordg.advection_diffusion_1d.exact_solution",
+    "quantity": "L2_error_u"
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "L2_error_u"
+  },
+  "suggested_command": "python benchmarks/DG-AD-DIFF-1D-PE100/run.py",
+  "compute_estimate": "~3 min CPU",
+  "history": {
+    "round1": {
+      "mission_id": "m30507",
+      "verdict": "FAIL",
+      "reason": "Uniform 20-cell mesh (h=0.05) under-resolves the O(1/Pe)=0.01 boundary layer at x=1; relative L2 error 0.293 vs 0.02 tolerance. Solver itself verified correct (P2 DG, O(h^3) convergence)."
+    },
+    "round2": {
+      "mission_id": "m30535",
+      "fix": "Case uses a boundary-layer-adapted Shishkin-type mesh (20 cells, half in the O(eps) layer); reference and tolerance unchanged."
+    }
+  }
+}
