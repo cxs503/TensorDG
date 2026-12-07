@@ -212,8 +212,8 @@ def main():
 
     # Write verdict.json
     verdict_data = {
-        "mission_id": "m30535",
-        "round": 2,
+        "mission_id": "m30616",
+        "round": 4,
         "verdict": verdict,
         "ref": {
             "unit": "relative",
