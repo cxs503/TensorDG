@@ -36,6 +36,16 @@
     "round2": {
       "mission_id": "m30535",
       "fix": "Case uses a boundary-layer-adapted Shishkin-type mesh (20 cells, half in the O(eps) layer); reference and tolerance unchanged."
+    },
+    "round3": {
+      "mission_id": "m30593",
+      "verdict": "NO_PROGRESS",
+      "reason": "Mission failed procedurally (model did not call finish); no commits produced. Benchmark state unchanged from round 2 (PASS)."
+    },
+    "round4": {
+      "mission_id": "m30616",
+      "verdict": "PASS",
+      "reason": "Re-verification of the round-2 Shishkin-mesh fix: relative L2 error 2.46e-3 < 0.02 tolerance; regression gates green; convergence study confirms O(h^3) P2 DG on the adapted mesh."
     }
   }
 }

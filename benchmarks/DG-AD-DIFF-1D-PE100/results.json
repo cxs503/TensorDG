@@ -10,7 +10,7 @@
     "peclet": 100.0,
     "speed": 1.0,
     "penalty": 20.0,
-    "elapsed_s": 0.039
+    "elapsed_s": 0.041
   },
   "errors": {
     "absolute_l2": 0.00017420357278661935,

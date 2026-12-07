@@ -1,6 +1,6 @@
 {
-  "mission_id": "m30535",
-  "round": 2,
+  "mission_id": "m30616",
+  "round": 4,
   "verdict": "PASS",
   "ref": {
     "unit": "relative",
@@ -27,5 +27,5 @@
     "benchmarks/DG-AD-DIFF-1D-PE100/results.json",
     "benchmarks/DG-AD-DIFF-1D-PE100/solution_comparison.png"
   ],
-  "notes": "Pe=100.0, 20 cells, P2, upwind DG + SIPG, penalty=20.0, mesh=shishkin (h_min=0.005991, h_max=0.094009). Wall time: 0.039s. Boundary values u(0)=7.848e-12, u(1)=1.000e+00."
+  "notes": "Pe=100.0, 20 cells, P2, upwind DG + SIPG, penalty=20.0, mesh=shishkin (h_min=0.005991, h_max=0.094009). Wall time: 0.041s. Boundary values u(0)=7.848e-12, u(1)=1.000e+00."
 }
