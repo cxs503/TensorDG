@@ -1,0 +1,31 @@
+{
+  "mission_id": "m30535",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "unit": "relative",
+    "value": 0.0,
+    "source": "Exact solution u(x) = (exp(Pe*x) - 1) / (exp(Pe) - 1)",
+    "locator": "Standard advection-diffusion textbook",
+    "quantity": "L2_error_u"
+  },
+  "got": {
+    "absolute_l2": 0.00017420357278661935,
+    "exact_l2": 0.07071067811835334,
+    "relative_l2": 0.0024636105524973584,
+    "max_pointwise": 0.0013203837688023912
+  },
+  "rel_error": {
+    "L2_error_u": 0.0024636105524973584
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "L2_error_u"
+  },
+  "repro_cmd": "python benchmarks/DG-AD-DIFF-1D-PE100/run.py",
+  "artifacts": [
+    "benchmarks/DG-AD-DIFF-1D-PE100/results.json",
+    "benchmarks/DG-AD-DIFF-1D-PE100/solution_comparison.png"
+  ],
+  "notes": "Pe=100.0, 20 cells, P2, upwind DG + SIPG, penalty=20.0, mesh=shishkin (h_min=0.005991, h_max=0.094009). Wall time: 0.039s. Boundary values u(0)=7.848e-12, u(1)=1.000e+00."
+}

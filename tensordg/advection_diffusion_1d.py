@@ -195,6 +195,29 @@ def _boundary_flux_laws(total_flux, boundary_exchange):
     return laws
 
 
+def boundary_layer_mesh(ncells: int, peclet: float, C: float = 2.0) -> list[float]:
+    """Shishkin-type boundary-layer-adapted mesh for the O(1/Pe) layer at x=1.
+
+    For the singular-perturbation problem ``a u' - D u'' = 0`` with
+    ``D = |a|/Pe`` the exact solution has an exponential layer of thickness
+    O(1/Pe) at the outflow boundary x=1; a uniform mesh under-resolves it when
+    ``h >> 1/Pe``.  This helper returns the standard Shishkin grading (Roos,
+    Stynes & Tobiska, *Robust Numerical Methods for Singularly Perturbed
+    Differential Equations*, Ch. 1): a transition at ``x_t = 1 - sigma`` with
+    ``sigma = min(1/2, C*eps*ln(N))``, ``eps = 1/Pe``, and N/2 cells on each
+    side.  Pass the result as ``cell_edges`` to
+    :func:`solve_advection_diffusion_1d`.
+    """
+    eps = 1.0 / peclet
+    sigma = min(0.5, C * eps * math.log(ncells))
+    x_t = 1.0 - sigma
+    n_coarse = ncells // 2
+    n_fine = ncells - n_coarse
+    edges = [i * x_t / n_coarse for i in range(n_coarse + 1)]
+    edges += [x_t + i * (1.0 - x_t) / n_fine for i in range(1, n_fine + 1)]
+    return edges
+
+
 from .registry import capability
 @capability(
     name="advection-diffusion-1d",
