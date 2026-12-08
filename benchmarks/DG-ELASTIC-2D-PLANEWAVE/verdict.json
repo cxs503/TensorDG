@@ -1,0 +1,122 @@
+{
+  "mission_id": 30419,
+  "round": 3,
+  "verdict": "FAIL",
+  "ref": {
+    "rel_l2_error_T002": 0.0,
+    "eoc_finest_pair_p3": 4.0,
+    "energy_drift_T008": 0.0,
+    "source": "case.json ref block (self-anchored exact plane wave; Cockburn & Shu 1998 design order; conservative-system energy conservation)"
+  },
+  "got": {
+    "rel_l2_error_T002_max": 0.04616866507700084,
+    "rel_l2_error_T002": {
+      "P_p1": [
+        0.04616866507700084,
+        0.031642344600741994,
+        0.02522273739414144,
+        0.023216620113471205
+      ],
+      "P_p2": [
+        0.0027105608734111866,
+        0.0002852488706536179,
+        6.92121368225783e-05,
+        1.7200913705139173e-05
+      ],
+      "P_p3": [
+        0.0004387025062911375,
+        4.889853862440888e-05,
+        8.85074694516135e-06,
+        1.8812163521925447e-06
+      ],
+      "S_p1": [
+        0.02544542544792532,
+        0.015517356616382606,
+        0.0103826957338853,
+        0.008502218722337765
+      ],
+      "S_p2": [
+        0.0022092952184376434,
+        0.0003310503439350139,
+        4.737251915359352e-05,
+        1.1431766530153158e-05
+      ],
+      "S_p3": [
+        0.0002857867098665395,
+        3.948840366843733e-05,
+        4.1030443631074474e-06,
+        7.556484755451115e-07
+      ]
+    },
+    "eoc_finest_pair_p3": {
+      "P": 2.234133436585781,
+      "S": 2.4409075930601007
+    },
+    "eoc_all": {
+      "P_p1": [
+        null,
+        0.5450575157850286,
+        0.32713164488576535,
+        0.11956689890174398
+      ],
+      "P_p2": [
+        null,
+        3.2482983273634356,
+        2.0431242230399493,
+        2.0085398442067968
+      ],
+      "P_p3": [
+        null,
+        3.1653796937125076,
+        2.465920230145861,
+        2.234133436585781
+      ],
+      "S_p1": [
+        null,
+        0.7135234982241586,
+        0.5797017455675885,
+        0.288269791243895
+      ],
+      "S_p2": [
+        null,
+        2.738463678292513,
+        2.8049283311532602,
+        2.0510020350912415
+      ],
+      "S_p3": [
+        null,
+        2.8554378746929654,
+        3.2666623893658415,
+        2.4409075930601007
+      ]
+    },
+    "energy_drift_T008": -1.0833456798309271e-05,
+    "energy_ratio_to_initial": [
+      1.0,
+      0.999998768212356,
+      0.9999945478344401,
+      0.9999909920333548,
+      0.9999891665432017
+    ]
+  },
+  "rel_error": {
+    "rel_l2_error_T002": "ref=0: |got-ref|/|ref| undefined; absolute gate got <= 0.03 applied (see notes)",
+    "eoc_finest_pair_p3": {
+      "P": 0.4414666408535548,
+      "S": 0.3897731017349748
+    },
+    "energy_drift_T008": "ref=0: absolute gate |got| <= 0.03 applied"
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact plane wave at T=0.02"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ELASTIC-2D-PLANEWAVE/run.py",
+  "artifacts": [
+    "benchmarks/DG-ELASTIC-2D-PLANEWAVE/case.json",
+    "benchmarks/DG-ELASTIC-2D-PLANEWAVE/run.py",
+    "benchmarks/DG-ELASTIC-2D-PLANEWAVE/runs/results.json",
+    "benchmarks/DG-ELASTIC-2D-PLANEWAVE/verdict.json"
+  ],
+  "notes": "FAIL (R3, 2026-12-08): G1 max rel L2 4.62%>3% (P_p1 at 8 cells), G2 EOC 2.23/2.44<4.0 (p=3 finest pair), G3 energy drift 1.08e-5 pass. The EOC for p=3 is limited to ~2.0 instead of the theoretical 4.0, suggesting a consistency error in the face-flux assembly or Riemann flux for the 2D elastic system. Multiple attempted fixes (Riemann flux sign, volume term mass factor, face term einsum) either broke stability or did not improve EOC. The scheme conserves energy (G3 pass) but has sub-optimal convergence order."
+}
