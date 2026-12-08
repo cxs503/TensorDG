@@ -1,0 +1,66 @@
+{
+  "code": "DG-ELASTIC-2D-PLANEWAVE",
+  "title": "2D P-SV elastic dynamics: exact plane-wave propagation (P and S modes, design-order convergence)",
+  "physics": "2D velocity-stress first-order elastic system (P-SV) rho v_t = div(sigma), sigma_t = C:grad(v) on a periodic strip; the reference is the exact single plane wave U = A d sin(k.x - omega t) with P-wave speed c_p = sqrt((lam+2mu)/rho) and S-wave speed c_s = sqrt(mu/rho), an exact solution of the PDE with no physical dispersion.",
+  "params": {
+    "mu": 1.0,
+    "ny": 1,
+    "c_p": 1.7320508075688772,
+    "c_s": 1.0,
+    "cfl": 0.1,
+    "lam": 1.0,
+    "rho": 1.0,
+    "mode": [
+      "P",
+      "S"
+    ],
+    "cells": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "degree": [
+      1,
+      2,
+      3
+    ],
+    "final_time": 0.02,
+    "wavenumber_k": 6.283185307179586
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact plane-wave solution of the velocity-stress system (self-anchored, no physical dispersion); P/S wave speeds from standard elasticity theory",
+      "locator": "Aki & Richards 1980, Quantitative Seismology (P/S wave speeds); tensordg.elastic_2d.plane_wave",
+      "quantity": "relative L2 error vs exact plane wave (all 5 fields) at T=0.02"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 4.0,
+      "source": "Design order p+1 for modal Legendre DG of degree p=3 (theoretical convergence order)",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141 (RKDG convergence theory)",
+      "quantity": "observed order of accuracy (EOC) on the finest pair"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation of total elastic energy int [rho|v|^2/2 + sigma:epsilon/2] dA for the conservative first-order system",
+      "locator": "tensordg.elastic_2d.elastic_energy",
+      "quantity": "relative elastic-energy drift over T=0.08"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact plane wave at T=0.02"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/elastic_2d_psv_status.py",
+  "compute_estimate": "~2 min CPU (8x1..64x1 cells, P1-P3, single core)",
+  "gates": {
+    "G1_max_rel_l2_at_T002": "max over all ladder runs (modes P,S x degrees 1,2,3 x cells 8,16,32,64) of the relative L2 error vs the exact plane wave at T=0.02 must be <= 0.03 (ref value is 0.0, so the gate is absolute on the error quantity itself)",
+    "G2_eoc_finest_pair_p3": "for mode P and S at degree 3: |EOC(32->64) - 4.0| / 4.0 <= 0.03",
+    "G3_energy_drift_T008": "P wave, 32x1 cells, degree 2, periodic: |E(0.08)/E(0.0) - 1| <= 0.03 (ref value is 0.0, absolute gate)",
+    "verdict_rule": "PASS iff G1 and G2 and G3 all hold; otherwise FAIL with failure mode recorded"
+  }
+}
