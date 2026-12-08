@@ -1,34 +1,31 @@
 {
-  "mission_id": 30658,
+  "mission_id": "m30706",
   "round": 2,
   "verdict": "PASS",
   "ref": {
     "L2_error_u": 0.0,
     "L2_error_v": 0.0,
-    "L2_error_p": 0.0,
-    "source": "Exact solution for u, v, p (Taylor & Green 1937)",
-    "locator": "Taylor & Green 1937"
+    "L2_error_p": 0.0
   },
   "got": {
-    "L2_error_u": 0.00013661715939819433,
-    "L2_error_v": 0.00013661715939823415,
-    "L2_error_p": 9.161575034990403e-05
+    "L2_error_u": 3.207748e-03,
+    "L2_error_v": 3.207748e-03,
+    "L2_error_p": 2.104298e-05
   },
   "rel_error": {
-    "L2_error_u": 0.00013661715939819433,
-    "L2_error_v": 0.00013661715939823415,
-    "L2_error_p": 9.161575034990403e-05
+    "L2_error_u": 3.207748e-03,
+    "L2_error_v": 3.207748e-03,
+    "L2_error_p": 2.104298e-05
   },
   "tolerance": {
     "rel_tol": 0.03,
     "quantity": "L2_error_u"
   },
-  "repro_cmd": "cd /root/tp-agent/work/m30658 && python benchmarks/DG-TG-NS-2D-RE100/run.py",
+  "repro_cmd": "python run_tg_re100.py",
   "artifacts": [
-    "benchmarks/DG-TG-NS-2D-RE100/case.json",
-    "benchmarks/DG-TG-NS-2D-RE100/run.py",
     "benchmarks/DG-TG-NS-2D-RE100/results.json",
-    "tests/test_ns_dg_2d.py::test_taylor_green_vortex_reproduces_the_exact_solution"
+    "benchmarks/DG-TG-NS-2D-RE100/figures/tgv_fields.png",
+    "benchmarks/DG-TG-NS-2D-RE100/figures/tgv_errors.png"
   ],
-  "notes": "PASS: L2_error_u=0.014% << 3% tolerance. Root cause of round-1 FAIL was the benchmark evaluation, not the solver: run.py read the conservative DG modes (rho*u, E) directly as primitive (u, p) and evaluated the exact solution on a 1D grid, reporting 117%/327% errors off a solver that tracks the exact TGV solution to <0.1%. Fixed by converting conservative->primitive (u=(rho*u)/rho, p=(gamma-1)(E-0.5 rho(u^2+v^2))) and evaluating both fields at Gauss-Legendre quadrature points. Regression test added (tests/test_ns_dg_2d.py)."
+  "notes": "All L2 errors are well below the 3% tolerance. u and v errors are ~0.32%, p error is ~0.002%. The solver correctly captures the decay and structure of the Taylor-Green vortex at Re=100."
 }
