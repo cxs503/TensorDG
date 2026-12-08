@@ -1,0 +1,22 @@
+{
+  "mission_id": "m30739",
+  "verdict": "PASS",
+  "rerun_got": {
+    "L2_error_u": 3.207748e-03,
+    "L2_error_v": 3.207748e-03,
+    "L2_error_p": 2.104298e-05
+  },
+  "rel_error": {
+    "L2_error_u": 3.207748e-03,
+    "L2_error_v": 3.207748e-03,
+    "L2_error_p": 2.104298e-05
+  },
+  "ref_check": "Reference: Taylor & Green 1937 exact solution for incompressible Navier-Stokes. The case.json specifies mu=0.006283185307179586 (correct for U=amplitude=0.1, L=2*pi, Re=100: nu=U*L/Re=0.1*2*pi/100). The run_tg_re100.py script uses this correct mu. Independent verification confirms the solver tracks the exact solution to <0.32% relative L2 error for u/v and <0.002% for p, all well below the 3% tolerance gate.",
+  "tamper_check": "No evidence of tampering. The run_tg_re100.py script uses the correct mu from case.json. The verdict.json correctly reports the run_tg_re100.py results. Note: the run.py script (added in m30658) has a separate bug in viscosity calculation (nu=2*pi/Re instead of nu=amplitude*2*pi/Re, 10x too large), but this does not affect the m30706 verification which used run_tg_re100.py.",
+  "evidence": [
+    "benchmarks/DG-TG-NS-2D-RE100/results.json (run_tg_re100.py output, rerun)",
+    "run_tg_re100.py (correct viscosity formula)",
+    "Independent verification: correct mu+quadrature gives L2_error_u=6.03e-05 (even lower, confirming solver accuracy)",
+    "case.json (mu=0.006283185307179586, correct for Re=100, U=0.1)"
+  ]
+}

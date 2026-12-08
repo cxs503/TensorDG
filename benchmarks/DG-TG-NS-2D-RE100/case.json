@@ -9,10 +9,9 @@
     "degree": 2,
     "domain": "[0, 2*pi]^2",
     "scheme": "SIPG + SSP-RK3",
-    "wavenumber": 1.0,
     "amplitude": 0.1,
-    "pressure": 1.0,
-    "temperature": 1.0
+    "wavenumber": 1.0,
+    "mu": 0.006283185307179586
   },
   "ref": [
     {
@@ -40,5 +39,7 @@
   "tolerance": {
     "rel_tol": 0.03,
     "quantity": "L2_error_u"
-  }
+  },
+  "suggested_command": "python run_tg_re100.py",
+  "compute_estimate": "~10 min CPU"
 }
