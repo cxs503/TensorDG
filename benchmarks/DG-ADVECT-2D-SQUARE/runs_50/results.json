@@ -1,0 +1,61 @@
+{
+  "ncells": 50,
+  "degree": 2,
+  "cfl": 0.5,
+  "steps": 3011,
+  "dt": 0.00033211557622052476,
+  "dofs": 22500,
+  "wall_s": 114.951,
+  "metrics": {
+    "relative_l2_disk": 0.18352351072073292,
+    "absolute_l2_disk": 0.05505705321621987,
+    "reference_l2_disk": 0.3,
+    "relative_l1_disk": 0.1312365570333907,
+    "coverage": 1.0,
+    "relative_l2_global": 0.18358005530115254,
+    "relative_l1_global": 0.13287116000607013,
+    "projection_relative_l2_disk": 0.10613888628534461,
+    "mass_drift_rel": 6.167905692361981e-16,
+    "mass_drift_abs": 5.551115123125783e-17,
+    "peak_cell_average": 1.09615161048613,
+    "peak_nodal": 1.1742180468390588,
+    "max_u0_nodal": 1.3087262450918642,
+    "l1_u0_projected": 0.0904638330983022
+  },
+  "gates": {
+    "G1_REL_L2_DISK": {
+      "got": 0.18352351072073292,
+      "op": "<=",
+      "threshold": 0.05,
+      "status": "FAIL"
+    },
+    "G2_MAX_U0": {
+      "got": 1.3087262450918642,
+      "ref": 1.0,
+      "rel_error": 0.3087262450918642,
+      "op": "<=",
+      "threshold": 0.05,
+      "status": "FAIL"
+    },
+    "G3_L1_U0": {
+      "got": 0.0904638330983022,
+      "ref": 0.09,
+      "rel_error": 0.005153701092246629,
+      "op": "<=",
+      "threshold": 0.05,
+      "status": "PASS"
+    }
+  },
+  "provenance": {
+    "case": "DG-ADVECT-2D-SQUARE",
+    "anchor": "BENCH-DG-ADVECT-2D-SQUARE",
+    "git_commit": "unknown",
+    "host": "node330",
+    "python": "3.11.6",
+    "torch": "2.13.0",
+    "dtype": "float64",
+    "timestamp_utc": "2026-12-07T17:21:35.511876+00:00",
+    "driver": "benchmarks/DG-ADVECT-2D-SQUARE/run.py",
+    "reference": "LeVeque 2002 Ch.19 (self-anchored u(T=1)=u(0)); DOI 10.1017/cbo9780511791253"
+  }
+}
