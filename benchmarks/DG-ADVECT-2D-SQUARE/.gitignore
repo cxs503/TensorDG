@@ -1,0 +1,6 @@
+runs_25/fields.npz
+runs_50/fields.npz
+runs_100/fields.npz
+__pycache__/
+fig_fields.png
+fig_convergence.png

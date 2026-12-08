@@ -1,0 +1,57 @@
+{
+  "code": "DG-ADVECT-2D-SQUARE",
+  "title": "2D advection of a rotated square (LeVeque discontinuous profile, one full revolution)",
+  "mission_id": 30654,
+  "round": 1,
+  "physics": "2D advection of a discontinuous square profile by rigid rotation on a periodic unit square; after one full revolution (omega=2*pi, T=1) the square returns to its original position (self-anchored reference). The sharp corners test the DG scheme's ability to handle discontinuities; the square (side 0.3, center (0.5,0.75)) stays inside the disk r<=0.45 so the disk norm is well-defined.",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 100,
+    "profile": "square (discontinuous, side length 0.3, centered at (0.5, 0.75); full trajectory inside disk r<=0.45)",
+    "final_time": 1.0,
+    "disk_radius": 0.45,
+    "square_side": 0.3,
+    "square_center": [0.5, 0.75],
+    "rotation_center": [0.5, 0.5],
+    "time_stepping": "classical RK4, dt=T/steps (exact endpoint alignment)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Initial condition (u=1 inside the square, u=0 outside)",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (rotating square test)",
+      "quantity": "max(u) at t=0 (inside the square)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.09,
+      "source": "Initial condition (square has side length 0.3, area = 0.09)",
+      "locator": "LeVeque 2002, Ch. 19",
+      "quantity": "L1 norm of u at t=0 (area of the square)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution (u(T=1)=u(0) after one full revolution)",
+      "locator": "LeVeque 2002, Ch. 19",
+      "quantity": "relative L2 error u(T=1) - u(0)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error u(T=1) - u(0)"
+  },
+  "ref_verification": {
+    "date": "2026-12-07",
+    "method": "All three reference values follow from the PDE and the geometry alone (no third-party solver needed): (1) max(u0)=1 by definition of the indicator profile; (2) L1(u0)=side^2=0.3^2=0.09; (3) rigid rotation with omega=2*pi has period T=1, so u(T)=u(0) identically and the exact relative L2 error is 0. Geometry check: the farthest square corner from the rotation center (0.5,0.5) is at distance sqrt(0.15^2+0.40^2)=0.4272 < 0.45, so the whole trajectory lies inside the gate disk and the disk coverage of the analytic L1 mass is 1.0. Mesh-alignment note: at the declared n=100 the square edges x=0.35/0.65 and y=0.60/0.90 fall exactly on cell boundaries, so the initial L2 projection is exact (verified numerically in run.py --selftest).",
+    "corrections": "none (design values confirmed)"
+  },
+  "norm_convention": "Gate metric = disk-restricted relative L2 error after one revolution, disk |x-(0.5,0.5)|<=0.45 (the spec's disk_radius). The disk contains the entire square trajectory (max corner radius 0.4272), so coverage of the analytic L1 mass is 1.0 and the disk norm is the physically meaningful norm. The global (unmasked) L2/L1 norms are reported but not gated, following the sibling benchmark DG-COSBELL-ROT-100-P2 (mission 30228) precedent for the rigid-rotation seam argument.",
+  "zero_ref_convention": "For the quantity with ref=0 (relative L2 error) the ratio |got-ref|/|ref| is undefined; per the spec tolerance block the error quantity itself is bounded: relative_l2_disk <= 0.05. The two initial-condition quantities (max=1.0, L1=0.09) use the plain relative error |got-ref|/|ref| <= 0.05, with got taken from the solver's projected initial field (nodal max and quadrature L1).",
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-SQUARE/run.py",
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-SQUARE/run.py",
+  "compute_estimate": "~12 min CPU (single core, ~6022 RK4 steps, 90000 DOFs)"
+}
