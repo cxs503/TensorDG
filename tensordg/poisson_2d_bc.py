@@ -46,7 +46,7 @@ from .poisson_2d import (
 )
 
 BC_SIDES = ("left", "right", "bottom", "top")
-_ALLOWED = ("dirichlet", "neumann", "robin")
+_ALLOWED = ("dirichlet", "neumann", "robin", "periodic")
 
 
 def _resolve_bc(bc) -> dict[str, str]:
@@ -386,6 +386,8 @@ def assemble_poisson_2d_bc(
         ("top", "y", 1.0, ny - 1, phi_right, dphi_right, 1.0, hy, measure_y),
     )
     for side, axis, position, index, endpoint, d_endpoint, outward, h_normal, measure in sides:
+        if types[side] == "periodic":
+            continue
         centers = y if axis == "x" else x
         normal_k = k_x[index,:] if axis=="x" else k_y[:,index]
         if types[side] == "dirichlet":
@@ -433,6 +435,26 @@ def assemble_poisson_2d_bc(
             load[index] += contribution
         else:
             load[:,index] += contribution
+
+    # ---- periodic faces --------------------------------------------------
+    if types.get("left") == "periodic" or types.get("right") == "periodic":
+        tr_0, dr_0 = _face_basis(phi, phi_left, dphi_left, "x", 2.0/hx)
+        tr_N, dr_N = _face_basis(phi, phi_right, dphi_right, "x", 2.0/hx)
+        jump_x = torch.cat((tr_0, -tr_N), dim=1)
+        avg_deriv_x = 0.5 * torch.cat((dr_0, dr_N), dim=1)
+        face_x = -measure_x*(jump_x.T*weights) @ avg_deriv_x + measure_x*(avg_deriv_x.T*weights) @ jump_x
+        face_x = face_x + penalty*modes*modes/hx*measure_x*(jump_x.T*weights) @ jump_x
+        for iy in range(ny):
+            add(torch.cat((dofs(0, iy), dofs(nx-1, iy))), k_x[0, iy]*face_x)
+    if types.get("bottom") == "periodic" or types.get("top") == "periodic":
+        tr_0, dr_0 = _face_basis(phi, phi_left, dphi_left, "y", 2.0/hy)
+        tr_N, dr_N = _face_basis(phi, phi_right, dphi_right, "y", 2.0/hy)
+        jump_y = torch.cat((tr_0, -tr_N), dim=1)
+        avg_deriv_y = 0.5 * torch.cat((dr_0, dr_N), dim=1)
+        face_y = -measure_y*(jump_y.T*weights) @ avg_deriv_y + measure_y*(avg_deriv_y.T*weights) @ jump_y
+        face_y = face_y + penalty*modes*modes/hy*measure_y*(jump_y.T*weights) @ jump_y
+        for ix in range(nx):
+            add(torch.cat((dofs(ix, 0), dofs(ix, ny-1))), k_y[ix, 0]*face_y)
 
     # ---- forcing ---------------------------------------------------------
     f = torch.broadcast_to(torch.as_tensor(forcing(xq,yq),device=dev,dtype=load_dtype),

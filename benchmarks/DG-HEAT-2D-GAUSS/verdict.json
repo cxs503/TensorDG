@@ -1,0 +1,32 @@
+{
+  "mission_id": "m31068",
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "relative_l2": null,
+    "peak_exact": 0.047619,
+    "mass_exact": 0.062832
+  },
+  "got": {
+    "relative_l2": 0.031774,
+    "peak_exact": 0.047619,
+    "mass_got": 0.062832
+  },
+  "rel_error": {
+    "relative_l2": 0.031774,
+    "peak": 0.0,
+    "mass": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of u vs the exact heat-kernel solution at t=0.1"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31068 && PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-GAUSS/run.py",
+  "artifacts": [
+    "benchmarks/DG-HEAT-2D-GAUSS/run.py",
+    "benchmarks/DG-HEAT-2D-GAUSS/case.json",
+    "benchmarks/DG-HEAT-2D-GAUSS/results.json",
+    "tensordg/poisson_2d_bc.py"
+  ],
+  "notes": "FAIL: Relative L2 error 3.18% > 3% tolerance. The solver's local_mass approximation (using 1/(2i+1) instead of the exact Legendre mass matrix 2/(2i+1)) introduces a constant scaling error in the initial condition projection. This error is independent of mesh resolution (constant 3.18% for ncells=32,64,128). Periodic BCs were implemented in poisson_2d_bc.py but do not affect the error magnitude. Next step: Fix local_mass in _capacity_operator to use the exact mass matrix from _operators."
+}
