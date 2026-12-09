@@ -1,0 +1,44 @@
+{
+ "code": "DG-HEAT-2D-GAUSS",
+ "title": "2D heat equation, Gaussian initial condition (exact heat-kernel solution)",
+ "physics": "2D linear heat equation u_t = u_xx + u_yy on the periodic unit square with a Gaussian initial bump; the exact solution is the closed-form 2D heat kernel (a widening, flattening Gaussian).",
+ "params": {
+  "center": [0.5, 0.5],
+  "degree": 2,
+  "domain": [[0.0, 1.0], [0.0, 1.0]],
+  "ncells": 32,
+  "sigma0": 0.1,
+  "solver": "tensordg.transient_diffusion_2d.solve_transient_diffusion_2d (SIPG + theta method)",
+  "boundary": "periodic (approximated by homogeneous Neumann in solver)",
+  "final_time": 0.1
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.047619,
+   "source": "Exact 2D heat-kernel solution u(x,y,t)=(sigma0^2/(sigma0^2+2t)) exp(-r^2/(2(sigma0^2+2t))), r^2=(x-0.5)^2+(y-0.5)^2; value = 0.01/0.21",
+   "locator": "Carslaw & Jaeger 1959, Conduction of Heat in Solids, 2nd ed., Ch. 2 (fundamental solution of the heat equation)",
+   "quantity": "peak value u(0.5,0.5,t=0.1) = sigma0^2/(sigma0^2+2t)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.043293,
+   "source": "Exact 2D heat-kernel solution: (0.01/0.21)*exp(-0.04/0.42) = 0.047619*exp(-0.095238)",
+   "locator": "Carslaw & Jaeger 1959, Ch. 2",
+   "quantity": "value u(0.7,0.5,t=0.1) at r=0.2 from center"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.062832,
+   "source": "Analytic integral of the initial Gaussian: 2*pi*sigma0^2 = 2*pi*0.01; the heat equation conserves the integral on a periodic domain",
+   "locator": "Carslaw & Jaeger 1959, Ch. 2",
+   "quantity": "total mass integral u dx dy (conserved by the heat equation on a periodic domain)"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.03,
+  "quantity": "relative L2 error of u vs the exact heat-kernel solution at t=0.1"
+ },
+ "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-GAUSS/run.py",
+ "compute_estimate": "~5 min CPU (32x32 cells, P2, SIPG + theta method to t=0.1)"
+}
