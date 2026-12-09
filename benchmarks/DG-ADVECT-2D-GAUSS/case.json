@@ -1,0 +1,48 @@
+{
+  "code": "DG-ADVECT-2D-GAUSS",
+  "title": "2D linear advection of a Gaussian (exact translated profile, infinite support)",
+  "mission_id": 31027,
+  "round": 1,
+  "physics": "2D linear advection u_t + a u_x + b u_y = 0 on the periodic unit square with a Gaussian initial bump; the exact solution is the same Gaussian translated by (a t, b t) with unchanged amplitude and width.",
+  "params": {
+    "cfl": 0.08,
+    "center": [0.5, 0.5],
+    "degree": 2,
+    "domain": [[0.0, 1.0], [0.0, 1.0]],
+    "ncells": 32,
+    "sigma0": 0.1,
+    "solver": "tensordg.advection_2d.solve_advection_2d (DG + upwind flux + RK4)",
+    "boundary": "periodic",
+    "velocity": [0.25, 0.125],
+    "final_time": 1.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Exact translated Gaussian: the peak amplitude is preserved by linear advection (no diffusion, no compression)",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (advection benchmarks), DOI 10.1017/cbo9780511791253",
+      "quantity": "peak value u(0.75, 0.625, t=1.0) at the translated center (0.5+0.25, 0.5+0.125)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.60653,
+      "source": "Exact translated Gaussian: exp(-r^2/(2 sigma0^2)) = exp(-0.01/0.02) = exp(-0.5)",
+      "locator": "LeVeque 2002, Ch. 19, DOI 10.1017/cbo9780511791253",
+      "quantity": "value u(0.85, 0.625, t=1.0) at r=0.1 from the translated center"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.062832,
+      "source": "Analytic integral of the initial Gaussian: 2*pi*sigma0^2 = 2*pi*0.01; linear advection conserves the integral on a periodic domain",
+      "locator": "LeVeque 2002, Ch. 19",
+      "quantity": "total mass integral u dx dy (conserved by linear advection on a periodic domain)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of u vs the exact translated Gaussian at t=1.0"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-GAUSS/run.py",
+  "compute_estimate": "~5 min CPU (32x32 cells, P2, RK4 to t=1.0)"
+}
