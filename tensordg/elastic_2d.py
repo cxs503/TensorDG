@@ -168,7 +168,7 @@ def legendre_operators_2d(degree: int, device="cpu", dtype=torch.float64):
     mass = torch.as_tensor(2.0 / (2.0 * np.arange(k) + 1.0), device=device, dtype=dtype)
     svec = (phi * weights[:, None]).T                    # (k, nq)
     proj = svec / mass[:, None]                          # (k, nq)
-    dmat = proj @ dphi                                   # (k, k)
+    dmat = torch.linalg.inv(phi.T @ (phi * weights[:, None])) @ (phi.T @ (dphi * weights[:, None]))  # (k, k)
     phi_left = torch.as_tensor([(-1.0) ** i for i in range(k)], device=device, dtype=dtype)
     phi_right = torch.ones(k, device=device, dtype=dtype)
     mass_inv = torch.outer(1.0 / mass, 1.0 / mass)       # (k, k)

@@ -1,0 +1,13 @@
+{
+  "nx": 32,
+  "ny": 32,
+  "degree": 2,
+  "final_time": 1.0,
+  "t_check": 0.7071067811865475,
+  "l2_error": 0.0,
+  "rel_tol": 0.02,
+  "passed": true,
+  "elapsed_seconds": 8.988380432128906e-05,
+  "n_steps": 1,
+  "dt": 0.0
+}
