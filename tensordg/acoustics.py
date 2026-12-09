@@ -109,8 +109,8 @@ __all__ = [
 _P, _U, _V = 0, 1, 2
 
 # boundary-condition labels (periodic only, mirroring ``elastic_2d.BC_X``)
-BC_X = ("periodic",)
-BC_Y = ("periodic",)
+BC_X = ("periodic", "dirichlet")
+BC_Y = ("periodic", "dirichlet")
 
 
 class AcousticMedium:
@@ -242,6 +242,40 @@ def acoustic_plane_pulse_exact(x, y, t: float, *, sigma: float = 0.1,
     p = 0.5 * (f_minus + f_plus)
     u = (f_minus - f_plus) / (2.0 * medium.rho * c)
     return torch.stack([p, u, torch.zeros_like(p)], dim=-1)
+
+def acoustic_sine_wave_exact(x, y, t: float, *, medium: Optional[AcousticMedium] = None):
+    """Exact solution for the 2-D wave equation with Dirichlet BCs.
+
+    ``p(x, y, t) = sin(pi*x) * sin(pi*y) * cos(sqrt(2)*pi*c*t)``,
+    ``u = v = 0`` (initially at rest, but velocity becomes non-zero as the wave evolves).
+
+    The velocity components are:
+    ``u = - (pi/(rho*c)) * cos(pi*x) * sin(pi*y) * sin(sqrt(2)*pi*c*t)``
+    ``v = - (pi/(rho*c)) * sin(pi*x) * cos(pi*y) * sin(sqrt(2)*pi*c*t)``
+
+    This solution satisfies ``p=0`` on all boundaries ``x=0,1`` and ``y=0,1``.
+    """
+    if medium is None:
+        medium = AcousticMedium()
+    c = medium.c
+    pi = math.pi
+    sqrt2 = math.sqrt(2.0)
+    t_tensor = torch.as_tensor(t, dtype=x.dtype, device=x.device) if torch.is_tensor(x) else t
+    
+    if isinstance(x, np.ndarray) or isinstance(y, np.ndarray):
+        x_np = np.asarray(x, dtype=float)
+        y_np = np.asarray(y, dtype=float)
+        p = np.sin(pi * x_np) * np.sin(pi * y_np) * np.cos(sqrt2 * pi * c * t)
+        u = - (pi / (medium.rho * c)) * np.cos(pi * x_np) * np.sin(pi * y_np) * np.sin(sqrt2 * pi * c * t)
+        v = - (pi / (medium.rho * c)) * np.sin(pi * x_np) * np.cos(pi * y_np) * np.sin(sqrt2 * pi * c * t)
+        return np.stack([p, u, v], axis=-1)
+    
+    p = torch.sin(pi * x) * torch.sin(pi * y) * torch.cos(sqrt2 * pi * c * t_tensor)
+    u = - (pi / (medium.rho * c)) * torch.cos(pi * x) * torch.sin(pi * y) * torch.sin(sqrt2 * pi * c * t_tensor)
+    v = - (pi / (medium.rho * c)) * torch.sin(pi * x) * torch.cos(pi * y) * torch.sin(sqrt2 * pi * c * t_tensor)
+    return torch.stack([p, u, v], dim=-1)
+
+
 
 
 def _hankel_quadrature(sigma: float, t: float, r_max: float, c: float,
@@ -425,14 +459,12 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
     k = phi.shape[1]
 
     q = modal_to_quadrature(coeff, phi)
-    cfx = torch.einsum("ka,lb,ijabm->ijklm", proj, proj,
-                       acoustic_flux_x(q, medium))
-    cfy = torch.einsum("ka,lb,ijabm->ijklm", proj, proj,
-                       acoustic_flux_y(q, medium))
+    cfx = torch.einsum("a,ka,ijabm->ijkm", 1.0/ops["weights"], phi, acoustic_flux_x(q, medium))
+    cfy = torch.einsum("a,ka,ijabm->ijkm", 1.0/ops["weights"], phi, acoustic_flux_y(q, medium))
 
     # ---- volume ------------------------------------------------------------
-    rhs = -(2.0 / hx) * torch.einsum("kn,ijnlm->ijklm", dmat, cfx) \
-          -(2.0 / hy) * torch.einsum("ln,ijknm->ijklm", dmat, cfy)
+    rhs = -(2.0 / hx) * torch.einsum("kn,ijnm->ijkm", dmat, cfx) \
+          -(2.0 / hy) * torch.einsum("ln,ijnm->ijlm", dmat, cfy)
 
     face_x, face_y = 2.0 / hx, 2.0 / hy
     mass = mass_inv.view(1, 1, k, k, 1)
@@ -440,44 +472,106 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
     pl = phi_left.view(1, 1, k, 1, 1)
 
     # ---- x faces -----------------------------------------------------------
-    if bc_x != "periodic":  # pragma: no cover - only periodic x is supported
-        raise ValueError(f"unsupported x boundary condition {bc_x!r}")
     u_l = _trace(coeff, phi_left, 0, phi)      # (nx, ny, nq_eta, 3)
     u_r = _trace(coeff, phi_right, 0, phi)
-    # Riemann states in +x order: (left = interior right trace,
-    # right = neighbour's left trace).  Swapping them only affects
-    # discontinuous traces -- which is exactly where an upwind flux is
-    # supposed to act -- so the order is part of the contract.
-    star_r = acoustic_riemann_flux_x(u_r, torch.roll(u_l, shifts=-1, dims=0), medium)
-    g_r = star_r - acoustic_flux_x(u_r, medium)
-    proj_r = torch.einsum("lb,ijbm->ijlm", svec, g_r)
-    rhs = rhs - face_x * mass * pr * proj_r.view(proj_r.shape[0], proj_r.shape[1], 1,
-                                                 proj_r.shape[2], proj_r.shape[3])
+    if bc_x == "periodic":
+        # Riemann states in +x order: (left = interior right trace,
+        # right = neighbour's left trace).  Swapping them only affects
+        # discontinuous traces -- which is exactly where an upwind flux is
+        # supposed to act -- so the order is part of the contract.
+        star_r = acoustic_riemann_flux_x(u_r, torch.roll(u_l, shifts=-1, dims=0), medium)
+        g_r = star_r - acoustic_flux_x(u_r, medium)
+        proj_r = torch.einsum("lb,ijbm->ijlm", svec, g_r)
+        rhs = rhs - face_x * mass * pr * proj_r.unsqueeze(3)
 
-    star_l = acoustic_riemann_flux_x(torch.roll(u_r, shifts=1, dims=0), u_l, medium)
-    g_l = (-star_l) + acoustic_flux_x(u_l, medium)          # outward normal -e_x
-    proj_l = torch.einsum("lb,ijbm->ijlm", svec, g_l)
-    rhs = rhs - face_x * mass * pl * proj_l.view(proj_l.shape[0], proj_l.shape[1], 1,
-                                                 proj_l.shape[2], proj_l.shape[3])
+        star_l = acoustic_riemann_flux_x(torch.roll(u_r, shifts=1, dims=0), u_l, medium)
+        g_l = (-star_l) + acoustic_flux_x(u_l, medium)          # outward normal -e_x
+        proj_l = torch.einsum("lb,ijbm->ijlm", svec, g_l)
+        rhs = rhs - face_x * mass * pl * proj_l.unsqueeze(3)
+    elif bc_x == "dirichlet":
+        # Dirichlet BC: p=0 on boundaries.
+        # Left boundary (x=0): n=-e_x. Riemann problem with normal +e_x (from boundary to interior).
+        # Left state = boundary (p=0), Right state = interior (u_l).
+        # p* = 0.5(0 + p_l) + 0.5 Z (u_l - u_R) = 0.5 p_l + 0.5 Z (u_l - u_R) = 0 => u_R = u_l + p_l/Z.
+        # u* = 0.5(u_l + u_R) + 0.5(0 - p_l)/Z = 0.5(u_l + u_l + p_l/Z) - 0.5 p_l/Z = u_l.
+        # F*_x = K u* = K u_l.
+        # star_l = F* . n = -F*_x = -K u_l.
+        p_l = u_l[..., _P]
+        u_l_vel = u_l[..., _U]
+        star_l = torch.zeros_like(u_l)
+        star_l[..., _P] = - medium.bulk_modulus * u_l_vel
+        g_l = (-star_l) + acoustic_flux_x(u_l, medium)
+        proj_l = torch.einsum("lb,ijbm->ijlm", svec, g_l)
+        rhs = rhs - face_x * mass * pl * proj_l.unsqueeze(3)
+
+        # Right boundary (x=Lx): n=+e_x. Riemann problem with normal +e_x (from interior to boundary).
+        # Left state = interior (u_r), Right state = boundary (p=0).
+        # p* = 0.5(p_r + 0) + 0.5 Z (u_r - u_R_boundary) = 0.5 p_r + 0.5 Z (u_r - u_R_boundary) = 0 => u_R_boundary = u_r + p_r/Z.
+        # u* = 0.5(u_r + u_R_boundary) + 0.5(p_r - 0)/Z = 0.5(u_r + u_r + p_r/Z) + 0.5 p_r/Z = u_r + p_r/Z.
+        # F*_x = K u* = K u_r + c p_r.
+        # star_r = F* . n = F*_x = K u_r + c p_r.
+        p_r = u_r[..., _P]
+        u_r_vel = u_r[..., _U]
+        star_r = torch.zeros_like(u_r)
+        star_r[..., _P] = 0.5 * medium.bulk_modulus * u_r_vel + 0.5 * medium.c * p_r
+        g_r = star_r - acoustic_flux_x(u_r, medium)
+        proj_r = torch.einsum("lb,ijbm->ijlm", svec, g_r)
+        rhs = rhs - face_x * mass * pr * proj_r.unsqueeze(3)
+    else:
+        raise ValueError(f"unsupported x boundary condition {bc_x!r}")
 
     # ---- y faces -----------------------------------------------------------
-    if bc_y != "periodic":  # pragma: no cover - only periodic y is supported
-        raise ValueError(f"unsupported y boundary condition {bc_y!r}")
     u_b = _trace(coeff, phi_left, 1, phi)      # (nx, ny, nq_xi, 3)
     u_t = _trace(coeff, phi_right, 1, phi)
-    star_t = acoustic_riemann_flux_y(u_t, torch.roll(u_b, shifts=-1, dims=1), medium)
-    g_t = star_t - acoustic_flux_y(u_t, medium)
-    proj_t = torch.einsum("ka,ijam->ijkm", svec, g_t)
-    pr_l = phi_right.view(1, 1, 1, k, 1)
-    rhs = rhs - face_y * mass * pr_l * proj_t.view(proj_t.shape[0], proj_t.shape[1],
-                                                   proj_t.shape[2], 1, proj_t.shape[3])
+    if bc_y == "periodic":
+        star_t = acoustic_riemann_flux_y(u_t, torch.roll(u_b, shifts=-1, dims=1), medium)
+        g_t = star_t - acoustic_flux_y(u_t, medium)
+        proj_t = torch.einsum("ka,ijam->ijkm", svec, g_t)
+        pr_l = phi_right.view(1, 1, 1, k, 1)
+        rhs = rhs - face_y * mass * pr_l * proj_t.view(proj_t.shape[0], proj_t.shape[1],
+                                                       proj_t.shape[2], 1, proj_t.shape[3])
 
-    star_b = -acoustic_riemann_flux_y(torch.roll(u_t, shifts=1, dims=1), u_b, medium)
-    g_b = star_b + acoustic_flux_y(u_b, medium)             # outward normal -e_y
-    proj_b = torch.einsum("ka,ijam->ijkm", svec, g_b)
-    pl_l = phi_left.view(1, 1, 1, k, 1)
-    rhs = rhs - face_y * mass * pl_l * proj_b.view(proj_b.shape[0], proj_b.shape[1],
-                                                   proj_b.shape[2], 1, proj_b.shape[3])
+        star_b = -acoustic_riemann_flux_y(torch.roll(u_t, shifts=1, dims=1), u_b, medium)
+        g_b = star_b + acoustic_flux_y(u_b, medium)             # outward normal -e_y
+        proj_b = torch.einsum("ka,ijam->ijkm", svec, g_b)
+        pl_l = phi_left.view(1, 1, 1, k, 1)
+        rhs = rhs - face_y * mass * pl_l * proj_b.view(proj_b.shape[0], proj_b.shape[1],
+                                                       proj_b.shape[2], 1, proj_b.shape[3])
+    elif bc_y == "dirichlet":
+        # Dirichlet BC: p=0 on boundaries.
+        # Bottom boundary (y=0): n=-e_y. Riemann problem with normal +e_y (from boundary to interior).
+        # Left state = boundary (p=0), Right state = interior (u_b).
+        # p* = 0.5(0 + p_b) + 0.5 Z (v_b - v_Boundary) = 0.5 p_b + 0.5 Z (v_b - v_Boundary) = 0 => v_Boundary = v_b + p_b/Z.
+        # v* = 0.5(v_b + v_Boundary) + 0.5(0 - p_b)/Z = 0.5(v_b + v_b + p_b/Z) - 0.5 p_b/Z = v_b.
+        # F*_y = K v* = K v_b.
+        # star_b = F* . n = -F*_y = -K v_b.
+        p_b = u_b[..., _P]
+        v_b = u_b[..., _V]
+        star_b = torch.zeros_like(u_b)
+        star_b[..., _P] = - medium.bulk_modulus * v_b
+        g_b = star_b + acoustic_flux_y(u_b, medium)
+        proj_b = torch.einsum("ka,ijam->ijkm", svec, g_b)
+        pl_l = phi_left.view(1, 1, 1, k, 1)
+        rhs = rhs - face_y * mass * pl_l * proj_b.view(proj_b.shape[0], proj_b.shape[1],
+                                                       proj_b.shape[2], 1, proj_b.shape[3])
+
+        # Top boundary (y=Ly): n=+e_y. Riemann problem with normal +e_y (from interior to boundary).
+        # Left state = interior (u_t), Right state = boundary (p=0).
+        # p* = 0.5(p_t + 0) + 0.5 Z (v_t - v_TBoundary) = 0.5 p_t + 0.5 Z (v_t - v_TBoundary) = 0 => v_TBoundary = v_t + p_t/Z.
+        # v* = 0.5(v_t + v_TBoundary) + 0.5(p_t - 0)/Z = 0.5(v_t + v_t + p_t/Z) + 0.5 p_t/Z = v_t + p_t/Z.
+        # F*_y = K v* = K v_t + c p_t.
+        # star_t = F* . n = F*_y = K v_t + c p_t.
+        p_t = u_t[..., _P]
+        v_t = u_t[..., _V]
+        star_t = torch.zeros_like(u_t)
+        star_t[..., _P] = 0.5 * medium.bulk_modulus * v_t + 0.5 * medium.c * p_t
+        g_t = star_t - acoustic_flux_y(u_t, medium)
+        proj_t = torch.einsum("ka,ijam->ijkm", svec, g_t)
+        pr_l = phi_right.view(1, 1, 1, k, 1)
+        rhs = rhs - face_y * mass * pr_l * proj_t.view(proj_t.shape[0], proj_t.shape[1],
+                                                       proj_t.shape[2], 1, proj_t.shape[3])
+    else:
+        raise ValueError(f"unsupported y boundary condition {bc_y!r}")
     return rhs
 
 

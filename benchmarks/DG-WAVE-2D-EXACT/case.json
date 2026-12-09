@@ -1,0 +1,52 @@
+{
+ "code": "DG-WAVE-2D-EXACT",
+ "title": "2D wave equation with exact separable solution (sin(pi*x)*sin(pi*y)*cos(sqrt(2)*pi*t))",
+ "physics": "2D linear wave equation u_tt = c^2 * Laplacian(u) on [0,1]^2 with Dirichlet boundaries; the initial condition u(x,y,0)=sin(pi*x)*sin(pi*y) and u_t(x,y,0)=0 gives the exact solution u(x,y,t)=sin(pi*x)*sin(pi*y)*cos(sqrt(2)*pi*t) (eigenvalue -2*pi^2 for n=m=1).",
+ "params": {
+  "c": 1.0,
+  "cells": [
+   32,
+   32
+  ],
+  "degree": 2,
+  "domain": [
+   0.0,
+   1.0,
+   0.0,
+   1.0
+  ],
+  "boundary": "dirichlet",
+  "final_time": 1.0,
+  "initial_velocity": 0.0,
+  "initial_displacement": "sin(pi*x)*sin(pi*y)"
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 1.0,
+   "source": "Exact separable solution u(x,y,t)=sin(pi*x)*sin(pi*y)*cos(sqrt(2)*pi*t)",
+   "locator": "Standard wave-equation eigenfunction (self-anchored)",
+   "quantity": "u at (0.5, 0.5, t=0)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.0,
+   "source": "Exact separable solution (first zero of cos(sqrt(2)*pi*t) at argument pi/2)",
+   "locator": "Standard wave-equation eigenfunction (self-anchored)",
+   "quantity": "u at (0.5, 0.5, t=1/(2*sqrt(2)))"
+  },
+  {
+   "unit": "dimensionless",
+   "value": -1.0,
+   "source": "Exact separable solution (first minimum of cos(sqrt(2)*pi*t) at argument pi)",
+   "locator": "Standard wave-equation eigenfunction (self-anchored)",
+   "quantity": "u at (0.5, 0.5, t=1/sqrt(2))"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "relative L2 error vs exact solution at t=1/sqrt(2) (first minimum)"
+ },
+ "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-WAVE-2D-EXACT/run.py",
+ "compute_estimate": "~8 min CPU (single core, 32x32 cells, P2, ~800 RK4 steps to t=1.0)"
+}
