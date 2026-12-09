@@ -1,0 +1,21 @@
+{
+  "ncells": 100,
+  "degree": 2,
+  "final_time": 0.25,
+  "steps": 554,
+  "wall_time_s": 10.354177840054035,
+  "errors": {
+    "density": {
+      "rel_l2": 0.01999109920676619
+    },
+    "velocity": {
+      "rel_l2": 8.353903484553758e-13
+    },
+    "pressure": {
+      "rel_l2": 9.98067560851672e-13
+    }
+  },
+  "max_rel_l2": 0.01999109920676619,
+  "tolerance": 0.03,
+  "verdict": "PASS"
+}

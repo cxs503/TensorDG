@@ -1,0 +1,32 @@
+{
+  "mission_id": "m31012",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "density_left": 1.0,
+    "density_right": 2.0,
+    "velocity": 1.0,
+    "pressure": 1.0
+  },
+  "got": {
+    "density_rel_l2": 0.01999109920676619,
+    "velocity_rel_l2": 8.353903484553758e-13,
+    "pressure_rel_l2": 9.98067560851672e-13
+  },
+  "rel_error": {
+    "density": 0.01999109920676619,
+    "velocity": 8.353903484553758e-13,
+    "pressure": 9.98067560851672e-13
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "max relative L2 error"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-CONTACT-1D/run.py",
+  "artifacts": [
+    "results.json",
+    "verdict.json",
+    "fig_contact.png"
+  ],
+  "notes": "Contact position x_c = 0.7500. Max rel L2 error = 0.019991 vs tol 0.03."
+}

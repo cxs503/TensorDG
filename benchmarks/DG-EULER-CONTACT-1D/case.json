@@ -1,0 +1,64 @@
+{
+ "code": "DG-EULER-CONTACT-1D",
+ "title": "1D Euler contact discontinuity (exact Riemann solution)",
+ "physics": "1D compressible Euler equations with a pure contact discontinuity: density jumps while pressure and velocity remain continuous, so the contact translates rigidly at the common velocity.",
+ "params": {
+  "cfl": 0.5,
+  "gamma": 1.4,
+  "degree": 2,
+  "domain": [
+   0.0,
+   1.0
+  ],
+  "ncells": 100,
+  "solver": "tensordg.euler_dg_1d.solve_euler_dg_1d (modal DG + HLLC + SSP-RK3)",
+  "diaphragm": 0.5,
+  "final_time": 0.25,
+  "left_state": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "right_state": [
+   2.0,
+   1.0,
+   1.0
+  ]
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 1.0,
+   "source": "Exact Riemann solution for a contact discontinuity: piecewise-constant states, contact translates at the common velocity u=1",
+   "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 4 (Riemann problems), DOI 10.1017/cbo9780511791253",
+   "quantity": "density at x=0.5 (left of contact, which sits at x=0.75 at t=0.25)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 2.0,
+   "source": "Exact Riemann solution for a contact discontinuity: piecewise-constant states",
+   "locator": "LeVeque 2002, Ch. 4, DOI 10.1017/cbo9780511791253",
+   "quantity": "density at x=0.9 (right of contact at t=0.25)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 1.0,
+   "source": "Contact discontinuity definition: [p]=0, [u]=0, [rho]!=0",
+   "locator": "LeVeque 2002, Ch. 4, DOI 10.1017/cbo9780511791253",
+   "quantity": "pressure (continuous across the contact, all x)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 1.0,
+   "source": "Contact discontinuity definition: [u]=0",
+   "locator": "LeVeque 2002, Ch. 4, DOI 10.1017/cbo9780511791253",
+   "quantity": "velocity (continuous across the contact, all x)"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.03,
+  "quantity": "max relative L2 error over all primitive fields (rho, u, p) vs the piecewise-constant exact Riemann state"
+ },
+ "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-EULER-CONTACT-1D/run.py",
+ "compute_estimate": "~5 min CPU (100 cells, P2, ~1250 SSP-RK3 steps)"
+}
