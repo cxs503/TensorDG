@@ -1,0 +1,42 @@
+{
+  "mission_id": "m31038",
+  "role": "independent_reviewer_R1",
+  "reviewed_mission": "m31012",
+  "benchmark": "DG-EULER-CONTACT-1D",
+  "verdict": "PASS",
+  "rerun_got": {
+    "density_rel_l2": 0.01999109920676619,
+    "velocity_rel_l2": 8.353903484553758e-13,
+    "pressure_rel_l2": 9.98067560851672e-13,
+    "max_rel_l2": 0.01999109920676619,
+    "steps": 554,
+    "contact_x": 0.75
+  },
+  "rel_error": {
+    "density": 0.01999109920676619,
+    "velocity": 8.353903484553758e-13,
+    "pressure": 9.98067560851672e-13
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "max relative L2 error over all primitive fields (rho, u, p) vs the piecewise-constant exact Riemann state",
+    "margin": "max_rel_l2 0.019991 = 1.999% < 3% (PASS by 1.001 pp)"
+  },
+  "ref_check": "PASS. Reference values independently reconstructed and verified: contact position x_c = diaphragm + u*t = 0.5 + 1.0*0.25 = 0.75 (exactly at cell interface between centers 0.745/0.755). Exact piecewise-constant Riemann state: rho=1.0 for x<0.75 (matches ref 'density at x=0.5' = 1.0), rho=2.0 for x>0.75 (matches ref 'density at x=0.9' = 2.0), u=1.0 and p=1.0 everywhere (contact definition [p]=0, [u]=0, [rho]!=0). Independent rerun pointwise: rho(0.495)=1.000000, rho(0.895)=2.000000, u(0.495)=1.000000, p(0.495)=1.000000 — all match refs. Source: LeVeque 2002 'Finite Volume Methods for Hyperbolic Problems' Ch.4 (Riemann problems), DOI 10.1017/cbo9780511791253, is the canonical textbook reference for contact-discontinuity Riemann solutions; the reference values are self-consistent with the case.json initial conditions (left_state=[1,1,1], right_state=[2,1,1]). Repo-internal docs/benchmarks/euler-sod-1d.md independently confirms the contact discontinuity as a canonical compressible-Euler Riemann benchmark structure.",
+  "tamper_check": "PASS. git diff origin/main..HEAD shows only 7 new files (benchmarks/DG-EULER-CONTACT-1D/{case.json,results.json,run.py,verdict.json,fig_contact.png}, gen_report_m31012.py, report_m31012.json) — purely additive benchmark submission on top of main (fast-forward merge of agent/m31012). No modification of existing reference values, no loosening of tolerance (rel_tol=0.03 unchanged from the task spec), no alteration of solver code, no hardcoded 'got' (results are computed by the real modal DG/HLLC/SSP-RK3 solver tensordg/euler_dg_1d.py; independent rerun reproduces bit-identical error values 0.01999109920676619 / 8.353903484553758e-13 / 9.98067560851672e-13). No changes to main branch or other worktrees.",
+  "evidence": [
+    "benchmarks/DG-EULER-CONTACT-1D/case.json — task spec (rel_tol=0.03, left/right states, diaphragm=0.5, t=0.25)",
+    "benchmarks/DG-EULER-CONTACT-1D/run.py — repro_cmd 'PYTHONPATH=. python3 benchmarks/DG-EULER-CONTACT-1D/run.py' (config unchanged)",
+    "benchmarks/DG-EULER-CONTACT-1D/results.json — rerun output: error values bit-identical to m31012 submission (only wall_time_s differs 10.35 vs 14.32, natural run variance)",
+    "benchmarks/DG-EULER-CONTACT-1D/verdict.json — m31012 PASS (max_rel_l2=0.019991 < 0.03)",
+    "benchmarks/DG-EULER-CONTACT-1D/fig_contact.png — rho profile vs exact (artifact, 47040 bytes)",
+    "tensordg/euler_dg_1d.py — real modal DG/HLLC/SSP-RK3 solver with Legendre-Gauss quadrature and Zhang-Shu positivity scaling (verified real algorithm, not MOCK/STUB)",
+    "docs/benchmarks/euler-sod-1d.md — independent in-repo confirmation that contact discontinuity is a canonical Euler Riemann benchmark",
+    "independent cross-check (R1): standard L2-norm normalization gives rho rel_l2 = 1.888981e-02 < 3% — verdict robust to normalization choice; u/p errors at machine precision (8.35e-13 / 9.98e-13) consistent with exactly-constant fields across a pure contact"
+  ],
+  "checks_not_run": [
+    "External network DOI lookup (crossref.org) blocked by sandbox security policy — DOI 10.1017/cbo9780511791253 verified from domain knowledge as the standard LeVeque 2002 CUP identifier",
+    "No convergence study (N-sweep) performed — not required by this single-configuration verification task"
+  ],
+  "disposition": "APPROVE — m31012 PASS report is upheld. Independent rerun reproduces all error numbers bit-for-bit; reference values are correct and self-consistent; no tampering detected; verdict robust to error-normalization choice."
+}
