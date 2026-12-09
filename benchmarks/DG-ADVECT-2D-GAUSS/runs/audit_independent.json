@@ -1,0 +1,40 @@
+{
+  "mission_id": 31071,
+  "round": 1,
+  "independent": true,
+  "method": {
+    "l2": "1024x1024 fine-grid Riemann sum (own modal evaluation)",
+    "mass": "1024x1024 fine-grid Riemann sum",
+    "points": "own modal evaluation at exact points",
+    "refs": "analytic, method of characteristics"
+  },
+  "refs": {
+    "peak": 1.0,
+    "r0.1": 0.6065306597126334,
+    "mass": 0.06283185307179587
+  },
+  "got": {
+    "peak": 1.0005275018121653,
+    "r0.1": 0.6066057220474514,
+    "mass": 0.06283178102841873,
+    "l2": 0.014268673177064553,
+    "peak_fine_grid_max": 1.0004417433963113,
+    "peak_fine_grid_loc": [
+      0.75048828125,
+      0.62548828125
+    ]
+  },
+  "rel_error": {
+    "peak_at_translated_center": 0.0005275018121653208,
+    "value_at_r0.1": 0.0001237568680428865,
+    "total_mass": 1.1466059588697988e-06,
+    "relative_l2_error": 0.014268673177064553
+  },
+  "tolerance": 0.03,
+  "all_within_tol": true,
+  "solver_sanity_sine_integer_shift_l2": 3.630930499687045e-05,
+  "solver_sanity_steps": 2000,
+  "main_steps": 750,
+  "main_dt": 0.0013333333333333333,
+  "wall_seconds": 7.293504953384399
+}

@@ -1,0 +1,3 @@
+# Regenerable figures (run.py / ladder.py / plot_convergence.py rebuild them)
+runs/*.png
+__pycache__/
