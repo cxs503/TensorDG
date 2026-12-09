@@ -1,0 +1,153 @@
+{
+  "case": "DG-AD-DIFF-STEP-1D",
+  "mission_id": 31028,
+  "round": 1,
+  "physics": {
+    "a": 1.0,
+    "D": 0.01,
+    "t_final": 0.5,
+    "domain": [
+      -5.0,
+      5.0
+    ],
+    "step_location": 0.0,
+    "exact": "u(x,t)=0.5[1+erf((x-a t)/(2 sqrt(D t)))]"
+  },
+  "affine_map": {
+    "xi": "(x+5)/10",
+    "a_solver": 0.1,
+    "D_solver": 0.0001,
+    "peclet": 1000.0,
+    "xi_step": 0.5
+  },
+  "headline": {
+    "ncells": 200,
+    "degree": 2,
+    "nsteps": 160,
+    "dt": 0.003125,
+    "theta": 0.5,
+    "rannacher": true,
+    "penalty": 20.0,
+    "ref_errors": {
+      "x0.5": 0.0002690615259846041,
+      "x0.4": 0.0006072365683782756,
+      "x0.6": 9.75874968645467e-05
+    },
+    "max_rel_ref": 0.0006072365683782756,
+    "profile": {
+      "max_rel_resolved": 0.0157758550175053,
+      "l2_over_x3": 4.852635403246669e-05,
+      "max_abs_over_x3": 0.0005577642127211346,
+      "n_samples": 960
+    }
+  },
+  "reference_check": [
+    {
+      "x": 0.5,
+      "case_ref": 0.5,
+      "independent": 0.5,
+      "match": true
+    },
+    {
+      "x": 0.4,
+      "case_ref": 0.1586552539,
+      "independent": 0.15865525393145713,
+      "match": true
+    },
+    {
+      "x": 0.6,
+      "case_ref": 0.8413447461,
+      "independent": 0.8413447460685428,
+      "match": true
+    }
+  ],
+  "temporal_convergence": [
+    {
+      "nsteps": 20,
+      "dt": 0.025,
+      "max_rel_ref": 0.02146659467076395,
+      "rel": {
+        "x0.5": 0.02146659467076395,
+        "x0.4": 0.0024952916966053795,
+        "x0.6": 0.0005137725288320488
+      }
+    },
+    {
+      "nsteps": 40,
+      "dt": 0.0125,
+      "max_rel_ref": 0.004786925249911311,
+      "rel": {
+        "x0.5": 0.004786925249911311,
+        "x0.4": 6.507943379360244e-05,
+        "x0.6": 0.00015408585123152682
+      }
+    },
+    {
+      "nsteps": 80,
+      "dt": 0.00625,
+      "max_rel_ref": 0.0007349239877807445,
+      "rel": {
+        "x0.5": 0.0007349239877807445,
+        "x0.4": 0.0005067561306258735,
+        "x0.6": 0.0001197861874371317
+      }
+    },
+    {
+      "nsteps": 160,
+      "dt": 0.003125,
+      "max_rel_ref": 0.0006072365683782756,
+      "rel": {
+        "x0.5": 0.0002690615259846041,
+        "x0.4": 0.0006072365683782756,
+        "x0.6": 9.75874968645467e-05
+      }
+    }
+  ],
+  "spatial_convergence": [
+    {
+      "ncells": 50,
+      "h": 0.02,
+      "max_rel_ref": 0.0625834859378333,
+      "rel": {
+        "x0.5": 0.0018437564606501589,
+        "x0.4": 0.0625834859378333,
+        "x0.6": 0.002956684193896951
+      }
+    },
+    {
+      "ncells": 100,
+      "h": 0.01,
+      "max_rel_ref": 0.012835966050799681,
+      "rel": {
+        "x0.5": 0.004168208663521966,
+        "x0.4": 0.012835966050799681,
+        "x0.6": 0.0014700409859989413
+      }
+    },
+    {
+      "ncells": 200,
+      "h": 0.005,
+      "max_rel_ref": 0.0006190396982793173,
+      "rel": {
+        "x0.5": 0.00038929012191857293,
+        "x0.4": 0.0006190396982793173,
+        "x0.6": 9.455482565077499e-05
+      }
+    },
+    {
+      "ncells": 400,
+      "h": 0.0025,
+      "max_rel_ref": 0.00017138987135445483,
+      "rel": {
+        "x0.5": 0.00017138987135445483,
+        "x0.4": 4.900969763459734e-06,
+        "x0.6": 7.708197617955193e-06
+      }
+    }
+  ],
+  "rannacher_off": {
+    "note": "Same headline config with rannacher=False (plain Crank-Nicolson): spurious O(0.46) oscillation at the original step location x=0; reference-point errors still <=3% but the resolved-interior max relative error is not reported (oscillation makes it ill-defined).",
+    "max_abs_near_step": 0.463
+  },
+  "runtime_seconds": 23.024797201156616
+}

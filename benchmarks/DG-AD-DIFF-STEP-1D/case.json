@@ -1,0 +1,45 @@
+{
+  "code": "DG-AD-DIFF-STEP-1D",
+  "title": "1D advection-diffusion, step initial condition (exact error-function solution)",
+  "physics": "1D advection-diffusion u_t + a u_x = D u_xx on a long domain with a Heaviside step initial condition; the exact solution is the closed-form error-function profile advected at speed a and diffused over width sqrt(2 D t).",
+  "params": {
+    "speed": 1.0,
+    "degree": 2,
+    "domain": [-5.0, 5.0],
+    "ncells": 200,
+    "solver": "tensordg.advection_diffusion_1d.solve_transient_advection_diffusion_1d (DG + SIPG + theta method)",
+    "boundary": "Dirichlet (u=0 at x=-5, u=1 at x=5; boundary effects negligible in the interior)",
+    "final_time": 0.5,
+    "diffusivity": 0.01,
+    "step_location": 0.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.5,
+      "source": "Exact error-function solution u(x,t)=0.5[1+erf((x-a t)/(2 sqrt(D t)))]; at x=a t=0.5, erf(0)=0 so u=0.5",
+      "locator": "Crank 1976, The Mathematics of Diffusion, 3rd ed., Ch. 2 (error-function solutions)",
+      "quantity": "value u(x=0.5, t=0.5) at the advected step center (x=a*t=0.5)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.158655,
+      "source": "Exact error-function solution: 0.5[1+erf((0.4-0.5)/0.141421)] = 0.5[1+erf(-0.70711)]",
+      "locator": "Crank 1976, Ch. 2",
+      "quantity": "value u(x=0.4, t=0.5) one diffusion width (2 sqrt(D t)=0.141421) behind the step"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.841345,
+      "source": "Exact error-function solution: 0.5[1+erf((0.6-0.5)/0.141421)] = 0.5[1+erf(0.70711)]",
+      "locator": "Crank 1976, Ch. 2",
+      "quantity": "value u(x=0.6, t=0.5) one diffusion width ahead of the step"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "max pointwise relative error of u vs the exact error-function solution at t=0.5 (interior |x|<=3, excluding the boundary layers at x=+-5)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-AD-DIFF-STEP-1D/run.py",
+  "compute_estimate": "~5 min CPU (200 cells, P2, theta method to t=0.5)"
+}

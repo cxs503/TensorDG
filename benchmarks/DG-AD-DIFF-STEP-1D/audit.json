@@ -1,0 +1,23 @@
+{
+  "mission_id": 31072,
+  "verdict": "PASS",
+  "rerun_got": {
+    "x0.5": 0.4998654692370077,
+    "x0.4": 0.15855891262806657,
+    "x0.6": 0.841426850827772
+  },
+  "rel_error": {
+    "x0.5": 0.0002690615259846041,
+    "x0.4": 0.0006072365683782756,
+    "x0.6": 9.75874968645467e-05
+  },
+  "ref_check": "Reference values independently verified with scipy.special.erf: u(x=0.5, t=0.5)=0.5, u(x=0.4, t=0.5)=0.1586552539, u(x=0.6, t=0.5)=0.8413447461. All match case.json to 6 significant figures. Source: Crank 1976, The Mathematics of Diffusion, 3rd ed., Ch. 2.",
+  "tamper_check": "git diff origin/main...HEAD shows only new files added by merge (case.json, run.py, results.json, verdict.json, fig_profile.png). No modifications to existing files. No evidence of tampering (changing refs, loosening tolerances, hardcoding results).",
+  "evidence": [
+    "benchmarks/DG-AD-DIFF-STEP-1D/run.py",
+    "benchmarks/DG-AD-DIFF-STEP-1D/case.json",
+    "benchmarks/DG-AD-DIFF-STEP-1D/verdict.json",
+    "benchmarks/DG-AD-DIFF-STEP-1D/results.json",
+    "benchmarks/DG-AD-DIFF-STEP-1D/fig_profile.png"
+  ]
+}
