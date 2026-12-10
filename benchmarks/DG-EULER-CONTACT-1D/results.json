@@ -3,7 +3,7 @@
   "degree": 2,
   "final_time": 0.25,
   "steps": 554,
-  "wall_time_s": 10.354177840054035,
+  "wall_time_s": 9.169716648757458,
   "errors": {
     "density": {
       "rel_l2": 0.01999109920676619

@@ -1,0 +1,237 @@
+{
+  "mission_id": "m31303",
+  "task": "M108.2 convergence/sensitivity study (1D Euler contact plateau)",
+  "config": {
+    "left_state": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "right_state": [
+      2.0,
+      1.0,
+      1.0
+    ],
+    "degree": 2,
+    "final_time": 0.25,
+    "diaphragm": 0.5,
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "cfl": 0.5,
+    "gamma": 1.4,
+    "solver": "tensordg.euler_dg_1d.solve_euler_dg_1d (modal DG + HLLC + SSP-RK3)",
+    "positivity": "scale",
+    "dtype": "float64"
+  },
+  "contact_x": 0.75,
+  "resolution_sweep": [
+    {
+      "ncells": 100,
+      "limiter": null,
+      "tvb_constant": 1.0,
+      "limiter_stage": "every",
+      "steps": 554,
+      "wall_time_s": 6.732226001040544,
+      "global_rel_l2_density": 0.019991099206765582,
+      "global_rel_l2_pressure": 5.888175977040858e-13,
+      "plateau_cell_3dx": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.008196529499004956,
+        "pressure_max_abs": 1.3093970352429096e-12
+      },
+      "plateau_cell_5dx": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.0012702835510527422,
+        "pressure_max_abs": 1.3093970352429096e-12
+      },
+      "plateau_phys_0p03": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.008196529499004956,
+        "pressure_max_abs": 1.3093970352429096e-12
+      },
+      "plateau_phys_0p05": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.0012702835510527422,
+        "pressure_max_abs": 1.3093970352429096e-12
+      }
+    },
+    {
+      "ncells": 200,
+      "limiter": null,
+      "tvb_constant": 1.0,
+      "limiter_stage": "every",
+      "steps": 1107,
+      "wall_time_s": 13.997891163977329,
+      "global_rel_l2_density": 0.016418285224577143,
+      "global_rel_l2_pressure": 1.4326367772705498e-12,
+      "plateau_cell_3dx": {
+        "excl_width": 0.015,
+        "n_plateau": 194,
+        "density_max_abs": 0.004466428705044212,
+        "pressure_max_abs": 2.90878432451791e-12
+      },
+      "plateau_cell_5dx": {
+        "excl_width": 0.025,
+        "n_plateau": 190,
+        "density_max_abs": 0.0021773671272167228,
+        "pressure_max_abs": 2.90878432451791e-12
+      },
+      "plateau_phys_0p03": {
+        "excl_width": 0.03,
+        "n_plateau": 188,
+        "density_max_abs": 0.0010566992810838727,
+        "pressure_max_abs": 2.90878432451791e-12
+      },
+      "plateau_phys_0p05": {
+        "excl_width": 0.05,
+        "n_plateau": 180,
+        "density_max_abs": 3.23961750274826e-05,
+        "pressure_max_abs": 2.90878432451791e-12
+      }
+    },
+    {
+      "ncells": 400,
+      "limiter": null,
+      "tvb_constant": 1.0,
+      "limiter_stage": "every",
+      "steps": 2215,
+      "wall_time_s": 30.46535897598369,
+      "global_rel_l2_density": 0.013084584637026756,
+      "global_rel_l2_pressure": 2.54283192112862e-11,
+      "plateau_cell_3dx": {
+        "excl_width": 0.0075,
+        "n_plateau": 394,
+        "density_max_abs": 0.018531126716366586,
+        "pressure_max_abs": 1.0581135967413502e-10
+      },
+      "plateau_cell_5dx": {
+        "excl_width": 0.0125,
+        "n_plateau": 390,
+        "density_max_abs": 0.0016300210125634873,
+        "pressure_max_abs": 1.0581135967413502e-10
+      },
+      "plateau_phys_0p03": {
+        "excl_width": 0.03,
+        "n_plateau": 376,
+        "density_max_abs": 9.78605651313913e-06,
+        "pressure_max_abs": 1.0581135967413502e-10
+      },
+      "plateau_phys_0p05": {
+        "excl_width": 0.05,
+        "n_plateau": 360,
+        "density_max_abs": 9.31928401115556e-09,
+        "pressure_max_abs": 1.0581135967413502e-10
+      }
+    }
+  ],
+  "limiter_sensitivity": [
+    {
+      "ncells": 100,
+      "limiter": "tvb",
+      "tvb_constant": 1.0,
+      "limiter_stage": "every",
+      "steps": 546,
+      "wall_time_s": 7.9139372010249645,
+      "global_rel_l2_density": 0.057938156191564304,
+      "global_rel_l2_pressure": 1.2557466885343573e-12,
+      "plateau_cell_3dx": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.08591423357224892,
+        "pressure_max_abs": 4.82236472976183e-12
+      },
+      "plateau_cell_5dx": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.02257857462346502,
+        "pressure_max_abs": 4.82236472976183e-12
+      },
+      "plateau_phys_0p03": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.08591423357224892,
+        "pressure_max_abs": 4.82236472976183e-12
+      },
+      "plateau_phys_0p05": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.02257857462346502,
+        "pressure_max_abs": 4.82236472976183e-12
+      }
+    },
+    {
+      "ncells": 100,
+      "limiter": "tvb",
+      "tvb_constant": 0.0,
+      "limiter_stage": "every",
+      "steps": 546,
+      "wall_time_s": 8.04589552298421,
+      "global_rel_l2_density": 0.05793795626440405,
+      "global_rel_l2_pressure": 1.0447684665590172e-12,
+      "plateau_cell_3dx": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.08591324383832388,
+        "pressure_max_abs": 3.7655434326211434e-12
+      },
+      "plateau_cell_5dx": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.022574629150227565,
+        "pressure_max_abs": 3.7655434326211434e-12
+      },
+      "plateau_phys_0p03": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.08591324383832388,
+        "pressure_max_abs": 3.7655434326211434e-12
+      },
+      "plateau_phys_0p05": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.022574629150227565,
+        "pressure_max_abs": 3.7655434326211434e-12
+      }
+    },
+    {
+      "ncells": 100,
+      "limiter": "weno",
+      "tvb_constant": 1.0,
+      "limiter_stage": "every",
+      "steps": 546,
+      "wall_time_s": 9.633772617962677,
+      "global_rel_l2_density": 0.053187505164819106,
+      "global_rel_l2_pressure": 1.0914099835859492e-12,
+      "plateau_cell_3dx": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.0613212363254636,
+        "pressure_max_abs": 3.931854841709992e-12
+      },
+      "plateau_cell_5dx": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.014130559978861479,
+        "pressure_max_abs": 3.931854841709992e-12
+      },
+      "plateau_phys_0p03": {
+        "excl_width": 0.03,
+        "n_plateau": 94,
+        "density_max_abs": 0.0613212363254636,
+        "pressure_max_abs": 3.931854841709992e-12
+      },
+      "plateau_phys_0p05": {
+        "excl_width": 0.05,
+        "n_plateau": 90,
+        "density_max_abs": 0.014130559978861479,
+        "pressure_max_abs": 3.931854841709992e-12
+      }
+    }
+  ]
+}
