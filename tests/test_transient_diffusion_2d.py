@@ -435,3 +435,50 @@ def test_cell_flux_integral_across_ramp_reversal(method, theta, damped, record_p
     error = (heat-expected).abs().max().item()
     record_property("max_cell_flux_integral_error_J_m2", error)
     assert error < 2e-12
+
+
+def test_periodic_gaussian_heat_kernel_l2_accuracy():
+    """Regression: 2D heat equation with Gaussian IC on periodic unit square.
+
+    The exact solution is the closed-form 2D heat kernel
+        u(x,y,t) = (s0^2/(s0^2+2t)) * exp(-r^2 / (2*(s0^2+2t))),
+    with r^2 = (x-0.5)^2 + (y-0.5)^2 and s0 = 0.1.
+
+    The relative L2 error at t=0.1 must be below 3% when the time grid is
+    fine enough for Crank-Nicolson to resolve the highest-frequency DG mode
+    (lambda_max * dt << 1).  A single step of dt=0.1 over-damps the
+    high-frequency content and inflates the error to ~3.2%.
+    """
+    ncells, degree, s0, t_final = 32, 2, 0.1, 0.1
+    center = (0.5, 0.5)
+
+    def exact(x, y, t):
+        r2 = (x - center[0])**2 + (y - center[1])**2
+        s2 = s0**2 + 2.0*t
+        return (s0**2 / s2) * torch.exp(-r2 / (2.0*s2))
+
+    bc = dict.fromkeys(("left","right","bottom","top"), "periodic")
+    # 10 steps (dt=0.01) so the time-integration error is negligible.
+    times = np.linspace(0.0, t_final, 11)
+    x, y, states = solve_transient_diffusion_2d(
+        lambda a, b: exact(a, b, 0.0), times,
+        ncells=ncells, degree=degree, capacity=1.0, theta=0.5, bc=bc,
+    )
+    coeff = states[-1]
+    from tensordg.poisson_2d import _operators
+    nodes, weights, phi, *_ = _operators(degree, x.device, x.dtype)
+    hx = hy = 1.0/ncells
+    xq = x[:,None,None,None] + 0.5*hx*nodes[None,None,:,None]
+    yq = y[None,:,None,None] + 0.5*hy*nodes[None,None,None,:]
+    numerical = torch.einsum("xykl,ak,bl->xyab", coeff, phi, phi)
+    reference = exact(xq, yq, t_final)
+    w2 = weights[None,None,:,None]*weights[None,None,None,:]
+    scale = 0.25*hx*hy
+    abs_err = float(torch.sqrt(scale*torch.sum(w2*(numerical-reference)**2)).item())
+    ref_norm = float(torch.sqrt(scale*torch.sum(w2*reference**2)).item())
+    rel_l2 = abs_err / ref_norm
+    assert rel_l2 < 0.03, f"relative L2 error {rel_l2:.4%} exceeds 3% tolerance"
+    # Mass conservation on the periodic domain.
+    mass_got = float((coeff[:,:,0,0].sum() * hx * hy).item())
+    mass_exact = 2.0*np.pi*s0**2
+    assert abs(mass_got - mass_exact) / mass_exact < 1e-10

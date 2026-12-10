@@ -35,7 +35,13 @@ def initial_temp(x, y):
     return exact_solution(x, y, 0.0)
 
 # Times
-times = np.array([0.0, final_time])
+# Time grid: Crank-Nicolson is only second-order accurate when the
+# highest-frequency DG mode is well resolved in time (lambda_max * dt << 1).
+# A single step of dt=0.1 over-damps the high-frequency content of the
+# Gaussian and inflates the L2 error to ~3.2%.  Use 10 steps (dt=0.01) so
+# the time-integration error is negligible against the spatial error.
+nsteps = 10
+times = np.linspace(0.0, final_time, nsteps + 1)
 
 # Run solver
 # Periodic boundary conditions on all sides
