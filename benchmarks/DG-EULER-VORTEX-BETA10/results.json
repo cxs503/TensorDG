@@ -1,0 +1,42 @@
+{
+  "case": "DG-EULER-VORTEX-BETA10",
+  "params": {
+    "beta": 10.0,
+    "gamma": 1.4,
+    "u_inf": [
+      1.0,
+      1.0
+    ],
+    "degree": 2,
+    "ncells": 100,
+    "cfl": 0.5,
+    "final_time": 1.0,
+    "domain": "[-5,5]^2 periodic",
+    "solver": "tensordg.euler_dg_2d (modal DG, HLLC, SSP-RK3, TVB M=10)"
+  },
+  "metric": "volume-quadrature relative L2 vs exact periodic isentropic vortex (lattice image sum, images=2)",
+  "errors": {
+    "density": 0.0019486630455171142,
+    "velocity_x": 0.007605396111993636,
+    "velocity_y": 0.007149228541096141,
+    "pressure": 0.0020856550496739954
+  },
+  "max_relative_l2": 0.007605396111993636,
+  "max_percent": 0.7605396111993636,
+  "ref_value": 0.03,
+  "rel_tol": 0.03,
+  "passed": true,
+  "exact_solution_max_relative_residual": 1.679025754795563e-13,
+  "metadata": {
+    "steps": 722,
+    "flux": "hllc",
+    "limiter": "tvb (M=10, stage=every)",
+    "conservation_drift": {
+      "mass": 2.639060121293197e-14,
+      "x_momentum": 2.714033420193571e-14,
+      "y_momentum": 2.714033420193571e-14,
+      "energy": 3.0320055405904094e-14
+    }
+  },
+  "wall_seconds": 344.68834352493286
+}
