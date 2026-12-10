@@ -1,0 +1,26 @@
+{
+  "mission_id": 31174,
+  "verdict": "PASS",
+  "ref_check": "All 4 reference values independently recomputed from closed-form formulas (x_c=0.45, sigma=0.0806225774829855, A=0.6201736729460423, mass=0.12533141373155002). Exact Gaussian verified to satisfy the PDE (residual 3.1e-5 < 1e-4). Mass conservation d/dt int(u)=0 for periodic BC confirmed (3.2e-8). NOTE: mission-spec mass 0.0886 (=A0*sigma0*sqrt(pi)) is inconsistent with the exact solution form u=A*exp(-(x-xc)^2/(2*sigma^2)); the repo's 0.125331 (=A0*sigma0*sqrt(2*pi)) is the correct value -- m31144's correction is legitimate, not a tamper.",
+  "tamper_check": "git diff d415abc9..23589fdc (m31144 commit vs its parent) contains ONLY the 5 new benchmark files (case.json, run.py, results.json, verdict.json, fig_profile.png); no ref-value edits, no tolerance relaxation, no test modification, no hardcoded 'got'. (Note: origin/main has since moved via the m31167 merge; the m31144 commit itself is clean.)",
+  "rerun_got": {
+    "pulse_center_t0.2": 0.4501953125,
+    "pulse_width_t0.2": 0.08062305725168435,
+    "pulse_amplitude_t0.2": 0.6201722181173901,
+    "mass_conservation": 0.12533137805685166,
+    "l2_error": 1.4029187769454457e-05
+  },
+  "rel_error": {
+    "pulse_center": 0.00043403,
+    "pulse_width": 5.95e-06,
+    "pulse_amplitude": 2.35e-06,
+    "mass": 2.8e-07,
+    "l2_error": 1.403e-05
+  },
+  "evidence": [
+    "benchmarks/DG-ADVDIFF-PULSE-1D/run.py (repro, PASS, l2=1.403e-05)",
+    "benchmarks/DG-ADVDIFF-PULSE-1D/audit_independent.py (this audit)",
+    "tensordg/advection_diffusion_1d.py (real DG solver: LU + mass matrix + theta stepping)",
+    "docs/advection_diffusion_verification.md (module verification history)"
+  ]
+}
