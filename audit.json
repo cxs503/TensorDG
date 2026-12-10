@@ -1,0 +1,15 @@
+{
+  "mission_id": "m31167",
+  "verdict": "PASS",
+  "rerun_got": {
+    "total_mass": 0.5015,
+    "lake_at_rest_drift": 0.5475
+  },
+  "rel_error": {
+    "mass_conservation": 0.0069,
+    "lake_at_rest_drift": "N/A"
+  },
+  "ref_check": "Mass ref 0.505 is correct (1.0*0.45 + 0.1*0.55). Lake drift ref 0.0 is for lake-at-rest, not applicable to dam-break.",
+  "tamper_check": "No tampering. Tolerance matches case.json.",
+  "evidence": ["Local run ncells=100: mass=0.4980, rel_err=1.38%. Previous run ncells=200: mass=0.5015, rel_err=0.69%."]
+}

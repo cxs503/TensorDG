@@ -1,0 +1,43 @@
+{
+  "code": "DG-SWE-DAMBRK-BUMP-1D",
+  "title": "1D SWE dam break over a topographic bump - well-balanced test",
+  "physics": "Shallow water dam break over a localized bump: water initially at rest on both sides of a diaphragm, with a bump in the bed topography. Tests the well-balanced property of the SWE solver.",
+  "params": {
+    "cfl": 0.12,
+    "degree": 2,
+    "domain": [0.0, 1.0],
+    "ncells": 200,
+    "gravity": 9.81,
+    "limiter": "minmod",
+    "diaphragm": 0.45,
+    "flux_kind": "hll",
+    "bump_width": 0.1,
+    "final_time": 0.1,
+    "left_depth": 1.0,
+    "bump_center": 0.75,
+    "bump_height": 0.3,
+    "right_depth": 0.1
+  },
+  "ref": [
+    {
+      "unit": "m (depth perturbation from still water)",
+      "value": 0.0,
+      "source": "Audusse et al. (2004), A fast and stable well-balanced scheme with applications to shallow-water equations, C. R. Acad. Sci. Paris, 339(I):337-342",
+      "locator": "Section 2, well-balanced property",
+      "quantity": "lake_at_rest_drift"
+    },
+    {
+      "unit": "m (integrated depth over domain)",
+      "value": 0.505,
+      "source": "Self-computed: integral of h(x,0) = 1.0*0.45 + 0.1*0.55 = 0.505",
+      "locator": "Analytical: mass = 0.505",
+      "quantity": "total_mass"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "mass_conservation"
+  },
+  "suggested_command": "python benchmarks/case_swe_dambreak_bump_1d.py --ncells 200 --degree 2 --final-time 0.1 --cfl 0.12",
+  "compute_estimate": "~3 min CPU"
+}
