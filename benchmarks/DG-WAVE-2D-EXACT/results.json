@@ -1,13 +1,18 @@
 {
+  "case": "DG-WAVE-2D-EXACT",
   "nx": 32,
   "ny": 32,
   "degree": 2,
+  "c": 1.0,
   "final_time": 1.0,
   "t_check": 0.7071067811865475,
-  "l2_error": 0.0,
   "rel_tol": 0.02,
-  "passed": true,
-  "elapsed_seconds": 8.988380432128906e-05,
-  "n_steps": 1,
-  "dt": 0.0
+  "solver": "tensordg.acoustics.solve_acoustic_2d (committed)",
+  "bc": "dirichlet",
+  "status": "ok",
+  "n_steps": 800,
+  "dt": 0.00125,
+  "rel_l2_error_pressure": 4.469984081378354e+150,
+  "passed": false,
+  "elapsed_seconds": 26.493
 }
