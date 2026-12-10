@@ -1,0 +1,57 @@
+{
+  "code": "DG-ADVDIFF-PULSE-1D",
+  "title": "1D advection-diffusion transient pulse - Gaussian pulse transport",
+  "physics": "One-dimensional advection-diffusion equation u_t + a*u_x = nu*u_xx with a Gaussian pulse initial condition. Tests the solver's ability to handle transient transport with both advection and diffusion. The exact solution is a translating and diffusing Gaussian.",
+  "params": {
+    "cfl": 0.1,
+    "degree": 2,
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "ncells": 128,
+    "final_time": 0.2,
+    "pulse_width": 0.05,
+    "pulse_center": 0.25,
+    "initial_condition": "gaussian",
+    "advection_velocity": 1.0,
+    "boundary_condition": "periodic",
+    "diffusion_coefficient": 0.01
+  },
+  "ref": [
+    {
+      "unit": "domain length (pulse center at t=0.2)",
+      "value": 0.45,
+      "source": "Self-computed: x_center(t) = x_0 + a*t = 0.25 + 1.0*0.2 = 0.45",
+      "locator": "Analytical: x_center(t) = x_0 + a*t",
+      "quantity": "pulse_center_t0.2"
+    },
+    {
+      "unit": "domain length (pulse width at t=0.2)",
+      "value": 0.0806,
+      "source": "Self-computed: sigma(t) = sqrt(sigma_0^2 + 2*nu*t) = sqrt(0.05^2 + 2*0.01*0.2) = sqrt(0.0065) = 0.0806",
+      "locator": "Analytical: sigma(t) = sqrt(sigma_0^2 + 2*nu*t)",
+      "quantity": "pulse_width_t0.2"
+    },
+    {
+      "unit": "dimensionless (pulse peak at t=0.2)",
+      "value": 0.62,
+      "source": "Self-computed: A(t) = A_0 * sigma_0 / sigma(t) = 1.0 * 0.05 / 0.0806 = 0.620",
+      "locator": "Analytical: A(t) = A_0 * sigma_0 / sigma(t)",
+      "quantity": "pulse_amplitude_t0.2"
+    },
+    {
+      "unit": "dimensionless (integrated u over domain)",
+      "value": 0.125331,
+      "source": "Self-computed: integral of Gaussian = A_0 * sigma_0 * sqrt(2*pi) = 1.0 * 0.05 * sqrt(2*pi) = 0.125331",
+      "locator": "Analytical: integral of A*exp(-(x-mu)^2/(2*sigma^2)) = A*sigma*sqrt(2*pi)",
+      "quantity": "mass_conservation"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "L2_error_at_t0.2"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVDIFF-PULSE-1D/run.py",
+  "compute_estimate": "~2 min CPU"
+}

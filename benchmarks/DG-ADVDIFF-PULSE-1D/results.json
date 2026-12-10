@@ -1,0 +1,46 @@
+{
+  "case": "DG-ADVDIFF-PULSE-1D",
+  "mission_id": 31144,
+  "round": 1,
+  "physics": {
+    "a": 1.0,
+    "nu": 0.01,
+    "t_final": 0.2,
+    "x0": 0.25,
+    "sigma0": 0.05,
+    "A0": 1.0,
+    "exact": "u(x,t)=A(t)*exp(-(x-x_c(t))^2/(2*sigma(t)^2))"
+  },
+  "discretisation": {
+    "ncells": 128,
+    "degree": 2,
+    "nsteps": 1280,
+    "dt": 0.00015625,
+    "cfl": 0.1,
+    "theta": 0.5,
+    "penalty": 20.0,
+    "boundary": "periodic"
+  },
+  "reference": {
+    "pulse_center_t0.2": 0.45,
+    "pulse_width_t0.2": 0.0806225774829855,
+    "pulse_amplitude_t0.2": 0.6201736729460423,
+    "mass_conservation": 0.12533141373155002
+  },
+  "results": {
+    "pulse_center_t0.2": 0.4501953125,
+    "pulse_width_t0.2": 0.08062305725168435,
+    "pulse_amplitude_t0.2": 0.6201722181173901,
+    "mass_conservation": 0.12533137805685166,
+    "l2_error": 1.4029187769454457e-05
+  },
+  "rel_error": {
+    "pulse_center": 0.0004340277777777531,
+    "pulse_width": 5.950798322634813e-06,
+    "pulse_amplitude": 2.345840714752208e-06,
+    "mass": 2.8464291034399655e-07,
+    "l2_error": 1.4029187769454457e-05
+  },
+  "verdict": "PASS",
+  "runtime_seconds": 32.267756938934326
+}
