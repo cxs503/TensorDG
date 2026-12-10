@@ -274,6 +274,88 @@ def _hydrostatic_interface_flux(coeff: torch.Tensor, phi_left: torch.Tensor,
     return flux_right, flux_left
 
 
+def _l2_projection_split(initial_h, initial_u, x: torch.Tensor, dx: float,
+                         nodes: torch.Tensor, weights: torch.Tensor,
+                         degree: int, breakpoints) -> tuple:
+    """L2-project a *discontinuous* initial condition, splitting at its jumps.
+
+    A Gauss rule applied to a cell that straddles a jump of the initial
+    condition is **not** exact: the rule samples the two sides of the jump
+    with its own weights, so the modal mean (the cell average, i.e. the
+    quantity the scheme conserves) carries an O(1) error in that cell.  For a
+    dam break that error *is* the mass error of the whole run.
+
+    This helper splits every cell at the given ``breakpoints`` (the x
+    locations of the jumps) and applies the Gauss rule on each sub-interval.
+    The rule is then exact on each piece for a smooth (in particular
+    piecewise constant) initial condition, so the projection is the exact L2
+    projection: the modal mean of every cell is the exact cell average of
+    ``h(x, 0)`` and the higher modes are the exact moments.
+
+    The modal expansion is ``h(xi) = sum_k c_k P_k(xi)`` with the *unnormalised*
+    Legendre polynomials, so
+
+        c_k = (2k+1) / dx * int_cell h(x) P_k(xi(x)) dx,
+
+    and on a sub-interval ``[a, b]`` the Gauss rule gives
+    ``int_a^b f dx = (b-a)/2 * sum_q w_q f(x_q)``.  The Legendre polynomials
+    must be evaluated at the **cell** coordinate ``xi = 2 (x - x_c) / dx`` of the
+    sub-interval nodes, not at the sub-interval's own local coordinate.
+
+    Returns the modal coefficients ``(c_h, c_hu)``, each of shape
+    ``(ncells, degree + 1)``.
+    """
+    ncells = x.shape[0]
+    dev, dtype = x.device, x.dtype
+    brk = sorted(float(b) for b in breakpoints)
+
+    # Sub-interval table: (cell index, left edge, right edge).
+    left_edges = x - 0.5 * dx
+    cell_idx, sub_a, sub_b = [], [], []
+    for i in range(ncells):
+        a, b = float(left_edges[i]), float(left_edges[i] + dx)
+        inner = [q for q in brk if a < q < b]
+        edges = [a] + inner + [b]
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            cell_idx.append(i)
+            sub_a.append(lo)
+            sub_b.append(hi)
+    cell_idx_np = np.asarray(cell_idx, dtype=np.int64)
+    a_t = torch.as_tensor(sub_a, device=dev, dtype=dtype)
+    b_t = torch.as_tensor(sub_b, device=dev, dtype=dtype)
+    cell_x = x[torch.as_tensor(cell_idx_np, device=dev)]
+
+    mid = 0.5 * (a_t + b_t)
+    half = 0.5 * (b_t - a_t)
+    xq = mid[:, None] + half[:, None] * nodes[None, :]           # (nsub, nq)
+    xi = 2.0 * (xq - cell_x[:, None]) / dx                       # (nsub, nq)
+
+    # Legendre polynomials at the sub-interval nodes, in the *cell* variable.
+    xi_np = xi.detach().cpu().numpy()
+    leg = np.stack(
+        [np.polynomial.legendre.legval(xi_np, np.eye(degree + 1)[k])
+         for k in range(degree + 1)], axis=-1)                   # (nsub, nq, deg+1)
+    leg_t = torch.as_tensor(leg, device=dev, dtype=dtype)
+
+    hq = initial_h(xq)
+    uq = initial_u(xq)
+    huq = hq * uq
+    w = weights
+    scale = (b_t - a_t) / dx                                     # (nsub,)
+
+    def _modal(samples):
+        # contrib[s, k] = (2k+1) * (scale_s / 2) * sum_q w_q f_q P_k(xi_sq)
+        contrib = torch.einsum("sq,q,sqk->sk", samples, w, leg_t)
+        contrib = contrib * (0.5 * scale)[:, None]
+        for k in range(degree + 1):
+            contrib[:, k] = contrib[:, k] * (2 * k + 1)
+        out = torch.zeros((ncells, degree + 1), device=dev, dtype=dtype)
+        out.index_add_(0, torch.as_tensor(cell_idx_np, device=dev), contrib)
+        return out
+
+    return _modal(hq), _modal(huq)
+
+
 def _nodal_values(fn, node_x: torch.Tensor, name: str) -> torch.Tensor:
     """Sample ``fn`` on the cell-local nodes, or validate pre-sampled data.
 
@@ -525,6 +607,8 @@ def solve_swe_1d(
     zb_slope: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
     well_balanced: bool = False,
     hydrostatic: bool = True,
+    ic_projection: str = "nodal",
+    ic_breakpoints: Optional[list] = None,
     manning_n: float = 0.0,
     friction_limiter: bool = True,
 ) -> tuple:
@@ -565,6 +649,35 @@ def solve_swe_1d(
         Opt-in: replaces the cell-constant bed slope of the legacy source by an
         exact quadrature.  Ignored when ``well_balanced=True`` (the derivative
         of the polynomial bed is used instead, which is the consistent choice).
+    ic_projection : {"nodal", "l2"}
+        How the initial data are represented in the DG space of the
+        ``well_balanced=True`` path.
+
+        ``"nodal"`` (default) -- the initial depth and velocity are sampled at
+        the same Gauss-Lobatto-Legendre nodes as the bed and interpolated.
+        This is the only representation that makes a still lake a discrete
+        fixed point (``h_h + z_h = eta_0`` as polynomials), so it is the right
+        choice for a *rest state*.
+
+        ``"l2"`` -- the initial data are L2-projected onto the modal basis.
+        The projection reproduces the cell average of ``h(x, 0)`` exactly, so a
+        discontinuous initial condition (dam break) carries its exact integral
+        into the discrete state.  The nodal interpolant instead *aliases* a
+        jump: the modal mean of the interpolant of a Heaviside step is not
+        the cell average, and the resulting deficit is the whole mass error of
+        the run (the scheme conserves the modal mean to round-off afterwards).
+        The bed stays nodal, so the hydrostatic reconstruction and the
+        well-balanced property are unaffected.
+
+        ``ic_breakpoints`` -- x locations of the jumps of the initial
+        condition.  With ``ic_projection="l2"`` the cells are split at those
+        points before the Gauss rule is applied, which makes the projection
+        *exact* for a piecewise smooth (in particular piecewise constant)
+        initial condition: the modal mean of every cell is then the exact
+        cell average of ``h(x, 0)``.  Without the split, a cell that straddles
+        a jump carries an O(1) error in its mean -- for the dam-break case
+        that error is the whole mass error of the run (0.149 % of the total
+        mass at N = 200, 1.19 % at N = 50).
     well_balanced : bool
         Exact lake-at-rest path.  The bed is represented by its degree-``p``
         LGL interpolant and the initial data are collocated at the *same* LGL
@@ -623,6 +736,12 @@ def solve_swe_1d(
         raise ValueError("limiter_stage must be 'every' or 'final'")
     if flux_kind not in ("hll", "lf"):
         raise ValueError("flux_kind must be 'hll' or 'lf'")
+    if ic_projection not in ("nodal", "l2"):
+        raise ValueError("ic_projection must be 'nodal' or 'l2'")
+    if ic_breakpoints is not None and ic_projection != "l2":
+        raise ValueError("ic_breakpoints requires ic_projection='l2'")
+    if ic_breakpoints is not None and not callable(initial_h):
+        raise ValueError("ic_breakpoints requires a callable initial_h")
     if not manning_n >= 0.0:
         raise ValueError("manning_n must be non-negative (0 disables friction)")
     if manning_n > 0.0 and not friction_limiter:
@@ -681,10 +800,45 @@ def solve_swe_1d(
         # Exact derivative of the *polynomial* bed at the Gauss points; using
         # the analytic dz_b/dx here instead would leave an O(dx^(p+1)) residual.
         zb_slope_quad = torch.einsum("cm,qm->cq", cz, dphi) * (2.0 / dx)
-        h_nodes = _nodal_values(initial_h, node_x_lgl, "initial_h")
-        u_nodes = _nodal_values(initial_u, node_x_lgl, "initial_u")
-        coeff[:, :, 0] = h_nodes @ vinv.T
-        coeff[:, :, 1] = (h_nodes * u_nodes) @ vinv.T
+        if ic_projection == "l2":
+            # L2 projection of the initial data onto the modal basis.
+            #
+            # The nodal (LGL) interpolant above is the *only* representation
+            # that makes a still lake a discrete fixed point, because it puts
+            # h and z_b in the same polynomial space (h_h + z_h = eta_0).
+            # It is however wrong for an initial condition with a jump: the
+            # nodal sample of a Heaviside step aliases the discontinuity and
+            # the modal mean of the interpolant is NOT the cell average of
+            # h(x, 0).  For a dam break that error is the *entire* mass error
+            # of the run, because the scheme conserves the modal mean
+            # afterwards (measured: 1.19 % of the total mass at N = 50,
+            # 0.149 % at N = 200 -- see
+            # benchmarks/DG-SWE-DAMBRK-BUMP-1D/).
+            #
+            # The L2 projection has the opposite property: it reproduces the
+            # cell average of h(x, 0) exactly (the projection is exact on the
+            # mean mode), so a discontinuous initial condition carries its
+            # exact integral into the discrete state.  The bed stays nodal, so
+            # the hydrostatic reconstruction and the well-balanced property
+            # are untouched.
+            if ic_breakpoints:
+                coeff[:, :, 0], coeff[:, :, 1] = _l2_projection_split(
+                    initial_h, initial_u, x, dx, nodes, weights,
+                    degree, ic_breakpoints)
+            else:
+                h0 = _nodal_values(initial_h, node_x, "initial_h")
+                u0 = _nodal_values(initial_u, node_x, "initial_u")
+                hu0 = h0 * u0
+                for k in range(degree + 1):
+                    coeff[:, k, 0] = ((2 * k + 1) / 2.0) * torch.einsum(
+                        "cq,q,q->c", h0, weights, phi[:, k])
+                    coeff[:, k, 1] = ((2 * k + 1) / 2.0) * torch.einsum(
+                        "cq,q,q->c", hu0, weights, phi[:, k])
+        else:
+            h_nodes = _nodal_values(initial_h, node_x_lgl, "initial_h")
+            u_nodes = _nodal_values(initial_u, node_x_lgl, "initial_u")
+            coeff[:, :, 0] = h_nodes @ vinv.T
+            coeff[:, :, 1] = (h_nodes * u_nodes) @ vinv.T
         # The face values above may now differ between neighbours; keep the
         # jump used by the legacy source branch consistent with them.
         zb_jump = zb_r - zb_l
@@ -803,6 +957,7 @@ def solve_swe_1d(
         "well_balanced": well_balanced,
         "hydrostatic_reconstruction": bed_modal is not None,
         "bed_representation": ("nodal_lgl_polynomial" if well_balanced else "piecewise_linear"),
+        "ic_projection": ic_projection,
         "zb_modes": (cz if well_balanced else None),
         "time_reached": time,
         "reached_final_time": (not stalled) and time >= final_time - 1e-12,

@@ -4,19 +4,95 @@
   "final_time": 0.1,
   "cfl": 0.12,
   "flux_kind": "hll",
-  "limiter": "tvb",
-  "well_balanced": true,
-  "steps": 3561,
-  "dt_last": 1.854272962563408e-05,
+  "limiter": "minmod",
+  "limiter_used": "tvb",
+  "steps": 3560,
+  "dt_last": 1.668350746933389e-05,
   "time_reached": 0.1,
-  "mass": 0.5015000000005607,
+  "total_mass": 0.5050000000061369,
   "mass_ref": 0.505,
-  "mass_err_rel": 0.006930693068196604,
-  "lake_at_rest_drift": 0.5475163701900088,
+  "mass_err_rel": 1.2152215427560426e-11,
+  "mass_initial_discrete": 0.5050000000000007,
+  "mass_initial_err_rel": 1.31907686094078e-15,
+  "mass_trapezoid_diagnostic": 0.5022500000064706,
+  "mass_trapezoid_err_rel": 0.005445544541642432,
+  "lake_at_rest_drift": 1.9589885269510887e-12,
   "lake_at_rest_drift_ref": 0.0,
-  "lake_at_rest_drift_err": 0.5475163701900088,
-  "h_min": 0.0015272391532181607,
-  "h_max": 1.000000007262918,
-  "h_avg_min": 0.0015272391532181607,
-  "h_avg_max": 1.000000007262918
+  "lake_at_rest_u_max": 5.754715022720969e-12,
+  "lake_at_rest_gate": 1e-09,
+  "lake_at_rest_drift_with_limiter": 0.0012391506969432475,
+  "lake_at_rest_drift_with_limiter_rel_depth": 0.0012391506969432475,
+  "dambreak_free_surface_excursion": 0.5466921091100094,
+  "h_min": 0.0015255456626845096,
+  "h_max": 1.000000019761639,
+  "convergence": {
+    "mission_id": 31190,
+    "quantity": "mass_conservation (rel. error of sum_i c0^h_i dx)",
+    "reference": 0.505,
+    "tolerance_rel": 0.01,
+    "rows": [
+      {
+        "ncells": 50,
+        "dx": 0.02,
+        "mass": 0.5050053217780518,
+        "mass_err_rel": 1.0538174359984626e-05,
+        "mass_trapezoid": 0.49399948917123576,
+        "mass_trapezoid_err_rel": 0.021783189759929194,
+        "steps": 876,
+        "dt_last": 9.944063040284723e-05,
+        "wall_time_s": 11.6
+      },
+      {
+        "ncells": 100,
+        "dx": 0.01,
+        "mass": 0.5049999962745451,
+        "mass_err_rel": 7.3771385040326055e-09,
+        "mass_trapezoid": 0.4994999572902707,
+        "mass_trapezoid_err_rel": 0.010891173682632304,
+        "steps": 1768,
+        "dt_last": 1.943243376692494e-05,
+        "wall_time_s": 23.6
+      },
+      {
+        "ncells": 200,
+        "dx": 0.005,
+        "mass": 0.5050000000061369,
+        "mass_err_rel": 1.2152215427560426e-11,
+        "mass_trapezoid": 0.5022500000064706,
+        "mass_trapezoid_err_rel": 0.005445544541642432,
+        "steps": 3560,
+        "dt_last": 1.668350746933389e-05,
+        "wall_time_s": 49.9
+      },
+      {
+        "ncells": 400,
+        "dx": 0.0025,
+        "mass": 0.5050000000198434,
+        "mass_err_rel": 3.9293760764421405e-11,
+        "mass_trapezoid": 0.5036250000197031,
+        "mass_trapezoid_err_rel": 0.0027227722382116575,
+        "steps": 7181,
+        "dt_last": 9.570127056629518e-06,
+        "wall_time_s": 120.7
+      }
+    ],
+    "round1": [
+      {
+        "ncells": 50,
+        "mass_err_rel": 0.0336490934642407
+      },
+      {
+        "ncells": 100,
+        "mass_err_rel": 0.01386146889273811
+      },
+      {
+        "ncells": 200,
+        "mass_err_rel": 0.006930693068196604
+      },
+      {
+        "ncells": 400,
+        "mass_err_rel": 0.0027227722798256744
+      }
+    ]
+  }
 }

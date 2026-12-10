@@ -1,0 +1,87 @@
+{
+  "mission_id": 31190,
+  "ncells": 200,
+  "final_time": 0.1,
+  "reference_mass": 0.505,
+  "tolerance_rel": 0.01,
+  "rows": [
+    {
+      "variant": "case (cfl 0.12, P2, HLL, minmod)",
+      "cfl": 0.12,
+      "degree": 2,
+      "flux_kind": "hll",
+      "limiter": "minmod",
+      "mass": 0.505000000006532,
+      "mass_err_rel": 1.2934647852241799e-11,
+      "mass_trapezoid_err_rel": 0.005445544540884623,
+      "lake_at_rest_drift": 1.9589885269510887e-12,
+      "steps": 3560,
+      "wall_time_s": 81.2
+    },
+    {
+      "variant": "cfl 0.06",
+      "cfl": 0.06,
+      "degree": 2,
+      "flux_kind": "hll",
+      "limiter": "minmod",
+      "mass": 0.5050000000064673,
+      "mass_err_rel": 1.2806477550587054e-11,
+      "mass_trapezoid_err_rel": 0.005445544541046869,
+      "lake_at_rest_drift": 7.729594742045265e-12,
+      "steps": 7121,
+      "wall_time_s": 162.9
+    },
+    {
+      "variant": "cfl 0.24",
+      "cfl": 0.24,
+      "degree": 2,
+      "flux_kind": "hll",
+      "limiter": "minmod",
+      "mass": 0.5050000000066336,
+      "mass_err_rel": 1.3135807073535268e-11,
+      "mass_trapezoid_err_rel": 0.005445544540664996,
+      "lake_at_rest_drift": 2.7505775435088253e-12,
+      "steps": 1780,
+      "wall_time_s": 40.3
+    },
+    {
+      "variant": "P1",
+      "cfl": 0.12,
+      "degree": 1,
+      "flux_kind": "hll",
+      "limiter": "minmod",
+      "mass": 0.5049999999989576,
+      "mass_err_rel": 2.0641354412288308e-12,
+      "mass_trapezoid_err_rel": 0.005445544552175041,
+      "lake_at_rest_drift": 1.1102230246251565e-15,
+      "steps": 2139,
+      "wall_time_s": 45.0
+    },
+    {
+      "variant": "no limiter",
+      "cfl": 0.12,
+      "degree": 2,
+      "flux_kind": "hll",
+      "limiter": "none",
+      "mass": 0.505000000000115,
+      "mass_err_rel": 2.277606046557747e-13,
+      "mass_trapezoid_err_rel": 0.005445544554251268,
+      "lake_at_rest_drift": 1.9589885269510887e-12,
+      "steps": 2618,
+      "wall_time_s": 69.4
+    },
+    {
+      "variant": "Lax-Friedrichs flux",
+      "cfl": 0.12,
+      "degree": 2,
+      "flux_kind": "lf",
+      "limiter": "minmod",
+      "mass": 0.5050000000062548,
+      "mass_err_rel": 1.2385692031946945e-11,
+      "mass_trapezoid_err_rel": 0.005445544541394886,
+      "lake_at_rest_drift": 3.5909053508476063e-12,
+      "steps": 3558,
+      "wall_time_s": 100.0
+    }
+  ]
+}
