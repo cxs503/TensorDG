@@ -1,38 +1,70 @@
-[
-  {
-    "ncells": 50,
-    "dx": 0.02,
-    "mass": 0.48800720780055845,
-    "mass_err_rel": 0.0336490934642407,
-    "steps": 872,
-    "dt_last": 3.116502063411908e-05,
-    "convergence_order": 1.2794874906751164
-  },
-  {
-    "ncells": 100,
-    "dx": 0.01,
-    "mass": 0.49799995820916726,
-    "mass_err_rel": 0.01386146889273811,
-    "steps": 1769,
-    "dt_last": 2.3018728511625675e-06,
-    "convergence_order": 1.0000086132664379
-  },
-  {
-    "ncells": 200,
-    "dx": 0.005,
-    "mass": 0.5015000000005607,
-    "mass_err_rel": 0.006930693068196604,
-    "steps": 3561,
-    "dt_last": 1.854272962563408e-05,
-    "convergence_order": 1.3479233018126238
-  },
-  {
-    "ncells": 400,
-    "dx": 0.0025,
-    "mass": 0.503624999998688,
-    "mass_err_rel": 0.0027227722798256744,
-    "steps": 7181,
-    "dt_last": 9.570127057295652e-06,
-    "convergence_order": null
-  }
-]
+{
+  "mission_id": 31190,
+  "quantity": "mass_conservation (rel. error of sum_i c0^h_i dx)",
+  "reference": 0.505,
+  "tolerance_rel": 0.01,
+  "rows": [
+    {
+      "ncells": 50,
+      "dx": 0.02,
+      "mass": 0.5050053217780518,
+      "mass_err_rel": 1.0538174359984626e-05,
+      "mass_trapezoid": 0.49399948917123576,
+      "mass_trapezoid_err_rel": 0.021783189759929194,
+      "steps": 876,
+      "dt_last": 9.944063040284723e-05,
+      "wall_time_s": 11.6
+    },
+    {
+      "ncells": 100,
+      "dx": 0.01,
+      "mass": 0.5049999962745451,
+      "mass_err_rel": 7.3771385040326055e-09,
+      "mass_trapezoid": 0.4994999572902707,
+      "mass_trapezoid_err_rel": 0.010891173682632304,
+      "steps": 1768,
+      "dt_last": 1.943243376692494e-05,
+      "wall_time_s": 23.6
+    },
+    {
+      "ncells": 200,
+      "dx": 0.005,
+      "mass": 0.5050000000061369,
+      "mass_err_rel": 1.2152215427560426e-11,
+      "mass_trapezoid": 0.5022500000064706,
+      "mass_trapezoid_err_rel": 0.005445544541642432,
+      "steps": 3560,
+      "dt_last": 1.668350746933389e-05,
+      "wall_time_s": 49.9
+    },
+    {
+      "ncells": 400,
+      "dx": 0.0025,
+      "mass": 0.5050000000198434,
+      "mass_err_rel": 3.9293760764421405e-11,
+      "mass_trapezoid": 0.5036250000197031,
+      "mass_trapezoid_err_rel": 0.0027227722382116575,
+      "steps": 7181,
+      "dt_last": 9.570127056629518e-06,
+      "wall_time_s": 120.7
+    }
+  ],
+  "round1": [
+    {
+      "ncells": 50,
+      "mass_err_rel": 0.0336490934642407
+    },
+    {
+      "ncells": 100,
+      "mass_err_rel": 0.01386146889273811
+    },
+    {
+      "ncells": 200,
+      "mass_err_rel": 0.006930693068196604
+    },
+    {
+      "ncells": 400,
+      "mass_err_rel": 0.0027227722798256744
+    }
+  ]
+}

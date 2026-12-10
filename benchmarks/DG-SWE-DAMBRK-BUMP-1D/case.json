@@ -39,5 +39,20 @@
     "quantity": "mass_conservation"
   },
   "suggested_command": "python benchmarks/case_swe_dambreak_bump_1d.py --ncells 200 --degree 2 --final-time 0.1 --cfl 0.12",
-  "compute_estimate": "~3 min CPU"
+  "compute_estimate": "~3 min CPU",
+  "measurement": {
+    "total_mass": "Dam-break run: mass read from the conserved modal mean sum_i c0^h_i * dx of the DG state (the quantity the semi-discrete scheme conserves).  The initial state is the exact L2 projection of h(x,0) (cells split at the diaphragm), so the discrete initial mass is the reference 0.505 to round-off at every resolution.  Gate: relative error <= tolerance.rel_tol.",
+    "lake_at_rest_drift": "Lake-at-rest run over the SAME bed (eta = h + z_b = eta_0 = left_depth): the Audusse et al. (2004) Sec. 2 well-balanced property.  Measured as max |eta - eta_0| after the run; the reference value is 0 m, so the relative error is undefined and the absolute gate 1e-9 m (round-off level, as in tests/test_swe_well_balanced_exact.py) is used.  The dam-break trajectory cannot carry this quantity: removing the diaphragm must change the free surface, so its excursion is reported as the diagnostic 'dambreak_free_surface_excursion'."
+  },
+  "diagnostics": [
+    "dambreak_free_surface_excursion: max |eta - eta_0| of the dam-break run (physics, not error)",
+    "mass_trapezoid_diagnostic: the same mass read with a trapezoid rule over the cell centres (the round-1 metric; O(dx) bias)",
+    "lake_at_rest_drift_with_limiter: the well-balanced drift with the shock-capturing minmod limiter switched on (the limiter is not part of the Audusse property and perturbs a smooth rest state by O(dx^2))"
+  ],
+  "implementation": {
+    "entry_point": "benchmarks/DG-SWE-DAMBRK-BUMP-1D/run.py",
+    "suggested_command_wrapper": "benchmarks/case_swe_dambreak_bump_1d.py",
+    "limiter_mapping": "'minmod' -> tensordg.limiters 'tvb' (whose default reconstruction is minmod)",
+    "solver_options": "solve_swe_1d(..., well_balanced=True, hydrostatic=True, ic_projection='l2', ic_breakpoints=[diaphragm])"
+  }
 }
