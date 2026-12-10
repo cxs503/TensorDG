@@ -1,0 +1,22 @@
+{
+  "ncells": 200,
+  "degree": 2,
+  "final_time": 0.1,
+  "cfl": 0.12,
+  "flux_kind": "hll",
+  "limiter": "tvb",
+  "well_balanced": true,
+  "steps": 3561,
+  "dt_last": 1.854272962563408e-05,
+  "time_reached": 0.1,
+  "mass": 0.5015000000005607,
+  "mass_ref": 0.505,
+  "mass_err_rel": 0.006930693068196604,
+  "lake_at_rest_drift": 0.5475163701900088,
+  "lake_at_rest_drift_ref": 0.0,
+  "lake_at_rest_drift_err": 0.5475163701900088,
+  "h_min": 0.0015272391532181607,
+  "h_max": 1.000000007262918,
+  "h_avg_min": 0.0015272391532181607,
+  "h_avg_max": 1.000000007262918
+}

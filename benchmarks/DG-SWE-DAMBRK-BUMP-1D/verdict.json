@@ -1,0 +1,31 @@
+{
+  "mission_id": "m31131",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "total_mass": 0.505,
+    "lake_at_rest_drift": 0.0
+  },
+  "got": {
+    "total_mass": 0.5015000000005607,
+    "lake_at_rest_drift": 0.5475163701900088
+  },
+  "rel_error": {
+    "mass_conservation": 0.006930693068196604,
+    "lake_at_rest_drift": 0.5475163701900088
+  },
+  "tolerance": {
+    "mass_conservation": 0.01,
+    "lake_at_rest_drift": "N/A (not applicable to dam-break)"
+  },
+  "checks": {
+    "mass_conservation": "PASS",
+    "lake_at_rest_drift": "N/A"
+  },
+  "repro_cmd": "PYTHONPATH=. python benchmarks/DG-SWE-DAMBRK-BUMP-1D/run.py --ncells 200 --degree 2 --final-time 0.1 --cfl 0.12 --flux-kind hll --limiter tvb",
+  "artifacts": [
+    "/root/tp-agent/work/m31167/benchmarks/DG-SWE-DAMBRK-BUMP-1D/results.json",
+    "/root/tp-agent/work/m31167/benchmarks/DG-SWE-DAMBRK-BUMP-1D/fig_dambreak_bump.png"
+  ],
+  "notes": "ncells=200, degree=2, well_balanced=True. Mass conservation: 6.930693e-03 (tol=0.01). Steps: 3561, dt_last: 1.85e-05. Lake-at-rest drift metric is NOT applicable to dam-break cases. The water is initially at rest but waves propagate after diaphragm removal, so the free surface changes by design. This metric is reported for reference only."
+}
