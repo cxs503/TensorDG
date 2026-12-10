@@ -1,0 +1,46 @@
+{
+  "mission_id": "m31070",
+  "case": "DG-LAMB-OOSEN-VORTEX",
+  "verdict": "FAIL",
+  "headline": "【benchmark专项·求解器修正 R1 / DG-LAMB-OOSEN-VORTEX】HONEST-FAIL：求解器误差超标（L2 12.98%, v_theta 6.03%, circulation 15.10%），未通过 5% 容差门。",
+  "errors": {
+    "L2_rel_vtheta_annulus": {
+      "got": 0.12981334185067417,
+      "tol": 0.05,
+      "pass": false
+    },
+    "vtheta_r02": {
+      "got": 0.060304215665512875,
+      "tol": 0.05,
+      "pass": false
+    },
+    "circulation_r04": {
+      "got": 0.15101207448216764,
+      "tol": 0.05,
+      "pass": false
+    },
+    "vr_max": {
+      "got": 0.1581290332434507,
+      "tol": null,
+      "pass": null
+    },
+    "vr_l2": {
+      "got": 0.053612455267425134,
+      "tol": null,
+      "pass": null
+    }
+  },
+  "metadata": {
+    "cells": [16, 16],
+    "degree": 2,
+    "time_abs": 1.0,
+    "duration": 0.5,
+    "mu": 0.01,
+    "nu": 0.01,
+    "steps": 2215,
+    "dt": 0.00016730799913894367
+  },
+  "fail_stage": "verification",
+  "failure_reason": "求解器在 16x16 网格、P2 精度下，Lamb-Oseen 涡旋衰减的 L2 相对误差为 12.98%，v_theta 点值误差 6.03%，环量误差 15.10%，均超过 5% 容差。径向速度 v_r 最大值为 0.158，表明存在显著的伪径向流动（可能源于可压缩求解器的声学瞬态或粘性离散误差）。求解器计算极慢（2215 步，dt~1.6e-4），难以进行网格收敛性研究。",
+  "next_steps": "1. 检查初始条件是否引入声学瞬态（尝试降低 Gamma 或增加 t0_init）；2. 检查 BR1 粘性离散格式在低雷诺数下的精度；3. 考虑使用不可压缩求解器或低马赫数修正。"
+}
