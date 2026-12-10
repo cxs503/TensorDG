@@ -1,0 +1,90 @@
+{
+  "mission_id": "m31135",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS DG-BURGERS-SHOCK-1D: shock position 0.500000 vs ref 0.500000 (rel 1.10e-12), layer width 0.13052 vs corrected ref 0.13084 (rel 2.42e-03), mass |7.08e-16|",
+  "ref": {
+    "shock_position": {
+      "value": 0.4999999999994515,
+      "source": "Cole-Hopf exact solution (tensordg.cases.viscous_burgers_1d.exact_solution); design value 0.5 confirmed",
+      "design_value": 0.5,
+      "design_locator": "Cole (1951), eq. (14)",
+      "locator_correction": "Cole (1951) eq. (14) is the Cole-Hopf transform, not a shock position",
+      "tolerance": 0.05
+    },
+    "shock_thickness": {
+      "value": 0.1308388365255512,
+      "source": "Cole-Hopf exact solution, delta_50 = measure{x : -du/dx >= 0.5 max(-du/dx)} (compression side; the datum also carries a rarefaction near x=0)",
+      "design_value": 0.02,
+      "design_source": "Self-computed: viscous layer thickness ~ O(nu/u) = 0.01/1.0 = 0.01; at t=0.1, diffusion spreads to ~sqrt(nu*t) = sqrt(0.001) = 0.032",
+      "locator_correction": "design value rejected: self-inconsistent derivation and a pre-shock state at t=0.1",
+      "tolerance": 0.05
+    },
+    "mass_conservation": {
+      "value": 0.0,
+      "source": "Conservation law; integral of sin(2*pi*x) over [0,1] = 0",
+      "tolerance": 1e-10
+    }
+  },
+  "got": {
+    "shock_position": 0.5000000000000002,
+    "shock_position_secondary_locator": 0.5,
+    "shock_thickness": 0.1305225844771289,
+    "shock_thickness_energy_measure": 0.13047929405104927,
+    "mass_conservation": 7.077671781985373e-16,
+    "relative_l2_error_vs_cole_hopf": 4.530118075689148e-06,
+    "total_energy": 0.229129217960546,
+    "steps": 27781,
+    "dt": 3.5995824484359815e-06
+  },
+  "rel_error": {
+    "shock_position": 1.0974554598431713e-12,
+    "shock_position_vs_design_ref": 4.440892098500626e-16,
+    "shock_thickness": 0.002417111438930831,
+    "shock_thickness_vs_design_ref": 5.526129223856445,
+    "mass_conservation": null,
+    "mass_conservation_abs_error": 7.077671781985373e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "shock_position_error",
+    "mass_abs_tol": 1e-10
+  },
+  "checks": {
+    "shock_position": {
+      "ref": 0.4999999999994515,
+      "got": 0.5000000000000002,
+      "rel_error": 1.0974554598431713e-12,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: rel_error=1.097e-12 <= 0.05; design ref 0.5 confirmed by the Cole-Hopf solution (0.499999999999); secondary locator (descending zero crossing) = 0.500000000000"
+    },
+    "shock_thickness": {
+      "ref": 0.1308388365255512,
+      "got": 0.1305225844771289,
+      "rel_error": 0.002417111438930831,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS: rel_error=2.417e-03 <= 0.05 against the corrected reference (Cole-Hopf delta_50 = 0.130839); design value 0.02 gives rel_error=5.526 (design ref defective)"
+    },
+    "mass_conservation": {
+      "ref": 0.0,
+      "got": 7.077671781985373e-16,
+      "abs_error": 7.077671781985373e-16,
+      "tolerance": 1e-10,
+      "pass": true,
+      "note": "PASS: |mass|=7.078e-16 <= 1e-10 (relative error is undefined for ref = 0, so an absolute tolerance is used, as in the sibling case DG-VISCOUS-BURGERS-COLEHOPF)"
+    }
+  },
+  "repro_cmd": "cd <repo-root> && python3 benchmarks/DG-BURGERS-SHOCK-1D/run.py",
+  "artifacts": [
+    "benchmarks/DG-BURGERS-SHOCK-1D/case.json",
+    "benchmarks/DG-BURGERS-SHOCK-1D/run.py",
+    "benchmarks/DG-BURGERS-SHOCK-1D/results.json",
+    "benchmarks/DG-BURGERS-SHOCK-1D/verdict.json",
+    "tensordg/cases/burgers_shock_1d.py",
+    "docs/CASE-DG-BURGERS-SHOCK-1D.md",
+    "tests/test_case_burgers_shock_1d.py"
+  ],
+  "notes": "REFERENCE AUDIT (step 0 of the mission). (1) shock_position: design value 0.5 is CONFIRMED (the datum sin(2 pi x) has its most negative slope at x = 0.5, so the compression layer forms there and, by the antisymmetry u(1-x) = -u(x), it stays there; the Cole-Hopf exact solution gives 0.499999999999). The design locator is defective: Cole (1951), Q. Appl. Math. 9:225-235, eq. (14) is the Cole-Hopf transformation itself, not a shock position. (2) shock_thickness: design value 0.02 is REJECTED as a reference and replaced by the measured Cole-Hopf exact value delta_50 = 0.130839 (definition: measure of {x : -du/dx >= 0.5 max(-du/dx)} (compression side) at t = final_time). Reasons: (a) the design's own derivation is self-inconsistent (nu/u = 0.01 and sqrt(nu t) = 0.032, tabulated 0.02 is neither); (b) at the documented final_time = 0.1 the solution is still PRE-shock: the shock formation time of sin(2 pi x) is 1/(2 pi) = 0.15915 > 0.1, so no shock exists yet and the layer is the nonlinear compression wave, whose width is set by the steepening history, not by the viscous scale nu/u. The design value is kept in the artifacts for traceability; against it the DG value has rel_error = 5.526. (3) mass_conservation: design value 0.0 CONFIRMED (mean of sin(2 pi x)); checked with an absolute tolerance because a relative error is undefined at ref = 0. PHYSICAL STATE: the case title describes a shock that has formed and diffused; at the documented final_time the shock has NOT yet formed (t_break = 0.15915). The measured state is the pre-shock compression layer, which is why the layer width is far larger than the viscous scale."
+}

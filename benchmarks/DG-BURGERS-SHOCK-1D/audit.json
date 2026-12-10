@@ -1,0 +1,99 @@
+{
+  "mission_id": 31164,
+  "round": 1,
+  "anchor": "BENCH-DG-BURGERS-SHOCK-1D",
+  "case_key": "DG-BURGERS-SHOCK-1D",
+  "verdict": "PASS",
+  "headline": "PASS DG-BURGERS-SHOCK-1D (independent R1): rerun cj9623 reproduces m31135 to ~1e-14; shock_position 0.4999999999999997 vs ref 0.5 (rel 6e-16, tol 0.05); delta_50 0.1305226 vs corrected Cole-Hopf ref 0.1308388 (rel 2.42e-03); mass |3.33e-16| <= 1e-10. Reference values independently recomputed (no repo imports) and confirmed; no tamper evidence.",
+  "rerun": {
+    "job_id": "cj9623",
+    "node": "n330",
+    "rc": 0,
+    "repro_cmd": "python3 benchmarks/DG-BURGERS-SHOCK-1D/run.py",
+    "config_changed": false,
+    "note": "Configuration identical to m31135 (ncells=128, degree=2, nu=0.01, t=0.1, cfl=0.1, AV filter s0=-4,kappa=1,alpha_max=10). Step count differs (38792 vs 27781) because the diffusive-spectrum dt estimate is float-nondeterministic across runs, but every final-state measurement reproduces to <=1.5e-14, i.e. the solution is robust to the step count."
+  },
+  "rerun_got": {
+    "shock_position_gradient": 0.4999999999999997,
+    "shock_position_zero_crossing": 0.49999999999999994,
+    "shock_thickness_delta_50": 0.13052258447711404,
+    "shock_thickness_delta_energy": 0.13047929405105815,
+    "mass_conservation": -3.3306690738754696e-16,
+    "relative_l2_error_vs_cole_hopf": 4.5301180757748535e-06,
+    "total_energy": 0.22912921796055816,
+    "steps": 38792,
+    "dt": 2.577851103320272e-06
+  },
+  "previous_got_m31135": {
+    "shock_position_gradient": 0.5000000000000002,
+    "shock_position_zero_crossing": 0.5,
+    "shock_thickness_delta_50": 0.1305225844771289,
+    "shock_thickness_delta_energy": 0.13047929405104927,
+    "mass_conservation": 7.077671781985373e-16,
+    "relative_l2_error_vs_cole_hopf": 4.530118075689148e-06,
+    "total_energy": 0.229129217960546,
+    "steps": 27781,
+    "dt": 3.5995824484359815e-06
+  },
+  "rerun_reproduction_max_abs_diff": 1.49e-14,
+  "rel_error": {
+    "shock_position_vs_design_ref_0.5": 6.0e-16,
+    "shock_position_vs_cole_hopf_ref": 1.096e-12,
+    "shock_position_zero_crossing_vs_0.5": 1.2e-16,
+    "shock_thickness_delta_50_vs_corrected_ref_0.1308388": 0.0024171,
+    "shock_thickness_delta_50_vs_design_ref_0.02": 5.526,
+    "mass_conservation_abs": 3.3306690738754696e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "shock_position_error",
+    "mass_abs_tol": 1e-10
+  },
+  "checks": {
+    "shock_position": {
+      "design_ref": 0.5,
+      "cole_hopf_ref": 0.4999999999994515,
+      "got": 0.4999999999999997,
+      "rel_error_vs_design": 6.0e-16,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS. The only quantity gated by the design-sheet tolerance. Confirmed by independent Cole-Hopf computation (0.5 exactly by the antisymmetry u(1-x)=-u(x); numerically 0.5+/-0.001) and by the in-repo doc."
+    },
+    "shock_thickness": {
+      "design_ref": 0.02,
+      "corrected_ref_cole_hopf": 0.1308388365255512,
+      "got": 0.13052258447711404,
+      "rel_error_vs_corrected": 0.0024171,
+      "rel_error_vs_design": 5.526,
+      "tolerance": 0.05,
+      "pass": true,
+      "note": "PASS against the corrected Cole-Hopf reference (independently confirmed: 0.1308+/-0.0003 over N=4096..32768). NOT gated by the design sheet (no tolerance assigned). Against the defective design value 0.02 the rel_error is 5.526; that design value is self-inconsistent (its own derivation quotes 0.01 and 0.032, tabulates 0.02) and physically inapplicable because t=0.1 < t_break=1/(2*pi)=0.15915 (pre-shock compression layer, not a developed viscous shock). The correction does not affect the PASS/FAIL verdict, which hinges on shock_position."
+    },
+    "mass_conservation": {
+      "ref": 0.0,
+      "got": -3.3306690738754696e-16,
+      "abs_error": 3.3306690738754696e-16,
+      "tolerance": 1e-10,
+      "pass": true,
+      "note": "PASS. |mass| <= 1e-10 (absolute tolerance because ref=0 makes a relative error undefined)."
+    }
+  },
+  "ref_check": "CONFIRMED. (1) shock_position=0.5: independently recomputed via a from-scratch Cole-Hopf solution (u=-2*nu*(ln phi)_x, phi evolved exactly in Fourier space as the periodic heat kernel of phi0=exp((cos 2pi x -1)/(4 pi nu)); NO tensordg imports). The antisymmetry u(1-x,t)=-u(x,t) (an exact symmetry of the viscous Burgers equation, verified by substitution) pins the compression layer to x=0.5 for all t; the independent numeric gives 0.5+/-0.001 and the in-repo exact-solution reference is 0.4999999999994515. The design locator 'Cole (1951) eq. (14)' is a mis-citation (eq. 14 is the Cole-Hopf transformation, not a shock position) but the VALUE 0.5 is correct. (2) shock_thickness: the design value 0.02 is REJECTED (self-inconsistent derivation; pre-shock state at t=0.1<t_break=0.15915, so the viscous scale nu/u does not apply). The corrected reference delta_50=0.1308388 (Cole-Hopf exact, compression-side definition measure{x:-du/dx>=0.5 max(-du/dx)}) is independently confirmed: my from-scratch computation gives 0.13046..0.13110 (center 0.1308+/-0.0003) over N=4096..32768, and the two thickness definitions (compression-only vs |du/dx|) coincide exactly because the rarefaction peak |du/dx|=3.80 < 0.5*13.57=6.79. (3) mass=0.0: confirmed (mean of sin(2pi x) is 0; independent computation gives 0.0). At least one independent source satisfied for every quantity (my from-scratch Cole-Hopf + in-repo doc docs/CASE-DG-BURGERS-SHOCK-1D.md).",
+  "tamper_check": "CLEAN. (1) git diff origin/main...HEAD --stat: all 11 files are NEW (2681 insertions, 0 deletions) - no modification of any pre-existing file, so no ref change, no tolerance loosening, no test edit in the diff. (2) grep for the previous got/ref constants (0.5000000000000002, 0.1305225844771289, 7.077671781985373e-16, 0.4999999999994515, 0.1308388365255512, 1.0974554598431713e-12, 0.002417111438930831) across run.py, tensordg/cases/burgers_shock_1d.py and tests/test_case_burgers_shock_1d.py: NO matches - the got values are not hardcoded; metrics are computed from the marched field via shock_position_from_gradient / layer_width / total_mass. (3) The design-sheet refs (0.5, 0.02, 0.0) are preserved verbatim in case.json for traceability; the corrected refs live in results.json/verdict.json with the rejection documented. (4) The shock_thickness ref correction (0.02 -> 0.1308388) is a documented reference AUDIT, not fabrication: the design value is objectively defective, the correction is transparent, the design value is retained, the corrected value is independently confirmed, and it does not affect the gated quantity (shock_position).",
+  "evidence": [
+    "runs/m31164/fetch_cj9623/cj9623/repo/benchmarks/DG-BURGERS-SHOCK-1D/results.json (rerun cj9623 raw numbers)",
+    "runs/m31164/indep_ref.py (from-scratch Cole-Hopf reference, no repo imports)",
+    "runs/m31164/indep_ref.json (independent reference values)",
+    "runs/m31164/indep_ref_convergence.json (delta_50 convergence N=4096..32768)",
+    "benchmarks/DG-BURGERS-SHOCK-1D/verdict.json (m31135 verdict, merged from agent/m31135)",
+    "docs/CASE-DG-BURGERS-SHOCK-1D.md (in-repo case doc + reference audit)",
+    "git diff origin/main...HEAD --stat (tamper check: all-new files)"
+  ],
+  "convergence_sensitivity": {
+    "mesh_refinement_delta_50_error_order_32to64_no_filter": 1.843,
+    "mesh_refinement_rel_l2_order_32to64_no_filter": 2.914,
+    "av_filter": "inert at N=128 (sensor_max -6.141 < s0-kappa=-5, 0 cells flagged); fires at N=32 (10 cells, alpha_max=10)",
+    "post_shock_t0.2": "exact delta_50=0.048704 (shock formed, t=0.2>t_break=0.15915); DG N=64 delta_50=0.035360 (layer ~3.1 cells wide, under-resolved) - reported as sensitivity, not part of the verdict"
+  },
+  "notes": "Independent R1 re-verification of m31135. The previous PASS is CONFIRMED: the rerun reproduces every measurement to ~1e-14, all three reference quantities are inside tolerance against the audited references, the reference values are independently recomputed and confirmed, and there is no tamper evidence. The one judgment call in the previous mission - correcting the defective design shock_thickness ref 0.02 to the Cole-Hopf exact 0.1308388 - is legitimate (documented, design value retained, independently confirmed, and it does not affect the gated shock_position quantity). Residual caveats carried from m31135: the case title 'shock formation' is inaccurate for t=0.1 (pre-shock; t_break=0.15915), the design locator for shock_position is a mis-citation, and the design suggested_command points at a non-existent file."
+}
