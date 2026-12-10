@@ -1,0 +1,42 @@
+{
+  "mission_id": 31244,
+  "round": 2,
+  "role": "independent re-verifier (R2) of m31219",
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj9798 (cluster node n315, 4 cores, 3.1 min)",
+    "repro_cmd": "PYTHONPATH=. python benchmarks/DG-SWE-DAMBRK-BUMP-1D/run.py --ncells 200 --degree 2 --final-time 0.1 --cfl 0.12 --flux-kind hll --limiter minmod",
+    "config_changed": false,
+    "steps": 3560,
+    "time_reached": 0.1
+  },
+  "rerun_got": {
+    "total_mass": 0.5050000000061369,
+    "lake_at_rest_drift": 1.9589885269510887e-12
+  },
+  "rel_error": {
+    "mass_conservation": 1.2152215427560426e-11,
+    "lake_at_rest_drift": 1.9589885269510887e-12
+  },
+  "gates": {
+    "mass_conservation": "rel <= 0.01 (case.json tolerance) -> 1.215e-11 PASS",
+    "lake_at_rest_drift": "abs <= 1e-9 m (ref is 0 m, relative undefined; round-off gate, same as tests/test_swe_well_balanced_exact.py) -> 1.959e-12 PASS"
+  },
+  "ref_check": "PASS. (1) total_mass=0.505: independently recomputed 1.0*0.45 + 0.1*0.55 = 0.505 (diaphragm x=0.45, left depth 1.0, right depth 0.1, domain [0,1]); matches case.json and spec. (2) lake_at_rest_drift=0.0: Audusse et al. (2004) C.R. Acad. Sci. Paris 339(I):337-342 Sec.2 well-balanced property (lake at rest = discrete fixed point); independent in-repo source tests/test_swe_well_balanced_exact.py::test_curved_bed_lake_at_rest_is_machine_precise asserts drift < 1e-9 m on a curved bed. Sources consistent.",
+  "tamper_check": "PASS. git diff origin/main...HEAD touches ONLY benchmark artifacts (results.json, verdict.json, 2 figures, 2 pytest logs, run_split_m31219.py, 2 report scripts); zero changes to tensordg/, tests/, case.json. verdict.json delta = mission_id 31190->31219 + rerun values at round-off level only; ref values, tolerance (0.01) and lake gate (1e-9) untouched. run.py reads mass_ref from case.json (not hardcoded) and computes the verdict from live run output. Solver code identical between origin/main and HEAD (git diff tensordg/ tests/ empty); the exact-L2-projection solver fix is already in main with its own regression test. No hardcoding of got values found.",
+  "consistency_with_m31219": {
+    "mass": "m31219 got 0.5049999999994139 vs my rerun 0.5050000000061369 (diff 6.7e-12, round-off/node non-determinism; my value exactly reproduces the pre-m31219 main value)",
+    "drift": "m31219 got 2.541e-12 vs my rerun 1.959e-12 (diff 5.8e-13, same class)"
+  },
+  "evidence": [
+    "runs/m31244/results_r2.json (independent rerun output, cj9798)",
+    "runs/m31244/verdict_r2.json (verdict computed by run.py from the rerun)",
+    "runs/m31244/fig_r2.png (rerun fields figure)",
+    "benchmarks/DG-SWE-DAMBRK-BUMP-1D/case.json (spec, unmodified vs main)",
+    "benchmarks/DG-SWE-DAMBRK-BUMP-1D/convergence.json (N=50/100/200 mass error 1.05e-5 / 7.38e-9 / 1.22e-11)",
+    "benchmarks/DG-SWE-DAMBRK-BUMP-1D/sensitivity.json (cfl/flux/limiter variants)",
+    "tests/test_swe_well_balanced_exact.py (in-repo independent source for the 0 m reference)"
+  ],
+  "pre_work_checks": "knowledge_base / negative_knowledge_ledger / oss_solutions queries NOT RUN: API endpoints 404 on this instance and psql read denied (permission denied for all three tables). Recorded as environment friction; no same-domain negative knowledge could be consulted.",
+  "notes": "lake_at_rest_drift is measured on the lake-at-rest state over the same bed (eta = h + z_b = 1.0), the only configuration where the Audusse 0 m reference is attainable; the dam-break free-surface excursion (0.546692 m) is physics, reported as diagnostic. With the case limiter the drift is 1.239e-3 m (O(dx^2) limiter perturbation of a smooth rest state), also reported as diagnostic."
+}
