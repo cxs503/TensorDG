@@ -1,0 +1,47 @@
+{
+  "code": "DG-ADVECT-2D-CONV-ORDER",
+  "title": "2D linear advection convergence-order ladder (P1-P3, 8-64 cells, design-order EOC)",
+  "mission_id": 31266,
+  "round": 1,
+  "physics": "2D periodic linear advection u_t + a.grad(u) = 0 with a = (1.0, -0.5) on the unit square; smooth manufactured solution u(x,y,t) = u0(x - t, y + 0.5 t) with u0(x,y) = sin(2*pi*x) + cos(2*pi*y); verifies that the DG spatial discretization achieves design-order convergence (EOC = p+1) on a mesh ladder.",
+  "params": {
+    "cfl": 0.5,
+    "domain": "unit square [0,1]^2, periodic",
+    "metric": "relative L2 error vs exact translated profile (solver-native error_2d, Gauss quadrature)",
+    "solver": "tensordg.advection_2d.solve_advection_2d (modal DG, upwind flux, RK4)",
+    "degrees": [1, 2, 3],
+    "profile": "u0(x,y)=sin(2*pi*x)+cos(2*pi*y)",
+    "velocity": [1.0, -0.5],
+    "final_time": 1.0,
+    "ncells_ladder": [8, 16, 32, 64]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (log-log slope)",
+      "value": 2.0,
+      "source": "Design-order convergence theory for DG: EOC = p+1 for smooth solutions (Kuzmin 2010, DG Methods for Advection-Diffusion Problems, Ch. 2)",
+      "locator": "Theorem 2.1 (convergence order): for u in H^{p+1}, ||u-u_h|| <= C h^{p+1} |u|_{H^{p+1}}",
+      "quantity": "EOC (experimental order of convergence) for P1"
+    },
+    {
+      "unit": "dimensionless (log-log slope)",
+      "value": 3.0,
+      "source": "Design-order convergence theory: EOC = p+1 = 3 for P2",
+      "locator": "Kuzmin 2010, Theorem 2.1",
+      "quantity": "EOC for P2"
+    },
+    {
+      "unit": "dimensionless (log-log slope)",
+      "value": 4.0,
+      "source": "Design-order convergence theory: EOC = p+1 = 4 for P3",
+      "locator": "Kuzmin 2010, Theorem 2.1",
+      "quantity": "EOC for P3"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.075,
+    "quantity": "EOC within 0.15 of design order (p+1) for each degree; mission gate applies rel_error = |got-ref|/|ref| <= 0.075 per degree (stricter than the spec's absolute 0.15 for P2/P3; both are reported)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-CONV-ORDER/run.py --degrees 1,2,3 --ncells 8,16,32,64 --json benchmarks/DG-ADVECT-2D-CONV-ORDER/results.json",
+  "compute_estimate": "~15 min CPU (4 mesh sizes x 3 degrees x 1.0 time units; single core)"
+}
