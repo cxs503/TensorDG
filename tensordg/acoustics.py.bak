@@ -459,14 +459,12 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
     k = phi.shape[1]
 
     q = modal_to_quadrature(coeff, phi)
-    cfx = torch.einsum("ka,lb,ijabm->ijklm", proj, proj,
-                       acoustic_flux_x(q, medium))
-    cfy = torch.einsum("ka,lb,ijabm->ijklm", proj, proj,
-                       acoustic_flux_y(q, medium))
+    cfx = torch.einsum("a,ka,ijabm->ijkm", 1.0/ops["weights"], phi, acoustic_flux_x(q, medium))
+    cfy = torch.einsum("a,ka,ijabm->ijkm", 1.0/ops["weights"], phi, acoustic_flux_y(q, medium))
 
     # ---- volume ------------------------------------------------------------
-    rhs = -(2.0 / hx) * torch.einsum("kn,ijnlm->ijklm", dmat, cfx) \
-          -(2.0 / hy) * torch.einsum("ln,ijknm->ijklm", dmat, cfy)
+    rhs = -(2.0 / hx) * torch.einsum("kn,ijnm->ijkm", dmat, cfx) \
+          -(2.0 / hy) * torch.einsum("ln,ijnm->ijlm", dmat, cfy)
 
     face_x, face_y = 2.0 / hx, 2.0 / hy
     mass = mass_inv.view(1, 1, k, k, 1)
@@ -484,14 +482,12 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
         star_r = acoustic_riemann_flux_x(u_r, torch.roll(u_l, shifts=-1, dims=0), medium)
         g_r = star_r - acoustic_flux_x(u_r, medium)
         proj_r = torch.einsum("lb,ijbm->ijlm", svec, g_r)
-        rhs = rhs - face_x * mass * pr * proj_r.view(proj_r.shape[0], proj_r.shape[1], 1,
-                                                     proj_r.shape[2], proj_r.shape[3])
+        rhs = rhs - face_x * mass * pr * proj_r.unsqueeze(3)
 
         star_l = acoustic_riemann_flux_x(torch.roll(u_r, shifts=1, dims=0), u_l, medium)
         g_l = (-star_l) + acoustic_flux_x(u_l, medium)          # outward normal -e_x
         proj_l = torch.einsum("lb,ijbm->ijlm", svec, g_l)
-        rhs = rhs - face_x * mass * pl * proj_l.view(proj_l.shape[0], proj_l.shape[1], 1,
-                                                     proj_l.shape[2], proj_l.shape[3])
+        rhs = rhs - face_x * mass * pl * proj_l.unsqueeze(3)
     elif bc_x == "dirichlet":
         # Dirichlet BC: p=0 on boundaries.
         # Left boundary (x=0): n=-e_x. Riemann problem with normal +e_x (from boundary to interior).
@@ -506,8 +502,7 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
         star_l[..., _P] = - medium.bulk_modulus * u_l_vel
         g_l = (-star_l) + acoustic_flux_x(u_l, medium)
         proj_l = torch.einsum("lb,ijbm->ijlm", svec, g_l)
-        rhs = rhs - face_x * mass * pl * proj_l.view(proj_l.shape[0], proj_l.shape[1], 1,
-                                                     proj_l.shape[2], proj_l.shape[3])
+        rhs = rhs - face_x * mass * pl * proj_l.unsqueeze(3)
 
         # Right boundary (x=Lx): n=+e_x. Riemann problem with normal +e_x (from interior to boundary).
         # Left state = interior (u_r), Right state = boundary (p=0).
@@ -518,11 +513,10 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
         p_r = u_r[..., _P]
         u_r_vel = u_r[..., _U]
         star_r = torch.zeros_like(u_r)
-        star_r[..., _P] = medium.bulk_modulus * u_r_vel + medium.c * p_r
+        star_r[..., _P] = 0.5 * medium.bulk_modulus * u_r_vel + 0.5 * medium.c * p_r
         g_r = star_r - acoustic_flux_x(u_r, medium)
         proj_r = torch.einsum("lb,ijbm->ijlm", svec, g_r)
-        rhs = rhs - face_x * mass * pr * proj_r.view(proj_r.shape[0], proj_r.shape[1], 1,
-                                                     proj_r.shape[2], proj_r.shape[3])
+        rhs = rhs - face_x * mass * pr * proj_r.unsqueeze(3)
     else:
         raise ValueError(f"unsupported x boundary condition {bc_x!r}")
 
@@ -570,7 +564,7 @@ def _acoustic_rhs(coeff: torch.Tensor, ops, medium: AcousticMedium,
         p_t = u_t[..., _P]
         v_t = u_t[..., _V]
         star_t = torch.zeros_like(u_t)
-        star_t[..., _P] = medium.bulk_modulus * v_t + medium.c * p_t
+        star_t[..., _P] = 0.5 * medium.bulk_modulus * v_t + 0.5 * medium.c * p_t
         g_t = star_t - acoustic_flux_y(u_t, medium)
         proj_t = torch.einsum("ka,ijam->ijkm", svec, g_t)
         pr_l = phi_right.view(1, 1, 1, k, 1)
