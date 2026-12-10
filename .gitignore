@@ -23,3 +23,6 @@ shu_osher_results/_cache/
 
 # Python bytecode
 tensordg/__pycache__/
+
+# m31164: local audit scratch (indep ref scripts, report build, cluster fetch) - not for GitHub
+runs/

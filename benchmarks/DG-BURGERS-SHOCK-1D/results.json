@@ -1,0 +1,414 @@
+{
+  "case_key": "DG-BURGERS-SHOCK-1D",
+  "mission_id": "m31135",
+  "round": 1,
+  "quick": false,
+  "parameters": {
+    "ncells": 128,
+    "degree": 2,
+    "final_time": 0.1,
+    "nu": 0.01,
+    "cfl": 0.1,
+    "penalty": 20.0,
+    "amplitude": 1.0,
+    "limiter": "artificial_viscosity",
+    "artificial_viscosity_params": {
+      "s0": -4.0,
+      "kappa": 1.0,
+      "alpha_max": 10.0
+    },
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "initial_condition": "sin(2*pi*x) (periodic)",
+    "samples_per_cell": 64,
+    "reference_grid_points": 8192
+  },
+  "reference": {
+    "shock_position_gradient": 0.4999999999994515,
+    "shock_position_zero_crossing": 0.5,
+    "delta_50": 0.1308388365255512,
+    "delta_25": 0.1973039000224683,
+    "delta_10": 0.256996432909908,
+    "delta_energy": 0.13097508001123667,
+    "max_abs_u": 0.9610252710202782,
+    "max_abs_ux": 13.573689898603561,
+    "min_ux": -13.573689898603561,
+    "cross_check_max_abs_difference": 4.2630673990906587e-10,
+    "cross_check_max_rel_difference": 4.435957646113455e-10,
+    "npoints": 8192
+  },
+  "main": {
+    "ncells": 128,
+    "degree": 2,
+    "final_time": 0.1,
+    "nu": 0.01,
+    "cfl": 0.1,
+    "penalty": 20.0,
+    "amplitude": 1.0,
+    "limiter": "artificial_viscosity",
+    "limiter_kwargs": {
+      "s0": -4.0,
+      "kappa": 1.0,
+      "alpha_max": 10.0
+    },
+    "limiter_stage": "every",
+    "steps": 27781,
+    "steps_done": 27781,
+    "completed": true,
+    "dt": 3.5995824484359815e-06,
+    "lambda_max": 69632077.28293288,
+    "compute_time_s": 76.835,
+    "march_wall_time_s": 152.93,
+    "filter_diagnostics": {
+      "flagged_cells": 0,
+      "saturated_cells": 0,
+      "sensor_max": -6.141284750979163,
+      "sensor_min": -9.328981490293932,
+      "alpha_max": 0.0
+    },
+    "measurements": {
+      "shock_position_gradient": 0.5000000000000002,
+      "shock_position_zero_crossing": 0.5,
+      "delta_50": 0.1305225844771289,
+      "delta_25": 0.19691830603407312,
+      "delta_10": 0.25702605655451516,
+      "delta_energy": 0.13047929405104927,
+      "max_abs_u": 0.961023605325949,
+      "max_abs_ux": 13.599503919666873,
+      "min_ux": -13.599503919666873,
+      "npoints": 8192,
+      "total_mass": 7.077671781985373e-16,
+      "relative_l2_error_vs_cole_hopf": 4.530118075689148e-06,
+      "total_energy": 0.229129217960546
+    },
+    "final_state_sensor": {
+      "sensor_max": -6.141284750979045,
+      "sensor_min": -9.328981490296515,
+      "flagged_cells": 0,
+      "saturated_cells": 0,
+      "alpha_max": 0.0
+    }
+  },
+  "sensitivity": {
+    "limiter_stage_step": {
+      "ncells": 64,
+      "degree": 2,
+      "final_time": 0.1,
+      "nu": 0.01,
+      "cfl": 0.1,
+      "penalty": 20.0,
+      "amplitude": 1.0,
+      "limiter": "artificial_viscosity",
+      "limiter_kwargs": {
+        "s0": -4.0,
+        "kappa": 1.0,
+        "alpha_max": 10.0
+      },
+      "limiter_stage": "step",
+      "steps": 6946,
+      "steps_done": 6946,
+      "completed": true,
+      "dt": 1.4396775122372589e-05,
+      "lambda_max": 17408019.320733216,
+      "compute_time_s": 28.763,
+      "filter_diagnostics": {
+        "flagged_cells": 0,
+        "saturated_cells": 0,
+        "sensor_max": -5.02753620549072,
+        "sensor_min": -8.120369755394382,
+        "alpha_max": 0.0
+      },
+      "measurements": {
+        "shock_position_gradient": 0.49999999999999944,
+        "shock_position_zero_crossing": 0.49999999999999994,
+        "delta_50": 0.12975015844092236,
+        "delta_25": 0.19676654614060432,
+        "delta_10": 0.25680667691707654,
+        "delta_energy": 0.12907553223413676,
+        "max_abs_u": 0.9610142699120996,
+        "max_abs_ux": 13.672910203284477,
+        "min_ux": -13.672910203284477,
+        "npoints": 4096,
+        "total_mass": -2.3960868011929648e-17,
+        "relative_l2_error_vs_cole_hopf": 3.575498629465639e-05,
+        "total_energy": 0.22912920323367691
+      },
+      "final_state_sensor": {
+        "sensor_max": -5.02753620549072,
+        "sensor_min": -8.120369755394382,
+        "flagged_cells": 0,
+        "saturated_cells": 0,
+        "alpha_max": 0.0
+      }
+    },
+    "mesh_refinement_no_filter": [
+      {
+        "ncells": 32,
+        "degree": 2,
+        "final_time": 0.1,
+        "nu": 0.01,
+        "cfl": 0.1,
+        "penalty": 20.0,
+        "amplitude": 1.0,
+        "limiter": null,
+        "limiter_kwargs": null,
+        "limiter_stage": "every",
+        "steps": 1737,
+        "steps_done": 1737,
+        "completed": true,
+        "dt": 5.757052389176742e-05,
+        "lambda_max": 4352004.830183304,
+        "compute_time_s": 6.385,
+        "filter_diagnostics": {},
+        "measurements": {
+          "shock_position_gradient": 0.5,
+          "shock_position_zero_crossing": 0.5,
+          "delta_50": 0.1269331783128443,
+          "delta_25": 0.19575001918159596,
+          "delta_10": 0.25617988430402144,
+          "delta_energy": 0.1246154926999221,
+          "max_abs_u": 0.9609333031495866,
+          "max_abs_ux": 13.91528929172179,
+          "min_ux": -13.91528929172179,
+          "npoints": 2048,
+          "total_mass": 1.2685165418080402e-16,
+          "relative_l2_error_vs_cole_hopf": 0.00026947791656489875,
+          "total_energy": 0.22912896665052368
+        },
+        "final_state_sensor": {
+          "sensor_max": -3.891830179629848,
+          "sensor_min": -6.8978053861825765,
+          "flagged_cells": 0,
+          "saturated_cells": 0,
+          "alpha_max": 0.0
+        }
+      },
+      {
+        "ncells": 64,
+        "degree": 2,
+        "final_time": 0.1,
+        "nu": 0.01,
+        "cfl": 0.1,
+        "penalty": 20.0,
+        "amplitude": 1.0,
+        "limiter": null,
+        "limiter_kwargs": null,
+        "limiter_stage": "every",
+        "steps": 6946,
+        "steps_done": 6946,
+        "completed": true,
+        "dt": 1.4396775122372589e-05,
+        "lambda_max": 17408019.320733216,
+        "compute_time_s": 24.536,
+        "filter_diagnostics": {},
+        "measurements": {
+          "shock_position_gradient": 0.49999999999999944,
+          "shock_position_zero_crossing": 0.49999999999999994,
+          "delta_50": 0.12975015844092236,
+          "delta_25": 0.19676654614060432,
+          "delta_10": 0.25680667691707654,
+          "delta_energy": 0.12907553223413676,
+          "max_abs_u": 0.9610142699120996,
+          "max_abs_ux": 13.672910203284477,
+          "min_ux": -13.672910203284477,
+          "npoints": 4096,
+          "total_mass": -2.3960868011929648e-17,
+          "relative_l2_error_vs_cole_hopf": 3.575498629465639e-05,
+          "total_energy": 0.22912920323367691
+        },
+        "final_state_sensor": {
+          "sensor_max": -5.02753620549072,
+          "sensor_min": -8.120369755394382,
+          "flagged_cells": 0,
+          "saturated_cells": 0,
+          "alpha_max": 0.0
+        }
+      }
+    ],
+    "mesh_refinement_with_filter": [
+      {
+        "ncells": 32,
+        "degree": 2,
+        "final_time": 0.1,
+        "nu": 0.01,
+        "cfl": 0.1,
+        "penalty": 20.0,
+        "amplitude": 1.0,
+        "limiter": "artificial_viscosity",
+        "limiter_kwargs": {
+          "s0": -4.0,
+          "kappa": 1.0,
+          "alpha_max": 10.0
+        },
+        "limiter_stage": "every",
+        "steps": 1737,
+        "steps_done": 1737,
+        "completed": true,
+        "dt": 5.757052389176742e-05,
+        "lambda_max": 4352004.830183304,
+        "compute_time_s": 9.146,
+        "filter_diagnostics": {
+          "flagged_cells": 10,
+          "saturated_cells": 0,
+          "sensor_max": -3.0249311319402796,
+          "sensor_min": -6.8972600748338175,
+          "alpha_max": 9.752242583946764
+        },
+        "measurements": {
+          "shock_position_gradient": 0.4999999999999998,
+          "shock_position_zero_crossing": 0.4979731753547751,
+          "delta_50": 0.11166797569789656,
+          "delta_25": 0.16858859431979084,
+          "delta_10": 0.2318202316866864,
+          "delta_energy": 0.09553831617601316,
+          "max_abs_u": 0.9609666711181468,
+          "max_abs_ux": 17.541136515576326,
+          "min_ux": -17.541136515576326,
+          "npoints": 2048,
+          "total_mass": -9.063930161978817e-17,
+          "relative_l2_error_vs_cole_hopf": 0.0075261719062252605,
+          "total_energy": 0.22915642888553348
+        },
+        "final_state_sensor": {
+          "sensor_max": -2.9782132202718232,
+          "sensor_min": -6.897970326463263,
+          "flagged_cells": 10,
+          "saturated_cells": 4,
+          "alpha_max": 10.0
+        }
+      },
+      {
+        "ncells": 64,
+        "degree": 2,
+        "final_time": 0.1,
+        "nu": 0.01,
+        "cfl": 0.1,
+        "penalty": 20.0,
+        "amplitude": 1.0,
+        "limiter": "artificial_viscosity",
+        "limiter_kwargs": {
+          "s0": -4.0,
+          "kappa": 1.0,
+          "alpha_max": 10.0
+        },
+        "limiter_stage": "every",
+        "steps": 6946,
+        "steps_done": 6946,
+        "completed": true,
+        "dt": 1.4396775122372589e-05,
+        "lambda_max": 17408019.320733216,
+        "compute_time_s": 37.252,
+        "filter_diagnostics": {
+          "flagged_cells": 0,
+          "saturated_cells": 0,
+          "sensor_max": -5.027536205491695,
+          "sensor_min": -8.12036975539528,
+          "alpha_max": 0.0
+        },
+        "measurements": {
+          "shock_position_gradient": 0.49999999999999944,
+          "shock_position_zero_crossing": 0.49999999999999994,
+          "delta_50": 0.12975015844092236,
+          "delta_25": 0.19676654614060432,
+          "delta_10": 0.25680667691707654,
+          "delta_energy": 0.12907553223413676,
+          "max_abs_u": 0.9610142699120996,
+          "max_abs_ux": 13.672910203284477,
+          "min_ux": -13.672910203284477,
+          "npoints": 4096,
+          "total_mass": -2.3960868011929648e-17,
+          "relative_l2_error_vs_cole_hopf": 3.575498629465639e-05,
+          "total_energy": 0.22912920323367691
+        },
+        "final_state_sensor": {
+          "sensor_max": -5.02753620549072,
+          "sensor_min": -8.120369755394382,
+          "flagged_cells": 0,
+          "saturated_cells": 0,
+          "alpha_max": 0.0
+        }
+      }
+    ],
+    "post_shock_reference": {
+      "shock_position_gradient": 0.5,
+      "shock_position_zero_crossing": 0.5,
+      "delta_50": 0.04870447970023753,
+      "delta_25": 0.07360916457686945,
+      "delta_10": 0.10419261803553852,
+      "delta_energy": 0.04073842665298705,
+      "max_abs_u": 0.9189996184654575,
+      "max_abs_ux": 33.15784870982303,
+      "min_ux": -33.15784870982303,
+      "cross_check_max_abs_difference": 1.4089585054222198e-10,
+      "cross_check_max_rel_difference": 1.5331437327198176e-10,
+      "npoints": 8192
+    },
+    "post_shock_dg": {
+      "ncells": 64,
+      "degree": 2,
+      "final_time": 0.2,
+      "nu": 0.01,
+      "cfl": 0.1,
+      "penalty": 20.0,
+      "amplitude": 1.0,
+      "limiter": "artificial_viscosity",
+      "limiter_kwargs": {
+        "s0": -4.0,
+        "kappa": 1.0,
+        "alpha_max": 10.0
+      },
+      "limiter_stage": "every",
+      "steps": 13891,
+      "steps_done": 13891,
+      "completed": true,
+      "dt": 1.4397811532647038e-05,
+      "lambda_max": 17408019.320733216,
+      "compute_time_s": 75.634,
+      "filter_diagnostics": {
+        "flagged_cells": 10,
+        "saturated_cells": 6,
+        "sensor_max": -2.4487327597862563,
+        "sensor_min": -8.91570914725088,
+        "alpha_max": 10.0
+      },
+      "measurements": {
+        "shock_position_gradient": 0.49999999999999994,
+        "shock_position_zero_crossing": 0.4987019982407436,
+        "delta_50": 0.035360291503205105,
+        "delta_25": 0.06221263221615443,
+        "delta_10": 0.08237872849306518,
+        "delta_energy": 0.02578657588261234,
+        "max_abs_u": 0.9189960256720886,
+        "max_abs_ux": 50.278944053162874,
+        "min_ux": -50.278944053162874,
+        "npoints": 4096,
+        "total_mass": 1.2218958483911635e-16,
+        "relative_l2_error_vs_cole_hopf": 0.009401218789138912,
+        "total_energy": 0.19584974623660872
+      },
+      "final_state_sensor": {
+        "sensor_max": -2.3480116469889176,
+        "sensor_min": -8.915709167621934,
+        "flagged_cells": 10,
+        "saturated_cells": 6,
+        "alpha_max": 10.0
+      }
+    },
+    "error_orders": {
+      "delta_50_with_filter": {
+        "32->64": 4.138
+      },
+      "relative_l2_error_with_filter": {
+        "32->64": 7.718
+      },
+      "delta_50_no_filter": {
+        "32->64": 1.843
+      },
+      "relative_l2_error_no_filter": {
+        "32->64": 2.914
+      }
+    }
+  }
+}

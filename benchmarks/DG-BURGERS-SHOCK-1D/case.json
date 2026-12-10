@@ -1,0 +1,73 @@
+{
+  "code": "DG-BURGERS-SHOCK-1D",
+  "title": "1D viscous Burgers with shock formation - Cole-Hopf exact solution",
+  "physics": "One-dimensional viscous Burgers equation u_t + u*u_x = nu*u_xx with sinusoidal initial condition. For small viscosity, a shock forms and then diffuses. The Cole-Hopf transformation provides an exact solution.",
+  "params": {
+    "cfl": 0.1,
+    "degree": 2,
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "ncells": 128,
+    "limiter": "artificial_viscosity",
+    "amplitude": 1.0,
+    "viscosity": 0.01,
+    "final_time": 0.1,
+    "initial_condition": "sin",
+    "artificial_viscosity_params": {
+      "s0": -4.0,
+      "kappa": 1.0,
+      "alpha_max": 10.0
+    }
+  },
+  "ref": [
+    {
+      "unit": "domain length (at t=0.1, for nu=0.01)",
+      "value": 0.5,
+      "source": "Cole (1951), On a quasi-linear parabolic equation occurring in aerodynamics, Q. Appl. Math. 9:225-235",
+      "locator": "Cole (1951), eq. (14)",
+      "quantity": "shock_position"
+    },
+    {
+      "unit": "domain length (viscous layer width)",
+      "value": 0.02,
+      "source": "Self-computed: viscous layer thickness ~ O(nu/u) = 0.01/1.0 = 0.01; at t=0.1, diffusion spreads to ~sqrt(nu*t) = sqrt(0.001) = 0.032",
+      "locator": "Scaling argument: delta ~ sqrt(nu*t)",
+      "quantity": "shock_thickness"
+    },
+    {
+      "unit": "dimensionless (integral of u over domain, conserved for periodic BCs)",
+      "value": 0.0,
+      "source": "Self-computed: integral of sin(2*pi*x) over [0, 1] = 0",
+      "locator": "Analytical: mass = 0",
+      "quantity": "mass_conservation"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "shock_position_error"
+  },
+  "suggested_command": "python benchmarks/case_burgers_shock_1d.py --ncells 128 --degree 2 --final-time 0.1 --cfl 0.1 --viscosity 0.01",
+  "compute_estimate": "~2 min CPU",
+  "provenance": {
+    "mission_id": "m31135",
+    "round": 1,
+    "anchor": "BENCH-DG-BURGERS-SHOCK-1D",
+    "design_source": "owner 2026-12-02 benchmark line, design sheet (machine-entered spec)",
+    "solver": "tensordg.cases.burgers_shock_1d.solve_burgers_shock_1d",
+    "reused_production_kernels": [
+      "tensordg.cases.viscous_burgers_1d.rhs_operator (tensordg.burgers_1d._rhs + tensordg.heat_1d SIPG face stencil)",
+      "tensordg.cases.viscous_burgers_1d.stable_timestep",
+      "tensordg.cases.viscous_burgers_1d.exact_solution (Cole-Hopf heat kernel)",
+      "tensordg.cases.viscous_burgers_1d.exact_solution_fourier (independent FFT reference)",
+      "tensordg.limiters.apply_limiter(kind='av') -> tensordg.artificial_viscosity.apply_av_filter"
+    ],
+    "metric_definitions": {
+      "shock_position": "argmin_x du/dx of the field at t=final_time (centre of the steepest compression), three-point parabolic refinement; secondary locator: descending zero crossing of u",
+      "shock_thickness": "delta_50 = measure{x : |du/dx| >= 0.5 max|du/dx|}; companion delta_energy = int (du/dx)^2 dx / (max|du/dx|)^2",
+      "mass_conservation": "int_0^1 u dx (mode-0 cell averages times h)"
+    },
+    "notes": "The suggested_command of the design sheet points at benchmarks/case_burgers_shock_1d.py, which does not exist in the repository; the one-click entry point of this case is benchmarks/DG-BURGERS-SHOCK-1D/run.py (same arguments, see repro_cmd)."
+  }
+}
