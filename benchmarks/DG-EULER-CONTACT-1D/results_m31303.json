@@ -1,0 +1,79 @@
+{
+  "mission_id": "m31303",
+  "task": "M108.2 TensorDG Euler contact-discontinuity first verification",
+  "reference": "Toro 2009, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., exact Riemann solution (pure contact: [rho]!=0, [u]=0, [p]=0)",
+  "config": {
+    "left_state": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "right_state": [
+      2.0,
+      1.0,
+      1.0
+    ],
+    "ncells": 100,
+    "degree": 2,
+    "final_time": 0.25,
+    "diaphragm": 0.5,
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "cfl": 0.5,
+    "gamma": 1.4,
+    "solver": "tensordg.euler_dg_1d.solve_euler_dg_1d (modal DG + HLLC + SSP-RK3)",
+    "limiter": null,
+    "positivity": "scale",
+    "dtype": "float64"
+  },
+  "contact_x": 0.75,
+  "steps": 554,
+  "wall_time_s": 9.8737254999578,
+  "global_rel_l2": {
+    "density": 0.01999109920676619,
+    "velocity": 8.353903484553758e-13,
+    "pressure": 9.98067560851672e-13
+  },
+  "plateau_error": {
+    "excl_cells": 3,
+    "excl_width": 0.03,
+    "n_plateau_cells": 94,
+    "density_plateau_max_abs": 0.008196529499007177,
+    "pressure_plateau_max_abs": 3.913869228711064e-12,
+    "velocity_plateau_max_abs": 3.2889246881495637e-12,
+    "max_plateau_abs": 0.008196529499007177
+  },
+  "plateau_sensitivity": {
+    "2": {
+      "excl_cells": 2,
+      "excl_width": 0.02,
+      "n_plateau_cells": 96,
+      "density_plateau_max_abs": 0.023716897338722953,
+      "pressure_plateau_max_abs": 3.913869228711064e-12,
+      "velocity_plateau_max_abs": 3.2889246881495637e-12,
+      "max_plateau_abs": 0.023716897338722953
+    },
+    "3": {
+      "excl_cells": 3,
+      "excl_width": 0.03,
+      "n_plateau_cells": 94,
+      "density_plateau_max_abs": 0.008196529499007177,
+      "pressure_plateau_max_abs": 3.913869228711064e-12,
+      "velocity_plateau_max_abs": 3.2889246881495637e-12,
+      "max_plateau_abs": 0.008196529499007177
+    },
+    "5": {
+      "excl_cells": 5,
+      "excl_width": 0.05,
+      "n_plateau_cells": 90,
+      "density_plateau_max_abs": 0.001270283551047413,
+      "pressure_plateau_max_abs": 3.913869228711064e-12,
+      "velocity_plateau_max_abs": 3.2889246881495637e-12,
+      "max_plateau_abs": 0.001270283551047413
+    }
+  },
+  "plateau_tol": 0.001,
+  "verdict": "FAIL"
+}
