@@ -1,0 +1,51 @@
+{
+  "code": "DG-LAMB-OOSEN-VORTEX",
+  "title": "2D compressible Navier-Stokes Lamb-Oseen vortex (exact viscous vortex decay)",
+  "physics": "2D compressible Navier-Stokes with a Lamb-Oseen point-vortex initial condition; viscosity diffuses the vortex core and the tangential velocity relaxes toward the exact Lamb-Oseen profile.",
+  "params": {
+    "mu": 0.01,
+    "p0": 1.0,
+    "cfl": 0.2,
+    "rho0": 1.0,
+    "Gamma": 1.0,
+    "gamma": 1.4,
+    "degree": 2,
+    "domain": [[0.0, 1.0], [0.0, 1.0]],
+    "ncells": 32,
+    "solver": "tensordg.ns_dg_2d.solve_navier_stokes_dg_2d (DG/BR1, calorically perfect gas)",
+    "prandtl": 0.71,
+    "boundary": "periodic",
+    "final_time": 1.0,
+    "vortex_center": [0.5, 0.5],
+    "t0_init": 0.5
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.50303,
+      "source": "Exact Lamb-Oseen vortex: v_theta(r,t)=(Gamma/(2*pi*r))(1-exp(-r^2/(4 nu t))); value=(1/(2*pi*0.2))*(1-exp(-0.04/0.04))=(1/1.25664)*(1-0.36788)",
+      "locator": "Lamb 1916, Hydrodynamics, 6th ed., Ch. 10 (viscous vortex); Oseen 1911, Ark. Mat. Astr. Fys. 13",
+      "quantity": "tangential velocity v_theta(r=0.2, t=1.0) = (Gamma/(2*pi*r))*(1-exp(-r^2/(4*nu*t))), nu=mu/rho0=0.01"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Lamb-Oseen vortex is purely azimuthal: v_r=0",
+      "locator": "Lamb 1916, Ch. 10",
+      "quantity": "radial velocity v_r (zero everywhere by axisymmetry)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Circulation conservation: the line integral of velocity around a closed loop enclosing the vortex core equals the total circulation Gamma (Kelvin's theorem, inviscid limit; for r>>core radius the viscous correction is small)",
+      "locator": "Lamb 1916, Ch. 10; Batchelor 1967, An Introduction to Fluid Dynamics, Ch. 6",
+      "quantity": "circulation integral of v_theta around a circle of radius r=0.4 (should approach Gamma as the core diffuses)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error of the tangential velocity v_theta vs the exact Lamb-Oseen profile at t=1.0 (annulus 0.1<=r<=0.45, excluding the singular core r<0.1)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-LAMB-OOSEN-VORTEX/run.py",
+  "compute_estimate": "~20 min CPU (32x32 cells, P2, compressible NS to t=1.0; submit via cluster_queue if >10 min)"
+}
