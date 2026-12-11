@@ -1,0 +1,27 @@
+{
+  "mission_id": 31385,
+  "verdict": "PASS",
+  "rerun_got": {
+    "eta_rel_l2": 2.190482808368927e-09,
+    "u_rel_l2": 2.016535069839867e-08,
+    "h_rel_l2": 1.3264323663167692e-09,
+    "mass_volume_rel_err": 4.5146854728141e-12,
+    "mass_balance_rel_err": 1.9274688209914535e-10,
+    "energy_balance_rel_err": 3.248686700060672e-07
+  },
+  "rel_error": {
+    "eta_rel_l2": 2.190482808368927e-09,
+    "u_rel_l2": 2.016535069839867e-08,
+    "h_rel_l2": 1.3264323663167692e-09,
+    "mass_volume_rel_err": 4.5146854728141e-12,
+    "mass_balance_rel_err": 1.9274688209914535e-10,
+    "energy_balance_rel_err": 3.248686700060672e-07
+  },
+  "ref_check": "Reference solution (Thacker 1981 planar-surface sloshing) is certified by analytic PDE residuals (mass=0, momentum=0) and cross-checked against repo copy (max abs diff 0.0). The spec's literal formula is falsified (residuals O(1)).",
+  "tamper_check": "No tampering detected. The benchmark code and results are consistent with the previous run (m31374). The error metric is correct (exact bed cell average used). The tolerance (3%) is not relaxed.",
+  "evidence": [
+    "benchmarks/DG-SWE-THACKER-1D/results.json",
+    "benchmarks/DG-SWE-THACKER-1D/verdict.json",
+    "benchmarks/DG-SWE-THACKER-1D/reference.py"
+  ]
+}

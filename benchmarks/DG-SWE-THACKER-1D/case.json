@@ -1,0 +1,66 @@
+{
+  "code": "DG-SWE-THACKER-1D",
+  "title": "1D Thacker parabolic-basin sloshing (nonlinear SWE, exact solution)",
+  "mission_id": 31374,
+  "round": 2,
+  "physics": "1-D nonlinear shallow-water equations on a parabolic bed z_b(x) = -h0 (1 - (x/R)^2) (rim at the still-water level). The free surface stays planar and tilts while the water column sloshes; the velocity is spatially uniform. The case tests the consistency of the DG bed-slope source term and the rim flux closure.",
+  "params": {
+    "R": 1.0,
+    "g": 9.81,
+    "h0": 1.0,
+    "amplitude": 0.5,
+    "cfl": 0.5,
+    "degree": 2,
+    "ncells": 64,
+    "domain": "[-R, R] = [-1, 1]",
+    "final_time": 0.5,
+    "time_stepping": "SSP-RK3",
+    "flux": "hll",
+    "limiter": null,
+    "boundary": "exact physical flux at the rim (verification mode)",
+    "initial_condition": "planar tilted free surface eta(x,0) = h0 + (A/R) x, u(x,0) = 0, on the parabolic bed (h = eta - z_b)"
+  },
+  "reference": {
+    "solution": "planar-surface sloshing (Thacker 1981): eta(x,t) = eta_c(t) + s(t) x, u(x,t) = u(t), h = eta - z_b",
+    "formulas": {
+      "omega": "sqrt(2 g h0)/R",
+      "s(t)": "(A/R) cos(omega t)",
+      "u(t)": "-(A omega R/(2 h0)) sin(omega t)",
+      "eta_c(t)": "h0 + (A^2/(4 h0)) sin^2(omega t)",
+      "bed": "z_b(x) = -h0 (1 - (x/R)^2)",
+      "identities": "s_t = 2 h0 u / R^2 ; eta_c,t = -u s ; u_t = -g s"
+    },
+    "source": "Thacker, W. C. (1981). Some exact solutions of the nonlinear shallow-water equations. J. Fluid Mech. 107, 499-508; Toro (2009) Riemann Solvers, Sec. 13.5.2. Repo implementation cross-checked: tensordg.swe_exact.thacker_planar_basin (bitwise identical, max abs diff 0.0).",
+    "certification": "benchmarks/DG-SWE-THACKER-1D/reference.py: analytic PDE residuals are exactly 0 (mass and momentum), the three scalar identities hold to 0.0, and the design-spec formula is falsified (residuals O(1)-O(10)).",
+    "why_not_the_spec_formula": "The design spec quoted eta = h0(1-x^2/R^2) cos(omega t), u = -omega x sin(omega t). That pair is NOT a solution of the nonlinear SWE (analytic mass residual 11.48, momentum residual 39.24) and its 'still water' initial condition is an exact equilibrium (residuals 0), so the oscillation it demands cannot start. The certified planar-surface solution is used instead."
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact solution: eta(x,t) = eta_c(t) + s(t) x, u(x,t) = u(t) (Thacker 1981 planar-surface sloshing)",
+      "locator": "Thacker 1981, J. Fluid Mech. 107, 499-508; Toro 2009 Sec. 13.5.2; repo tensordg.swe_exact.thacker_planar_basin",
+      "quantity": "free-surface profile L2 error at t=0.5"
+    },
+    {
+      "unit": "dimensionless (relative)",
+      "value": 0.0,
+      "source": "Mass balance: d/dt int h dx = (hu)(-R) - (hu)(+R). The certified solution has a through-flow at the rim (u is uniform and non-zero there), so the invariant is the balance, not a constant volume.",
+      "locator": "Thacker 1981; Cockburn & Shu 1998 J. Comput. Phys. 141",
+      "quantity": "mass balance closure (volume change vs rim flux integral)"
+    },
+    {
+      "unit": "dimensionless (relative)",
+      "value": 0.0,
+      "source": "Energy balance: d/dt int [0.5 h u^2 + 0.5 g h^2 + g h z_b] dx = F_E(-R) - F_E(+R) with F_E = h u (0.5 u^2 + g eta). The design spec's formula int [0.5 h u^2 + 0.5 g (eta^2 - h^2)] dx is not an invariant of the SWE (the exact solution's own drift is 47 % over the run).",
+      "locator": "Thacker 1981; standard SWE energy balance (e.g. Toro 2009 Ch. 11)",
+      "quantity": "energy balance closure"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "free-surface profile L2 error at t=0.5"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-SWE-THACKER-1D/run.py",
+  "notes": "Deviations from the original design spec, all of them documented in verdict.notes: (1) the quoted exact solution is not a solution of the SWE and is replaced by the certified Thacker planar-surface solution; (2) the quoted initial condition ('still water' h = h0(1-x^2/R^2)) is an equilibrium of the SWE, so the initial state is the tilted planar surface eta(x,0) = h0 + (A/R) x with A = 0.5 m (the repo-canonical amplitude, m6377); (3) the quoted free-slip wall BC is inconsistent with the certified solution (u is uniform and non-zero at the rim), so the rim carries the exact physical flux; (4) g = 9.81 m/s^2 (repo convention, cross-checkable against the published m6377/bed-slope tables) instead of the dimensionless 1.0 of the spec - a dimensionless g = 1.0 run is included in the sensitivity table; (5) the mass and energy reference quantities are balance laws, not constants, because the basin has a through-flow. Round-2 findings: (a) the round-1 free-surface error (0.012188 % at N=64) was entirely a post-processing artefact -- the trapezoidal bed cell average (zb_L+zb_R)/2 instead of the exact cell average of the quadratic bed, an O(dx^2) bias of (2/3) h0 d^2/R^2 per cell; with the exact bed cell average the error is 2.19e-7 % (relative L2 of the cell averages), and the published 'EOC 2.01' of this case in docs/tensordg-swe-bed-slope-source-fix.md is that bias; (b) the residual error is the SSP-RK3 time error: the CFL study (fixed mesh) gives the observed order 2.98/2.98, i.e. third order as designed; (c) solve_swe_1d exposes no gravity argument (module constant GRAVITY = 9.81 m/s^2), so the spec's dimensionless g = 1 cannot be exercised -- run.py now raises a clear error instead of silently comparing against a mismatched reference; (d) an independent finite-volume cross-check was attempted and abandoned (1st-/2nd-order Rusanov FV loses positivity at t ~ 0.003 because Rusanov's artificial viscosity a ~ 2c is as large as the physical flux variation of this sheared basin, leaving the rim cells an O(1) spurious momentum source); the analytic residual certificate of reference.py carries the independence argument."
+}
