@@ -1,0 +1,47 @@
+{
+  "mission_id": "m31360",
+  "benchmark": "DG-SWE-THACKER-1D",
+  "physics": "1D nonlinear shallow water equations on parabolic bed",
+  "exact_solution": "planar-surface sloshing (Thacker 1981)",
+  "params": {
+    "R": 1.0,
+    "g": 9.81,
+    "h0": 1.0,
+    "amplitude": 0.5,
+    "cfl": 0.5,
+    "degree": 2,
+    "ncells": 64,
+    "domain": "[-1.0, 1.0]",
+    "final_time": 0.5,
+    "time_stepping": "SSP-RK3",
+    "flux": "hll",
+    "limiter": null,
+    "exact_boundary_flux": true,
+    "exact_bed_slope": true
+  },
+  "results": {
+    "eta_rel_l2_pct": 0.012188,
+    "u_rel_l2_pct": 2e-06,
+    "h_rel_l2_pct": 0.003946,
+    "mass_rel_err_pct": 0.0,
+    "energy_rel_err_pct": 0.03419,
+    "steps": 848
+  },
+  "tolerance": {
+    "rel_tol_pct": 3.0,
+    "quantity": "free-surface profile L2 error at t=0.5"
+  },
+  "verdict": {
+    "eta_pass": true,
+    "mass_pass": true,
+    "energy_pass": false,
+    "overall": true
+  },
+  "metadata": {
+    "device": "cpu",
+    "dtype": "float64",
+    "solver": "TensorDG SWE 1D (modal Legendre DG)",
+    "well_balanced": true,
+    "hydrostatic_reconstruction": true
+  }
+}
