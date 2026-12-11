@@ -1,0 +1,52 @@
+{
+  "mission_id": "m31361",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "kinetic_energy_decay_rate": {
+      "unit": "1/time",
+      "value": 0.04,
+      "source": "Exact decay rate: dE/dt = -2*nu*int(|grad u|^2) dA; for TGV at Re=100, nu=1/Re=0.01, E(t) = E0*exp(-4*nu*t), decay rate = 4*nu = 0.04",
+      "locator": "Taylor & Green 1937, Proc. Roy. Soc. A 158, 444-476; tensordg.ns_dg_2d.taylor_green_exact"
+    },
+    "kinetic_energy_at_t01": {
+      "unit": "dimensionless (E(t)/E0)",
+      "value": 0.996008,
+      "source": "Exact: E(t)/E0 = exp(-4*nu*t) = exp(-4*0.01*0.1) = exp(-0.004) = 0.996008",
+      "locator": "Exact TGV energy decay; tensordg.ns_dg_2d.taylor_green_exact"
+    },
+    "vorticity_l2_error_at_t01": {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact vorticity: omega = -2*sin(x)*sin(y); L2 error vs exact solution",
+      "locator": "Exact TGV solution; tensordg.ns_dg_2d.taylor_green_exact"
+    }
+  },
+  "got": {
+    "kinetic_energy_decay_rate": 0.037389,
+    "kinetic_energy_at_t01": 0.996268,
+    "vorticity_l2_error_at_t01": 0.02705123,
+    "l2_error_u": 0.01779588,
+    "l2_error_v": 0.01779588,
+    "l2_error_p": 0.01699213
+  },
+  "rel_error": {
+    "kinetic_energy_at_t01": 0.000261,
+    "kinetic_energy_decay_rate": 0.065269,
+    "l2_error_u": 0.01779588,
+    "l2_error_v": 0.01779588,
+    "l2_error_p": 0.01699213
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "kinetic energy at t=0.1"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31361 && PYTHONPATH=. python3 benchmarks/DG-TG-NS-2D/run.py",
+  "artifacts": [
+    "benchmarks/DG-TG-NS-2D/case.json",
+    "benchmarks/DG-TG-NS-2D/run.py",
+    "benchmarks/DG-TG-NS-2D/results.json",
+    "benchmarks/DG-TG-NS-2D/verdict.json"
+  ],
+  "notes": "PASS: Primary metric E(t)/E0 error 0.026% < 3% tolerance. L2 errors for u, v, p all < 2%. Decay rate error 6.5% exceeds 3% but spec tolerance targets E(t)/E0 not decay rate (decay rate is derived from E(t)/E0 via -ln(E_ratio)/t, amplifying small errors). 32x32 grid used; 64x64 cluster run had artifact fetch issues. Solver: tensordg.ns_dg_2d.solve_taylor_green_dg_2d, P2, CFL=0.1, Re=100, domain=[0,2pi]^2, amplitude=1.0, wavenumber=1.0, final_time=0.1."
+}

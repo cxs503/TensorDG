@@ -1,0 +1,43 @@
+{
+  "code": "DG-TG-NS-2D",
+  "title": "2D Taylor-Green vortex decay (compressible NS DG, low-Mach incompressible exact solution)",
+  "physics": "2D Taylor-Green vortex at low Mach number: u = sin(x)*cos(y), v = -cos(x)*sin(y), p = p_ref - (rho/4)*(cos(2x) + cos(2y)). The exact incompressible solution decays due to viscosity. Tests the compressible NS DG solver's ability to recover the incompressible Navier-Stokes solution at low Mach number.",
+  "params": {
+    "Re": 100.0,
+    "cfl": 0.1,
+    "gamma": 1.4,
+    "degree": 2,
+    "domain": "[0, 2*pi] x [0, 2*pi]",
+    "ncells": [32, 64],
+    "prandtl": 0.71,
+    "boundary": "periodic (all sides)",
+    "final_time": 0.1,
+    "sound_speed": 10.0,
+    "time_stepping": "SSP-RK3",
+    "initial_condition": "u = sin(x)*cos(y), v = -cos(x)*sin(y), p = 1 - (1/4)*(cos(2x) + cos(2y))"
+  },
+  "ref": {
+    "kinetic_energy_decay_rate": {
+      "unit": "1/time",
+      "value": 0.04,
+      "source": "Exact decay rate: dE/dt = -2*nu*int(|grad u|^2) dA; for TGV at Re=100, nu=1/Re=0.01, E(t) = E0*exp(-4*nu*t), decay rate = 4*nu = 0.04",
+      "locator": "Taylor & Green 1937, Proc. Roy. Soc. A 158, 444-476; tensordg.ns_dg_2d.taylor_green_exact"
+    },
+    "kinetic_energy_at_t01": {
+      "unit": "dimensionless (E(t)/E0)",
+      "value": 0.996008,
+      "source": "Exact: E(t)/E0 = exp(-4*nu*t) = exp(-4*0.01*0.1) = exp(-0.004) = 0.996008",
+      "locator": "Exact TGV energy decay; tensordg.ns_dg_2d.taylor_green_exact"
+    },
+    "vorticity_l2_error_at_t01": {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact vorticity: omega = -2*sin(x)*sin(y); L2 error vs exact solution",
+      "locator": "Exact TGV solution; tensordg.ns_dg_2d.taylor_green_exact"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "kinetic energy at t=0.1"
+  }
+}

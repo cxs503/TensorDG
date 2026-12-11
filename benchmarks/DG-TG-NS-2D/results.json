@@ -1,0 +1,79 @@
+{
+  "mission_id": "m31402",
+  "case": "DG-TG-NS-2D",
+  "params": {
+    "ncells": [
+      32,
+      32
+    ],
+    "degree": 2,
+    "final_time": 0.1,
+    "amplitude": 1.0,
+    "wavenumber": 1.0,
+    "Re": 100.0,
+    "nu": 0.01,
+    "mu": 0.01,
+    "cfl": 0.1,
+    "gamma": 1.4,
+    "prandtl": 0.71,
+    "domain": [
+      [
+        0.0,
+        6.283185307179586
+      ],
+      [
+        0.0,
+        6.283185307179586
+      ]
+    ]
+  },
+  "solver_output": {
+    "steps": 112,
+    "dt": 0.0001910353
+  },
+  "energy": {
+    "E0_exact": 78.956835,
+    "E_t_num": 78.662173,
+    "E_t_exact": 78.641639,
+    "E_ratio_num": 0.996268,
+    "E_ratio_exact": 0.996008,
+    "E_ratio_error": 0.00026104207998333144,
+    "decay_rate_num": 0.037389,
+    "decay_rate_exact": 0.04,
+    "decay_rate_error": 0.06527500000000006
+  },
+  "l2_errors": {
+    "u": 0.01779588,
+    "v": 0.01779588,
+    "p": 0.01699213,
+    "omega": 0.02705123
+  },
+  "verdict": {
+    "overall": "FAIL",
+    "energy_ratio": {
+      "pass": true,
+      "error": 0.00026104207998333144,
+      "tol": 0.03
+    },
+    "decay_rate": {
+      "pass": false,
+      "error": 0.06527500000000006,
+      "tol": 0.03
+    },
+    "velocity_u": {
+      "pass": true,
+      "error": 0.01779588,
+      "tol": 0.05
+    },
+    "velocity_v": {
+      "pass": true,
+      "error": 0.01779588,
+      "tol": 0.05
+    },
+    "pressure": {
+      "pass": true,
+      "error": 0.01699213,
+      "tol": 0.05
+    }
+  }
+}
