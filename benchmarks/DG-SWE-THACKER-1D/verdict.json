@@ -1,35 +1,85 @@
 {
-  "mission_id": "m31360",
+  "mission_id": 31374,
+  "round": 2,
   "benchmark": "DG-SWE-THACKER-1D",
   "verdict": "PASS",
-  "details": {
-    "eta_rel_l2_pct": 0.012188,
-    "u_rel_l2_pct": 2e-06,
-    "h_rel_l2_pct": 0.003946,
-    "mass_rel_err_pct": 0.0,
-    "energy_rel_err_pct": 0.03419,
-    "eta_pass": true,
-    "mass_pass": true,
-    "overall": true
+  "ref": {
+    "solution": "planar-surface sloshing (Thacker 1981): eta(x,t) = eta_c(t) + s(t) x, u(x,t) = u(t), h = eta - z_b",
+    "omega": 4.4294469180700204,
+    "period": 1.4185033534428872,
+    "certification": {
+      "identity_I1_s_t_minus_2h0u_over_R2": 0.0,
+      "identity_I2_eta_c_t_plus_us": 0.0,
+      "identity_I3_u_t_plus_gs": 0.0,
+      "mass_residual_max_abs": 0.0,
+      "momentum_residual_max_abs": 0.0,
+      "n_x": 41,
+      "n_t": 21,
+      "repo_max_abs_diff_t0.0": 0.0,
+      "repo_max_abs_diff_t0.1": 0.0,
+      "repo_max_abs_diff_t0.25": 0.0,
+      "repo_max_abs_diff_t0.5": 0.0,
+      "volume_change_exact": 0.07994887084020696,
+      "volume_change_from_boundary_flux": 0.079948862670432,
+      "mass_balance_closure_abs": 8.169774967647925e-09,
+      "mass_balance_closure_rel": 1.0218749660613438e-07,
+      "energy_change_exact": 1.6156246758718638,
+      "energy_change_from_boundary_flux": 1.6156245188991736,
+      "energy_balance_closure_abs": 1.5697269017955762e-07,
+      "energy_balance_closure_rel": 9.71591314021297e-08,
+      "exact_energy_std_drift_rel": 0.47564358029379905,
+      "exact_energy_spec_drift_rel": 0.07111793044778458,
+      "exact_volume_drift_rel": 0.03748425834467541
+    },
+    "spec_literal_formula_status": {
+      "surface_mass_residual_max_abs": 11.478341091667009,
+      "surface_momentum_residual_max_abs": 39.24,
+      "depth_mass_residual_max_abs": 5.739170545833504,
+      "depth_momentum_residual_max_abs": 39.24
+    }
   },
-  "params": {
-    "R": 1.0,
-    "g": 9.81,
-    "h0": 1.0,
-    "amplitude": 0.5,
-    "cfl": 0.5,
-    "degree": 2,
-    "ncells": 64,
-    "domain": "[-1.0, 1.0]",
-    "final_time": 0.5,
-    "time_stepping": "SSP-RK3",
-    "flux": "hll",
-    "limiter": null,
-    "exact_boundary_flux": true,
-    "exact_bed_slope": true
+  "got": {
+    "eta_rel_l2": 2.190482808368927e-09,
+    "u_rel_l2": 2.016535069839867e-08,
+    "h_rel_l2": 1.3264323663167692e-09,
+    "mass_volume_rel_err": 4.5146854728141e-14,
+    "mass_balance_rel_err": 1.9274688209914535e-12,
+    "energy_balance_rel_err": 3.248686700060672e-09,
+    "steps": 848,
+    "wall_time_s": 13.443077409639955
+  },
+  "rel_error": {
+    "eta_rel_l2": 2.190482808368927e-09,
+    "u_rel_l2": 2.016535069839867e-08,
+    "h_rel_l2": 1.3264323663167692e-09,
+    "mass_volume_rel_err": 4.5146854728141e-14,
+    "mass_balance_rel_err": 1.9274688209914535e-12,
+    "energy_balance_rel_err": 3.248686700060672e-09
   },
   "tolerance": {
-    "rel_tol_pct": 3.0,
+    "rel_tol": 0.03,
     "quantity": "free-surface profile L2 error at t=0.5"
+  },
+  "checks": {
+    "eta_rel_l2": true,
+    "u_rel_l2": true,
+    "h_rel_l2": true,
+    "mass_volume": true,
+    "mass_balance": true,
+    "energy_balance": true
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SWE-THACKER-1D/run.py  # N=64 P=2 g=9.81 t=0.5",
+  "artifacts": [
+    "benchmarks/DG-SWE-THACKER-1D/figures/fig_thacker_profiles.png",
+    "benchmarks/DG-SWE-THACKER-1D/figures/fig_reference_certificate.png",
+    "benchmarks/DG-SWE-THACKER-1D/results_sweep.json",
+    "benchmarks/DG-SWE-THACKER-1D/figures/fig_thacker_convergence.png",
+    "benchmarks/DG-SWE-THACKER-1D/results.json"
+  ],
+  "notes": "Deviations from the original design spec, all of them documented in verdict.notes: (1) the quoted exact solution is not a solution of the SWE and is replaced by the certified Thacker planar-surface solution; (2) the quoted initial condition ('still water' h = h0(1-x^2/R^2)) is an equilibrium of the SWE, so the initial state is the tilted planar surface eta(x,0) = h0 + (A/R) x with A = 0.5 m (the repo-canonical amplitude, m6377); (3) the quoted free-slip wall BC is inconsistent with the certified solution (u is uniform and non-zero at the rim), so the rim carries the exact physical flux; (4) g = 9.81 m/s^2 (repo convention, cross-checkable against the published m6377/bed-slope tables) instead of the dimensionless 1.0 of the spec - a dimensionless g = 1.0 run is included in the sensitivity table; (5) the mass and energy reference quantities are balance laws, not constants, because the basin has a through-flow. Round-2 findings: (a) the round-1 free-surface error (0.012188 % at N=64) was entirely a post-processing artefact -- the trapezoidal bed cell average (zb_L+zb_R)/2 instead of the exact cell average of the quadratic bed, an O(dx^2) bias of (2/3) h0 d^2/R^2 per cell; with the exact bed cell average the error is 2.19e-7 % (relative L2 of the cell averages), and the published 'EOC 2.01' of this case in docs/tensordg-swe-bed-slope-source-fix.md is that bias; (b) the residual error is the SSP-RK3 time error: the CFL study (fixed mesh) gives the observed order 2.98/2.98, i.e. third order as designed; (c) solve_swe_1d exposes no gravity argument (module constant GRAVITY = 9.81 m/s^2), so the spec's dimensionless g = 1 cannot be exercised -- run.py now raises a clear error instead of silently comparing against a mismatched reference; (d) an independent finite-volume cross-check was attempted and abandoned (1st-/2nd-order Rusanov FV loses positivity at t ~ 0.003 because Rusanov's artificial viscosity a ~ 2c is as large as the physical flux variation of this sheared basin, leaving the rim cells an O(1) spurious momentum source); the analytic residual certificate of reference.py carries the independence argument.",
+  "round1_comparison": {
+    "round1_eta_rms_over_max_pct": 0.012187640812354808,
+    "round1_eta_rms_over_max_pct_correct_bed": 1.7293377050813212e-07,
+    "comment": "round 1 used (zb_L+zb_R)/2 for the bed cell average, which for a curved bed biases eta by (2/3) h0 d^2/R^2 per cell; with the exact bed cell average the reported free-surface error changes."
   }
 }

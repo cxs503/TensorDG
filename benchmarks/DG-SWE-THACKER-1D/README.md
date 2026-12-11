@@ -1,120 +1,120 @@
-# DG-SWE-THACKER-1D Benchmark
+# DG-SWE-THACKER-1D — 1-D Thacker (1981) parabolic-basin sloshing
 
-## Problem Description
-
-1D Thacker (1981) parabolic-basin oscillation for the nonlinear shallow water equations (SWE).
-
-### Physics
-
-The shallow water equations on a parabolic bed:
+**Round 2 (mission 31374)** · repo `TensorDG` · branch `agent/m31374`
+(replaces the round-1 artefacts of `agent/m31360`, which are kept in the history)
 
 ```
-∂h/∂t + ∂(hu)/∂x = 0
-∂(hu)/∂t + ∂(hu² + ½gh²)/∂x = -gh ∂z_b/∂x
+PYTHONPATH=. python3 benchmarks/DG-SWE-THACKER-1D/run.py            # main case + verdict
+PYTHONPATH=. python3 benchmarks/DG-SWE-THACKER-1D/sweep.py          # mesh / CFL / g / BC sweep
+PYTHONPATH=. python3 benchmarks/DG-SWE-THACKER-1D/reference.py      # reference certificate only
+PYTHONPATH=. python -m pytest tests/test_thacker_1d_benchmark.py -q # 16 regression tests
 ```
 
-with bed elevation:
+## 1. The case
+
+1-D nonlinear shallow-water equations on a **parabolic bed**
 
 ```
-z_b(x) = -h₀(1 - x²/R²),  x ∈ [-R, R]
+z_b(x) = -h0 (1 - (x/R)^2)          x in [-R, R],  z_b(+-R) = 0   (rim at the still level)
 ```
 
-### Exact Solution
-
-The **planar-surface sloshing** solution (Thacker 1981, Comm. Pure Appl. Math. 34(4), 543-552):
+The certified exact solution is Thacker's **planar-surface sloshing**: the free
+surface stays *planar* and tilts, the velocity is *spatially uniform*, and both
+oscillate with `omega = sqrt(2 g h0)/R`:
 
 ```
-η(x,t) = η_c(t) + s(t)·x
-u(x,t) = -(A·ω·R/(2h₀))·sin(ωt)
-h(x,t) = η(x,t) - z_b(x)
+s(t)     = (A/R) cos(omega t)                      surface slope
+u(t)     = -(A omega R / (2 h0)) sin(omega t)      uniform velocity
+eta_c(t) = h0 + (A^2/(4 h0)) sin^2(omega t)        surface offset
+eta(x,t) = eta_c(t) + s(t) x ,   h = eta - z_b
 ```
 
-where:
-- `ω = √(2gh₀)/R` (oscillation frequency)
-- `s(t) = (A/R)·cos(ωt)` (free-surface tilt)
-- `η_c(t) = h₀ + A²/(4h₀)·sin²(ωt)` (center elevation)
+Three scalar identities make it an exact solution of the *nonlinear* SWE:
 
-The free surface stays **planar** (tilted) while oscillating. The velocity is spatially uniform.
-
-**Note:** The benchmark spec originally cited the parabolic-surface solution
-`η(x,t) = h₀(1-x²/R²)·cos(ωt)`, but this does NOT satisfy the SWE. The planar-surface
-solution above is the correct exact solution verified against PDE residuals.
-
-### Parameters
-
-| Parameter | Value | Description |
-|-----------|-------|-------------|
-| R | 1.0 | Basin half-width |
-| g | 9.81 | Gravity (m/s²) |
-| h₀ | 1.0 | Reference depth (m) |
-| A | 0.5 | Oscillation amplitude |
-| CFL | 0.5 | CFL number |
-| degree | 2 | Polynomial degree (P2) |
-| ncells | 64 | Number of cells |
-| final_time | 0.5 | Simulation time (s) |
-| omega | 4.4294 | Oscillation frequency (rad/s) |
-| Period | 1.4189 | Oscillation period (s) |
-
-### Numerical Method
-
-- **Solver:** TensorDG 1D SWE (modal Legendre DG)
-- **Flux:** HLL Riemann solver with Audusse hydrostatic reconstruction
-- **Time stepping:** SSP-RK3
-- **Boundary conditions:** Exact analytic boundary flux (open ends)
-- **Bed slope:** Exact analytic slope at quadrature points
-- **Positivity filter:** Zhang-Shu scaling limiter (well-balanced)
-
-## Results
-
-### Primary Metric: Free-Surface L2 Error
-
-| Quantity | Value | Tolerance | Status |
-|----------|-------|-----------|--------|
-| η relative L2 error | 0.0122% | < 3.0% | ✅ PASS |
-| u relative L2 error | 0.000002% | - | ✅ PASS |
-| h relative L2 error | 0.0039% | - | ✅ PASS |
-| Mass conservation | 0.0% | < 1e-6% | ✅ PASS |
-| Energy conservation | 0.034% | < 0.1% | ✅ PASS |
-
-### Convergence Study
-
-The exact solution has a linear free surface (degree 1 in x), so both P1 and P2
-converge at order 2 (error dominated by flux discretization, not basis approximation):
-
-| Degree | N=20 | N=40 | N=80 | N=160 | EOC |
-|--------|------|------|------|-------|-----|
-| P1 | 0.1259% | 0.0313% | 0.0078% | 0.0019% | ~2.0 |
-| P2 | 0.1258% | 0.0313% | 0.0078% | 0.0019% | ~2.0 |
-
-Both P1 and P2 have nearly identical errors because the solution is degree 1.
-
-## Reproduction
-
-```bash
-cd /root/tp-agent/work/m31360
-PYTHONPATH=. python3 benchmarks/DG-SWE-THACKER-1D/run.py
+```
+(I1) s_t = 2 h0 u / R^2        (I2) eta_c,t = -u s        (I3) u_t = -g s
 ```
 
-## Tests
+## 2. What round 2 changed relative to round 1
 
-```bash
-cd /root/tp-agent/work/m31360
-PYTHONPATH=. python3 -m pytest tests/test_thacker_1d_benchmark.py -v
+| item | round 1 (m31360) | round 2 (m31374) |
+|---|---|---|
+| reference | taken from `tensordg.swe_exact` | **independently re-implemented and certified** (analytic PDE residuals = 0, bitwise agreement with the repo copy) |
+| design-spec formula | rejected in prose only | **falsified with numbers** (analytic residuals 11.5 / 39.2) + the spec's "still water" state certified to be an equilibrium |
+| free-surface error metric | `h_avg + (zb_L+zb_R)/2` vs exact at cell centres | **exact bed cell average** vs **exact cell averages** of the certified solution (the DG unknowns) |
+| reported η error | 0.012188 % | **2.19e-7 %** — the round-1 number was *entirely* a post-processing artefact (§4) |
+| mass | "conservation drift" | **mass balance** `d/dt int h dx = (hu)(-R) - (hu)(+R)` (the basin has a through-flow, so the volume is *not* constant) |
+| energy | spec formula `int[0.5 h u^2 + 0.5 g (eta^2-h^2)]` | **energy balance** `d/dt E = F_E(-R) - F_E(+R)`; the spec formula is not an invariant (the exact solution's own drift is 47 % over the run) |
+| verdict file | ad-hoc schema | required schema (`mission_id`, `round`, `ref`, `got`, `rel_error`, `tolerance`, `repro_cmd`, `artifacts`, `notes`) |
+| mesh / CFL / rim-closure study | none | `sweep.py` (cluster job `cj10202`): the CFL study recovers the SSP-RK3 third order, i.e. the residual error is purely temporal |
+
+## 3. Files
+
+| file | role |
+|---|---|
+| `case.json` | machine-readable case description (params, reference, tolerance, deviations) |
+| `reference.py` | independent reference implementation + certification (residuals, repo cross-check, spec falsification) |
+| `run.py` | one-click reproduction: certificate → DG run → errors/balances → `results.json` + `verdict.json` + figures |
+| `sweep.py` | mesh / CFL / gravity / boundary-closure sweep → `results_sweep.json` |
+| `results.json`, `results_sweep.json`, `verdict.json` | machine artefacts (numbers quoted in the report come from here) |
+| `figures/` | `fig_thacker_profiles.png`, `fig_reference_certificate.png`, `fig_thacker_convergence.png` |
+
+## 4. The round-1 artefact (important for anyone reusing the published table)
+
+Round 1 (and the m6377 / bed-slope-fix tables in `docs/`) built the free surface
+as `h_avg + (zb_L + zb_R)/2`. For a **curved** bed the trapezoidal mean of the
+two face values is *not* the cell average of the quadratic bed:
+
+```
+(zb_L + zb_R)/2 - <zb>_cell = (2/3) h0 d^2 / R^2 ,   d = dx/2
 ```
 
-## Files
+At `N = 64` that is `1.63e-4 m`, i.e. `0.0121 %` of the surface elevation —
+exactly the number round 1 reported (0.012188 %), and exactly the `O(dx^2)`
+scaling behind the published "EOC 2.01". The solver's own free-surface error
+is at round-off level. This is a *measurement* defect, not a solver defect, and
+it is locked down by `tests/test_thacker_1d_benchmark.py::TestRound1PostprocessingArtifact`.
 
-- `run.py` - Benchmark driver
-- `results.json` - Computed results
-- `verdict.json` - Pass/fail verdict
-- `../../tests/test_thacker_1d_benchmark.py` - Regression tests
+## 5. Honest limitations
 
-## References
+* The certified solution is a **polynomial of degree ≤ 2 in `x`** (`eta` linear,
+  `u` constant, `h` quadratic) and the DG space contains it exactly, and the
+  HLL flux of identical traces is the exact flux. The semi-discrete residual
+  therefore vanishes identically and the case **cannot discriminate orders of
+  accuracy** — it is a *consistency / correctness* test, not a convergence
+  study. The residual error is dominated by the SSP-RK3 time error and
+  round-off.
+* The design spec's own case (still water + parabolic surface + free-slip
+  walls) is **not a well-posed verification case**: the quoted exact solution
+  is not a solution of the SWE, its initial state is an equilibrium, and the
+  free-slip wall is incompatible with the certified solution (which has a
+  uniform, non-zero rim velocity). The deviations are listed in `case.json`
+  → `notes` and in `verdict.json` → `notes`.
+* The rim carries the **exact physical flux** (verification mode). The default
+  transmissive closure also passes on this smooth case (see
+  `results_sweep.json`), but it is not what the balance checks are built on.
+* **The solver's gravity is not a parameter.** `solve_swe_1d` uses the module
+  constant `tensordg.swe_1d.GRAVITY = 9.81 m/s^2`, so the design spec's
+  dimensionless `g = 1` cannot be exercised without changing the solver (out of
+  scope here). `run.py` raises a clear error instead of silently comparing a
+  9.81 m/s^2 run against a 1 m/s^2 reference -- a mistake that produced a
+  spurious "Nonphysical SWE state" failure in an earlier sweep.
+* **An independent finite-volume cross-check was attempted and abandoned.**
+  A 1st-/2nd-order Rusanov FV solver (numpy, no TensorDG code) loses positivity
+  after ~3 steps (`t ~ 0.003`) for every rim treatment tried, because
+  Rusanov's artificial viscosity `a ~ 2c` is as large as the physical flux
+  variation of this strongly sheared basin and the two rim cells then carry an
+  O(1) spurious momentum source. A working independent FV would need a
+  hydrostatic-reconstruction FV; the *analytic* residual certificate of
+  `reference.py` carries the independence argument instead.
 
-1. Thacker, W. C. (1981). "Some exact solutions of the nonlinear shallow-water equations."
-   Comm. Pure Appl. Math. 34(4), 543-552.
-2. Audusse, E., Bouchut, F., Bristeau, M.-O., Klein, R., & Perthame, B. (2004).
-   "A fast and stable well-balanced scheme with applications to open-channel flows."
-   Comput. Methods Appl. Mech. Engrg. 193(7-9), 727-761.
-3. Toro, E. F. (2009). *Riemann Solvers and Numerical Methods for Fluid Dynamics*,
-   3rd ed., Springer.
+## 6. References
+
+* Thacker, W. C. (1981). *Some exact solutions of the nonlinear shallow-water
+  equations.* J. Fluid Mech. **107**, 499–508.
+* Toro, E. F. (2009). *Riemann Solvers and Numerical Methods for Fluid
+  Dynamics*, 3rd ed., Springer (Sec. 13.5.2).
+* Repo: `tensordg/swe_exact.py` (`thacker_planar_basin`,
+  `thacker_planar_basin_boundary_flux`), `docs/thacker_validation_gap_corrected.md`
+  (m6377: reference re-derivation), `docs/tensordg-swe-bed-slope-source-fix.md`
+  (analytic bed-slope source term).

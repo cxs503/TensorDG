@@ -1,187 +1,168 @@
-"""Regression test for DG-SWE-THACKER-1D benchmark.
+"""Regression tests for the DG-SWE-THACKER-1D benchmark (round 2, mission 31374).
 
-This test verifies that the 1D SWE solver reproduces the Thacker (1981)
-planar-surface sloshing solution to within the specified tolerance.
+What is tested
+--------------
+1. the *reference* itself: the certified Thacker planar-surface solution must
+   have identically zero analytic PDE residuals, must agree bitwise with the
+   repo copy (``tensordg.swe_exact.thacker_planar_basin``), and the formula
+   quoted by the original design spec must be *falsified* (it is not a
+   solution of the nonlinear SWE; the spec's "still water" state is an
+   equilibrium);
+2. the DG solver against the certified reference: free surface, velocity and
+   depth errors, the mass balance and the energy balance;
+3. the round-1 post-processing artefact: with the trapezoidal bed cell
+   average ``(zb_L + zb_R)/2`` the reported free-surface error is ~0.0122 % at
+   N = 64 and scales like ``O(dx^2)`` -- *that* is what round 1's "EOC 2.01"
+   measured.  With the exact bed cell average the free-surface error drops to
+   round-off level (the solution is a polynomial of degree <= 2 and the DG
+   space contains it exactly, so the semi-discrete residual vanishes).
 
-Benchmark spec:
-    - 1D nonlinear shallow water equations on parabolic bed
-    - Exact solution: planar-surface sloshing (Thacker 1981)
-    - Parameters: R=1.0, g=9.81, h0=1.0, amplitude=0.5, cfl=0.5
-    - N=64 cells, degree=2, final_time=0.5s
-    - Tolerance: eta relative L2 error < 3%
-
-Note: The exact solution has a linear free surface (eta = eta_c + s*x),
-so both P1 and P2 converge at order 2 (the solution is degree 1, so
-higher-order bases don't improve the convergence rate).
-
-Reference:
-    Thacker, W. C. (1981). "Some exact solutions of the nonlinear
-    shallow-water equations." Comm. Pure Appl. Math. 34(4), 543-552.
+Run:
+    PYTHONPATH=. python -m pytest tests/test_thacker_1d_benchmark.py -q
 """
 from __future__ import annotations
 
+import importlib.util
+import json
 import math
+import sys
+from pathlib import Path
 
 import pytest
-import torch
 
-from tensordg import swe_exact
-from tensordg.swe_1d import reconstruct_fields, solve_swe_1d
-
-# Benchmark parameters
-R = 1.0
-G = 9.81
-H0 = 1.0
-AMP = 0.5
-CFL = 0.5
-DEGREE = 2
-NCELLS = 64
-FINAL_TIME = 0.5
-OMEGA = math.sqrt(2.0 * G * H0) / R
-REL_TOL = 0.03  # 3%
+REPO = Path(__file__).resolve().parents[1]
+BENCH = REPO / "benchmarks" / "DG-SWE-THACKER-1D"
 
 
-def _bed(x: torch.Tensor) -> torch.Tensor:
-    return -H0 * (1.0 - (x / R) ** 2)
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[name] = module          # dataclasses need the module registered
+    spec.loader.exec_module(module)
+    return module
 
 
-def _bed_slope(x: torch.Tensor) -> torch.Tensor:
-    return 2.0 * H0 * x / R ** 2
+thacker_ref = _load("dg_swe_thacker_reference", BENCH / "reference.py")
+thacker_run = _load("dg_swe_thacker_run", BENCH / "run.py")
+
+CASE = json.loads((BENCH / "case.json").read_text())
+PARAMS = thacker_run._params(CASE)
+REL_TOL = float(CASE["tolerance"]["rel_tol"])
 
 
-def _initial_h(x: torch.Tensor) -> torch.Tensor:
-    h, _ = swe_exact.thacker_planar_basin_initial(x.numpy(), H0, AMP, R)
-    return torch.as_tensor(h, dtype=x.dtype)
+@pytest.fixture(scope="module")
+def main_run():
+    """The benchmark configuration of ``case.json`` (N=64, P=2, t=0.5 s)."""
+    return thacker_run.run_case(CASE, verbose=False)
 
 
-def _exact_at(x: torch.Tensor, t: float) -> tuple:
-    h, u, eta = swe_exact.thacker_planar_basin(x.numpy(), t, H0, AMP, R, gravity=G)
-    return (
-        torch.as_tensor(h, dtype=torch.float64),
-        torch.as_tensor(u, dtype=torch.float64),
-        torch.as_tensor(eta, dtype=torch.float64),
-    )
-
-
-def _rel_l2(a: torch.Tensor, b: torch.Tensor) -> float:
-    return float(torch.sqrt(torch.mean((a - b) ** 2)) / b.abs().max()) * 100.0
-
-
-def _run_thacker_benchmark(ncells=NCELLS, degree=DEGREE):
-    """Run the Thacker benchmark with the specified parameters."""
-    domain = (-R, R)
-
-    x, coeff, zb_faces, meta = solve_swe_1d(
-        _initial_h, lambda z: torch.zeros_like(z), _bed,
-        ncells=ncells, degree=degree,
-        final_time=FINAL_TIME, domain=domain,
-        cfl=CFL, flux_kind="hll", limiter=None,
-        rk_order=3, device="cpu", dtype=torch.float64,
-        zb_slope=_bed_slope,
-        bc_left_flux=lambda t: torch.as_tensor(
-            swe_exact.thacker_planar_basin_boundary_flux(t, H0, AMP, R, gravity=G)[0],
-            dtype=torch.float64),
-        bc_right_flux=lambda t: torch.as_tensor(
-            swe_exact.thacker_planar_basin_boundary_flux(t, H0, AMP, R, gravity=G)[1],
-            dtype=torch.float64),
-    )
-
-    zb_center = meta.get("zb_modes")[:, 0] if meta.get("zb_modes") is not None else None
-    h_num, u_num, eta_num = reconstruct_fields(coeff, zb_faces, zb_center=zb_center)
-
-    x_t = x.clone()
-    h_ex, u_ex, eta_ex = _exact_at(x_t, FINAL_TIME)
-
-    eta_err = _rel_l2(eta_num, eta_ex)
-    u_err = _rel_l2(u_num, u_ex)
-    h_err = _rel_l2(h_num, h_ex)
-
-    # Mass conservation
-    dx = 2.0 * R / ncells
-    vol_num = float(h_num.sum()) * dx
-    eta_c = H0 + (AMP ** 2 / (4.0 * H0)) * math.sin(OMEGA * FINAL_TIME) ** 2
-    vol_exact = 2.0 * eta_c + (4.0 / 3.0) * H0 * R
-    vol_rel = abs(vol_num - vol_exact) / vol_exact * 100.0
-
+@pytest.fixture(scope="module")
+def certificate():
     return {
-        "eta_err": eta_err,
-        "u_err": u_err,
-        "h_err": h_err,
-        "vol_rel": vol_rel,
-        "steps": meta["steps"],
-        "eta_num": eta_num,
-        "eta_ex": eta_ex,
+        "reference": thacker_ref.certify_reference(PARAMS),
+        "spec_literal": thacker_ref.certify_spec_literal_formula(PARAMS),
+        "still_water": thacker_ref.certify_still_water_equilibrium(PARAMS),
     }
 
 
-class TestThacker1DBenchmark:
-    """Regression tests for DG-SWE-THACKER-1D benchmark."""
+# ---------------------------------------------------------------------------
+# 1. the reference
+# ---------------------------------------------------------------------------
 
-    def test_eta_error_within_tolerance(self):
-        """Free-surface L2 error must be < 3% (benchmark spec tolerance)."""
-        res = _run_thacker_benchmark()
-        assert res["eta_err"] < REL_TOL * 100, (
-            f"eta relative L2 error {res['eta_err']:.4f}% exceeds "
-            f"{REL_TOL * 100:.1f}% tolerance"
-        )
+class TestReferenceCertificate:
+    def test_pde_residuals_vanish(self, certificate):
+        r = certificate["reference"]
+        assert r["mass_residual_max_abs"] == 0.0
+        assert r["momentum_residual_max_abs"] == 0.0
 
-    def test_u_error_small(self):
-        """Velocity error should be very small (planar solution has uniform u)."""
-        res = _run_thacker_benchmark()
-        assert res["u_err"] < 0.1, (
-            f"u relative L2 error {res['u_err']:.4f}% is unexpectedly large"
-        )
+    def test_scalar_identities_hold(self, certificate):
+        r = certificate["reference"]
+        for key in ("identity_I1_s_t_minus_2h0u_over_R2",
+                    "identity_I2_eta_c_t_plus_us",
+                    "identity_I3_u_t_plus_gs"):
+            assert abs(r[key]) < 1e-14, f"{key} = {r[key]}"
 
-    def test_mass_conservation(self):
-        """Mass should be conserved to machine precision with exact BC."""
-        res = _run_thacker_benchmark()
-        assert res["vol_rel"] < 1e-8, (
-            f"Mass conservation error {res['vol_rel']:.2e}% exceeds 1e-8%"
-        )
+    def test_matches_repo_reference(self, certificate):
+        diffs = [v for k, v in certificate["reference"].items()
+                 if k.startswith("repo_max_abs_diff")]
+        assert diffs, "repo cross-check did not run"
+        assert max(diffs) < 1e-14, f"reference differs from tensordg.swe_exact: {max(diffs)}"
 
-    def test_depth_positive(self):
-        """Water depth must remain positive everywhere."""
-        res = _run_thacker_benchmark()
-        # h = eta - zb, zb = -h0*(1 - x^2/R^2), so h = eta + h0*(1 - x^2/R^2)
-        # At x=0: h = eta_c + h0. At x=+-R: h = eta_c +- s*R
-        # The minimum depth should be positive
-        assert float(res["eta_num"].min() + H0 * (1.0 - 1.0)) > 0.0, (
-            "Water depth becomes negative"
-        )
+    def test_mass_and_energy_balances_close(self, certificate):
+        r = certificate["reference"]
+        assert r["mass_balance_closure_rel"] < 1e-5
+        assert r["energy_balance_closure_rel"] < 1e-5
 
-    def test_convergence_order_2(self):
-        """Both P1 and P2 converge at order 2 for this degree-1 solution.
-        
-        The exact solution has a linear free surface (eta = eta_c + s*x),
-        so the solution is degree 1 in x. Both P1 and P2 converge at
-        order 2 because the error is dominated by the flux discretization,
-        not the basis approximation.
-        """
-        for degree in [1, 2]:
-            errors = []
-            for ncells in [20, 40, 80]:
-                res = _run_thacker_benchmark(ncells=ncells, degree=degree)
-                errors.append((ncells, res["eta_err"]))
+    def test_spec_literal_formula_is_not_a_solution(self, certificate):
+        """The design spec's quoted exact solution must be falsified."""
+        s = certificate["spec_literal"]
+        assert s["surface_mass_residual_max_abs"] > 1.0
+        assert s["surface_momentum_residual_max_abs"] > 1.0
+        assert s["depth_mass_residual_max_abs"] > 1.0
 
-            # Check EOC is in reasonable range (1.5 to 2.5 for degree-1 solution)
-            n1, e1 = errors[0]
-            n2, e2 = errors[1]
-            eoc = math.log(e1 / e2) / math.log(n2 / n1)
-            assert 1.5 < eoc < 2.5, (
-                f"P{degree} EOC {eoc:.2f} outside expected range (1.5, 2.5) "
-                f"for degree-1 solution"
-            )
+    def test_spec_still_water_is_an_equilibrium(self, certificate):
+        """'Still water' on the parabolic bed cannot start the oscillation."""
+        s = certificate["still_water"]
+        assert s["surface_elevation_max_abs"] < 1e-14
+        assert s["mass_residual_max_abs"] < 1e-14
+        assert s["momentum_residual_max_abs"] < 1e-12
 
-    def test_p2_better_than_p1_at_same_ncells(self):
-        """P2 should have slightly lower error than P1 at the same resolution.
-        
-        Even though both converge at order 2, P2 has a smaller error constant
-        because it can represent the linear solution exactly (no basis error).
-        """
-        res_p1 = _run_thacker_benchmark(ncells=40, degree=1)
-        res_p2 = _run_thacker_benchmark(ncells=40, degree=2)
-        # P2 should be at least as good as P1 (within round-off)
-        assert res_p2["eta_err"] <= res_p1["eta_err"] * 1.1, (
-            f"P2 error {res_p2['eta_err']:.6f}% should be <= P1 error "
-            f"{res_p1['eta_err']:.6f}% * 1.1"
-        )
+
+# ---------------------------------------------------------------------------
+# 2. the DG solver against the certified reference
+# ---------------------------------------------------------------------------
+
+class TestBenchmarkAccuracy:
+    def test_eta_error_within_tolerance(self, main_run):
+        err = main_run["errors"]["eta_rel_l2"]
+        assert err < REL_TOL, f"eta relative L2 error {err*100:.6f}% > {REL_TOL*100:.1f}%"
+
+    def test_u_error_within_tolerance(self, main_run):
+        err = main_run["errors"]["u_rel_l2"]
+        assert err < REL_TOL, f"u relative L2 error {err*100:.6f}% > {REL_TOL*100:.1f}%"
+
+    def test_h_error_within_tolerance(self, main_run):
+        err = main_run["errors"]["h_rel_l2"]
+        assert err < REL_TOL, f"h relative L2 error {err*100:.6f}% > {REL_TOL*100:.1f}%"
+
+    def test_mass_balance_closure(self, main_run):
+        m = main_run["mass"]
+        assert m["volume_rel_err_pct"] < 1e-8
+        assert m["volume_change_rel_err_pct"] < 1e-6
+
+    def test_energy_balance_closure(self, main_run):
+        e = main_run["energy"]
+        assert e["energy_std_change_rel_err_pct"] < 1e-2
+
+    def test_final_time_reached(self, main_run):
+        assert main_run["solver"]["reached_final_time"]
+
+    def test_depth_stays_wet(self, main_run):
+        assert min(main_run["fields"]["eta_num"]) > 0.0
+
+
+# ---------------------------------------------------------------------------
+# 3. the round-1 post-processing artefact
+# ---------------------------------------------------------------------------
+
+class TestRound1PostprocessingArtifact:
+    def test_round1_metric_reproduces_published_number(self, main_run):
+        """Round 1 reported 0.012188 % with the trapezoidal bed cell average."""
+        v = main_run["errors"]["eta_rms_over_max_round1"] * 100.0
+        assert abs(v - 0.012188) < 5e-4, f"round-1 metric {v:.6f}% != 0.012188%"
+
+    def test_artifact_scales_like_dx_squared(self):
+        """The round-1 'EOC 2.01' is the artefact (O(dx^2)), not the solver."""
+        errs = []
+        for n in (16, 32):
+            res = thacker_run.run_case(CASE, ncells=n, degree=2, verbose=False)
+            errs.append((n, res["errors"]["eta_rms_over_max_round1"]))
+        (n1, e1), (n2, e2) = errs
+        eoc = math.log(e1 / e2) / math.log(n2 / n1)
+        assert 1.8 < eoc < 2.2, f"artefact EOC {eoc:.3f} is not ~2"
+
+    def test_corrected_metric_is_below_tolerance_on_every_mesh(self):
+        for n in (16, 32):
+            res = thacker_run.run_case(CASE, ncells=n, degree=2, verbose=False)
+            assert res["errors"]["eta_rel_l2"] < REL_TOL
