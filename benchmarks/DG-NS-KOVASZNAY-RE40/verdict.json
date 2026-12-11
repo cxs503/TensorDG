@@ -1,0 +1,35 @@
+{
+ "mission_id": "m31356",
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "velocity_l2_error": 0.0,
+  "decay_rate": -0.9637405441957689,
+  "mass_drift": 0.0
+ },
+ "got": {
+  "velocity_l2_error": 0.00023996399358734973,
+  "decay_rate": -0.9639624575424383,
+  "mass_drift": 0.000147135059477795
+ },
+ "rel_error": {
+  "velocity_l2_error": 0.00023996399358734973,
+  "decay_rate": 0.00023026254110177202,
+  "mass_drift": 0.000147135059477795
+ },
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "velocity L2 error at steady state",
+  "note": "the gate quantity is itself a relative L2 error, so the gate is velocity_l2_error <= 0.02 on the finest mesh (32x32); the decay-rate fit is gated at the same 2% relative to the corrected reference; the mass drift (ref = 0) is gated at 2% absolute"
+ },
+ "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-NS-KOVASZNAY-RE40/run.py",
+ "artifacts": [
+  "benchmarks/DG-NS-KOVASZNAY-RE40/results.json",
+  "benchmarks/DG-NS-KOVASZNAY-RE40/results_16.json",
+  "benchmarks/DG-NS-KOVASZNAY-RE40/results_32.json",
+  "benchmarks/DG-NS-KOVASZNAY-RE40/figures/kovasznay_fields.png",
+  "benchmarks/DG-NS-KOVASZNAY-RE40/figures/kovasznay_history.png",
+  "benchmarks/DG-NS-KOVASZNAY-RE40/figures/kovasznay_decay.png"
+ ],
+ "notes": "Gate on the finest mesh (32x32, P2, t=1.0): velocity relative L2 error 2.400e-04 vs 0.02 tolerance; decay-rate fit -0.963962 vs corrected reference -0.963741 (rel err 2.303e-04); mass drift 1.471e-04 (abs, ref 0). SPEC REFERENCE CORRECTED: design-card decay rate -0.391439 does not satisfy lam^2 - Re*lam - k^2 = 0 at Re=40 (residual -23.67) and corresponds to Re~100.46; verified value -0.9637405441957689 (Kovasznay 1948 negative root; characteristic residual 8.5e-14; autograd PDE residuals < 1e-13). Convergence criterion max|U^{n+1}-U^n|/|U^n| < 1e-10 (chunk level): 16x16 met=False, 32x32 met=False. Mesh ladder: err(16)=1.393e-03, err(32)=2.400e-04, observed order 2.54."
+}

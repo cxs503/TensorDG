@@ -1,0 +1,58 @@
+{
+  "code": "DG-NS-KOVASZNAY-RE40",
+  "title": "Kovasznay steady flow at Re=40 (compressible NS DG, exact solution)",
+  "physics": "Steady Kovasznay flow: a decaying vortex array superposed on a uniform stream. The exact solution u = 1 - exp(lambda x) cos(k y), v = (lambda/k) exp(lambda x) sin(k y), p = p_ref - exp(2 lambda x)/2 with lambda = (Re - sqrt(Re^2 + 4 k^2))/2. Tests the compressible NS DG solver's ability to recover the incompressible solution at low Mach number.",
+  "params": {
+    "k": 6.283185307179586,
+    "Re": 40.0,
+    "gamma": 1.4,
+    "degree": 2,
+    "domain": "x in [-0.5, 1.0], y in [-0.5, 1.5]",
+    "ncells": [16, 32],
+    "prandtl": 0.71,
+    "boundary": "Dirichlet velocity on x-ends, periodic in y",
+    "sound_speed": 60.0,
+    "time_stepping": "SSP-RK3 to steady state (t_max = 1.0)",
+    "convergence_criterion": "max |U^{n+1} - U^n| / |U^n| < 1e-10",
+    "cfl": 0.5,
+    "outlet": "prescribed",
+    "initial_mode": "exact",
+    "chunk_time": 0.05
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact Kovasznay solution: u = 1 - exp(lambda x) cos(k y), v = (lambda/k) exp(lambda x) sin(k y), lambda = (Re - sqrt(Re^2 + 4 k^2))/2",
+      "locator": "Kovasznay 1948, Proc. Cambridge Phil. Soc. 44, 58-67; tensordg.kovasznay.kovasznay_exact",
+      "quantity": "velocity L2 error at steady state"
+    },
+    {
+      "unit": "1/length",
+      "value": -0.9637405441957689,
+      "source": "lambda = (Re - sqrt(Re^2 + 4 k^2))/2 = (40 - sqrt(1600 + 157.91367041742972))/2 = -0.9637405441957689; negative root of lam^2 - Re*lam - k^2 = 0, residual 8.5e-14",
+      "locator": "Kovasznay 1948 Eq. (4); tensordg.kovasznay.decay_rate(Re=40, k=2*pi)",
+      "quantity": "decay rate lambda",
+      "note": "SPEC VALUE CORRECTED: the design card carried -0.391439, which does not satisfy the characteristic relation at Re=40 (residual -23.67) and corresponds to Re~100.46; the design card's own arithmetic line 'sqrt(1600 + 39.478)' is also inconsistent with its formula (Re^2 + 4 k^2). Corrected value verified by the characteristic relation and by the autograd PDE residual check (tensordg.kovasznay.kovasznay_residual, all relative residuals < 1e-13)."
+    },
+    {
+      "unit": "dimensionless (relative)",
+      "value": 0.0,
+      "source": "Steady incompressible flow: mass conserved by construction",
+      "locator": "Kovasznay 1948; continuity equation satisfied exactly",
+      "quantity": "mass conservation drift"
+    }
+  ],
+  "spec_ref_original": {
+    "decay_rate": -0.391439,
+    "note": "original design-card value, superseded by the verified value above (see ref[1].note)"
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "velocity L2 error at steady state",
+    "note": "the gate quantity is itself a relative L2 error, so the gate is velocity_l2_error <= 0.02 on the finest mesh (32x32); the decay-rate fit is gated at the same 2% relative to the corrected reference; the mass drift (ref = 0) is gated at 2% absolute"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-NS-KOVASZNAY-RE40/run.py",
+  "compute_estimate": "~5 min CPU (32x32 cells P2, SSP-RK3 to steady state)",
+  "compute_estimate_actual": "measured on the 99 control node: P2 16x16 t=1.0 ~ 25 min; P2 32x32 t=1.0 ~ 3.2 h (split into two 0.5-time windows with checkpoint/resume, each < 2 h cluster timeout)"
+}

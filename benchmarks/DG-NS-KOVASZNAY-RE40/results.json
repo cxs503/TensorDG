@@ -1,0 +1,108 @@
+{
+ "code": "DG-NS-KOVASZNAY-RE40",
+ "reference_check": {
+  "lambda": -0.9637405441957689,
+  "lambda_spec_original": -0.391439,
+  "characteristic_residual": 8.526512829121202e-14,
+  "pde_residuals": {
+   "continuity_max": 4.440892098500626e-16,
+   "momentum_x_max": 3.774758283725532e-15,
+   "momentum_y_max": 5.273559366969494e-16,
+   "continuity_relative": 2.2097083001516562e-16,
+   "momentum_x_relative": 1.1973941641953873e-15,
+   "momentum_y_relative": 1.334592795683053e-15,
+   "points": 64,
+   "decay_rate": -0.9637405441957689,
+   "reynolds": 40.0,
+   "wavenumber": 6.283185307179586
+  },
+  "reference_ok": true
+ },
+ "meshes": {
+  "16": {
+   "error": {
+    "u": 0.0013777622429660364,
+    "v": 0.0027970840575300233,
+    "velocity": 0.0013927424958269485,
+    "pressure_dynamic": 0.0217818573887406,
+    "max_velocity": 2.6078015994703807
+   },
+   "steady_residual": 2.8541705157420754e-06,
+   "steps": 11500,
+   "wall_seconds": 1027.3019680976868,
+   "convergence_criterion": {
+    "threshold": 1e-10,
+    "met": false,
+    "met_at": null,
+    "final_chunk_change": 1.6061939667173352e-07
+   },
+   "decay_rate_fit": {
+    "lambda_fit": -0.9647010663504919,
+    "lambda_ref": -0.9637405441957689,
+    "rel_error": 0.0009966605229050742,
+    "r_squared": 0.9999987204226355,
+    "intercept": 0.6920570816286564,
+    "points": 64
+   },
+   "mass": {
+    "mass_initial": 3.0,
+    "mass_final": 3.000442366955201,
+    "mass_drift": 0.00014745565173364858,
+    "boundary_flux_in": 2.000114022541954,
+    "boundary_flux_out": 1.9999061399347942,
+    "boundary_flux_ymin": -0.0006710499344751858,
+    "boundary_flux_ymax": 0.0006710499344838835,
+    "net_boundary_flux": 0.0011342172617991987,
+    "net_boundary_flux_normalized": 0.0005670763011589293
+   }
+  },
+  "32": {
+   "error": {
+    "u": 0.00023961065461578136,
+    "v": 0.00028566823685881754,
+    "velocity": 0.00023996399358734973,
+    "pressure_dynamic": 0.007485344904188884,
+    "max_velocity": 2.613585382509404
+   },
+   "steady_residual": 3.1532547262803724e-06,
+   "steps": 6900,
+   "wall_seconds": 1038.53346824646,
+   "convergence_criterion": {
+    "threshold": 1e-10,
+    "met": false,
+    "met_at": null,
+    "final_chunk_change": 1.7236574045041414e-07
+   },
+   "decay_rate_fit": {
+    "lambda_fit": -0.9639624575424383,
+    "lambda_ref": -0.9637405441957689,
+    "rel_error": 0.00023026254110177202,
+    "r_squared": 0.999999983619188,
+    "intercept": 0.6929285727985252,
+    "points": 128
+   },
+   "mass": {
+    "mass_initial": 3.0,
+    "mass_final": 3.0004414051784334,
+    "mass_drift": 0.000147135059477795,
+    "boundary_flux_in": 2.000102928520485,
+    "boundary_flux_out": 1.9999072610072635,
+    "boundary_flux_ymin": -9.335182268671924e-05,
+    "boundary_flux_ymax": 9.352326830032258e-05,
+    "net_boundary_flux": -8.792422234489485e-06,
+    "net_boundary_flux_normalized": -4.395984881134797e-06
+   }
+  }
+ },
+ "mesh_convergence": {
+  "error_16": 0.0013927424958269485,
+  "error_32": 0.00023996399358734973,
+  "observed_order": 2.5370386907906632
+ },
+ "gates": {
+  "velocity_l2_error_32": true,
+  "decay_rate_32": true,
+  "mass_drift_32": true
+ },
+ "verdict": "PASS"
+}
