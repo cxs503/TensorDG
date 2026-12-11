@@ -351,6 +351,7 @@ def solve_kovasznay_dg_2d(
     prandtl: float = 0.71,
     outlet: str = "prescribed",
     initial_mode: str = "exact",
+    initial=None,
     domain=None,
     quadrature=None,
     penalty=None,
@@ -374,6 +375,13 @@ def solve_kovasznay_dg_2d(
         stream ``(u, v) = (1, 0)`` instead, which is the initial-condition
         *independence* test: the boundary data alone must drive the solution to
         the same steady state.
+    initial : callable or None
+        Optional ``initial(x, y) -> (rho, u, v, p)`` used instead of the
+        built-in Kovasznay/uniform initial condition.  This is the
+        checkpoint/resume hook: pass
+        :func:`modal_evaluator(coeff, ...)` of a previously saved coefficient
+        tensor to continue an explicit march in a later process (the restart
+        is lossless to round-off, see :func:`modal_evaluator`).
     outlet : {"prescribed", "extrapolate"}
         ``"prescribed"`` closes the downstream end with the same HLLC
         prescribed-state face as the inlet (exact velocity, temperature and
@@ -438,7 +446,7 @@ def solve_kovasznay_dg_2d(
 
     pressure_offset = density * gas_constant * sound_speed ** 2 / GAMMA
 
-    def initial(x, y):
+    def _default_initial(x, y):
         state = kovasznay_thermodynamic_state(
             x, y, reynolds, wavenumber, sound_speed, density, gas_constant,
             dtype, device
@@ -452,6 +460,9 @@ def solve_kovasznay_dg_2d(
                 torch.full_like(state["u"], pressure_offset),
             )
         return state["density"], state["u"], state["v"], state["p"]
+
+    if initial is None:
+        initial = _default_initial
 
     penalty_eff = penalty if penalty is not None else 2.0 * (degree + 1.0) ** 2
     # ``_rhs_ns`` indexes all four sides; the solver fills the missing ones in

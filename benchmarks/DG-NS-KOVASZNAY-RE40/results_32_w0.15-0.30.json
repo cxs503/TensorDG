@@ -1,0 +1,95 @@
+{
+ "code": "DG-NS-KOVASZNAY-RE40",
+ "mesh": 32,
+ "window": {
+  "t_start": 0.15,
+  "t_end": 0.3,
+  "steps": 3450,
+  "wall_seconds": 542.2771816253662,
+  "steady_residual": 4.0504169335802566e-05,
+  "mach": 0.04365166215443273,
+  "dofs": 36864,
+  "convergence_criterion": {
+   "threshold": 1e-10,
+   "met": false,
+   "met_at": null,
+   "final_chunk_change": 3.959957283575173e-07
+  }
+ },
+ "config": {
+  "reynolds": 40.0,
+  "wavenumber": 6.283185307179586,
+  "degree": 2,
+  "sound_speed": 60.0,
+  "prandtl": 0.71,
+  "cfl": 0.5,
+  "outlet": "prescribed",
+  "initial_mode": "exact",
+  "domain": [
+   [
+    -0.5,
+    1.0
+   ],
+   [
+    -0.5,
+    1.5
+   ]
+  ],
+  "mach": 0.04365166215443273,
+  "dofs": 36864,
+  "gamma": 1.4
+ },
+ "reference_check": {
+  "lambda": -0.9637405441957689,
+  "lambda_spec_original": -0.391439,
+  "characteristic_residual": 8.526512829121202e-14,
+  "pde_residuals": {
+   "continuity_max": 4.440892098500626e-16,
+   "momentum_x_max": 3.774758283725532e-15,
+   "momentum_y_max": 5.273559366969494e-16,
+   "continuity_relative": 2.2097083001516562e-16,
+   "momentum_x_relative": 1.1973941641953873e-15,
+   "momentum_y_relative": 1.334592795683053e-15,
+   "points": 64,
+   "decay_rate": -0.9637405441957689,
+   "reynolds": 40.0,
+   "wavenumber": 6.283185307179586
+  },
+  "reference_ok": true
+ },
+ "history": [
+  {
+   "time": 0.19999999999999998,
+   "steps": 1150,
+   "residual": 0.000232236194908345,
+   "u": 0.00018405722436111771,
+   "v": 0.0004034926030042659,
+   "velocity": 0.00018649424654317186,
+   "pressure_dynamic": 0.018412931694782527,
+   "max_velocity": 2.6136684822727125,
+   "chunk_change": 8.737834509127218e-06
+  },
+  {
+   "time": 0.25,
+   "steps": 1150,
+   "residual": 8.178745612787361e-05,
+   "u": 0.0001867530601285371,
+   "v": 0.00037950882412740805,
+   "velocity": 0.00018878880345013656,
+   "pressure_dynamic": 0.018149071496878468,
+   "max_velocity": 2.6136649433881165,
+   "chunk_change": 1.1490663166544555e-06
+  },
+  {
+   "time": 0.3,
+   "steps": 1150,
+   "residual": 4.0504169335802566e-05,
+   "u": 0.0001894778394758356,
+   "v": 0.0003614985835092008,
+   "velocity": 0.0001912216057164944,
+   "pressure_dynamic": 0.017861878424552887,
+   "max_velocity": 2.6136627765654294,
+   "chunk_change": 3.959957283575173e-07
+  }
+ ]
+}

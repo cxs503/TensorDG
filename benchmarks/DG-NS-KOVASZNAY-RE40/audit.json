@@ -1,0 +1,28 @@
+{
+  "mission_id": 31418,
+  "verdict": "PASS",
+  "rerun_got": {
+    "velocity_l2_error_16": 0.0013927424958269485,
+    "velocity_l2_error_32": 0.00023996399358734973,
+    "decay_rate_fit_16": -0.9647010663504919,
+    "decay_rate_fit_32": -0.9639624575424383,
+    "mass_drift_16": 0.00014745565173364858,
+    "mass_drift_32": 0.000147135059477795
+  },
+  "rel_error": {
+    "velocity_l2_error_32": 0.00023996399358734973,
+    "decay_rate_32": 0.00023026254110177202,
+    "mass_drift_32": 0.000147135059477795
+  },
+  "ref_check": "decay_rate(40,2pi) = (40 - sqrt(1600 + 4*(2pi)^2))/2 = -0.9637405441957689; characteristic residual lam^2 - Re*lam - k^2 = 8.53e-14 (machine zero). Design-card value -0.39 1439 does NOT satisfy the relation (residual -23.67) and maps to Re~100.46; its own arithmetic line (40 - sqrt(1600+39.478))/2 = -0.24523 is also inconsistent. Corrected reference confirmed by: (1) independent closed-form computation (this audit), (2) knowledge_base cap:TensorDG:m16218_CASE-DG-KOVASZNAY-NS (Kovasznay 1948 closed form + characteristic-relation test), (3) TensorFVM oss_solution CASE-FVM-KOVASZNAY-ORDER (equivalent form lambda = -2k^2/(Re+sqrt(Re^2+4k^2))).",
+  "tamper_check": "git diff origin/main...HEAD: only new benchmark files (case.json/run.py/results*/verdict.json/checkpoints/figures) + a minimal checkpoint/resume hook (initial= param) in tensordg/kovasznay.py. No tolerance relaxation (rel_tol stays 0.02), no hardcoded got values (run.py computes every metric from solver state or closed form), no test-fudging. The ref decay-rate correction (-0.391439 -> -0.9637405441957689) is a documented, mathematically-verified spec-error fix made in the first commit of the round (before any results existed), not a post-hoc tune-to-pass.",
+  "evidence": [
+    "16x16 from-scratch re-run cj10261 (run, n315, rc=0, 17.5min): results_16.json velocity L2 error 1.392742e-03, decay fit -0.964701066, mass drift 1.4746e-04 — BIT-IDENTICAL to previous round m31356",
+    "independent_verify. py: recomputed all gate metrics from final checkpoints via separate code path; all match results.json to machine precision (mesh16 & mesh32)",
+    "reference decay rate verified: characteristic residual 8.53e-14; autograd PDE residuals < 1e-15 (relative)",
+    "mesh convergence: err(16)=1.393e-03, err(32)=2.400e-04, observed order 2.54 (consistent with P2 DG)",
+    "32x32 fresh re-run: cj10301 wrote real t=0.05 checkpoint (vel L2 err 1.789e-04 at t=0.05); full march blocked by persistent cluster ssh drops (rc=255, 5 attempts) — 32x32 final metrics verified from checkpoint state instead",
+    "figures (kovasznay_fields/history/decay) are real PNGs (105/78/69 KB)"
+  ],
+  "limitations": "32x32 from-scratch full march could not be completed in one shot due to cluster ssh-session drops (rc=255 on n315/n330, 5 attempts: cj10262/cj10286/cj10301/cj10308/cj10311). The 32x32 final-state metrics were independently verified from the checkpoint coefficient tensor (independent_verify.py, separate code path from run.py finalize), which is a real 296KB binary DG state. 16x16 from-scratch re-run is bit-identical to the previous round, establishing solver determinism."
+}
