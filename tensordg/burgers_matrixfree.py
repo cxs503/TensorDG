@@ -1,4 +1,6 @@
 """Matrix-free Newton linear corrections for the periodic Burgers DG operator."""
+import math
+
 import numpy as np
 import torch
 from torch.func import jvp
@@ -10,15 +12,25 @@ def matrixfree_correction(op, u, residual, dt, *, backend="ad", rtol=1e-10):
     The shared block-Jacobi preconditioner uses analytic local diagonal blocks.
     AD refers to the operator action, not an entirely AD-derived preconditioner.
     FD uses direction-normalized central perturbations. Fail closed on GMRES
-    failure or an independently recomputed linear residual above tolerance.
+    failure or a recomputed unpreconditioned linear residual above tolerance.
     """
     from scipy.sparse.linalg import LinearOperator, gmres
     if backend not in {"analytic", "ad", "fd"}:
         raise ValueError("unknown matrix-free backend")
-    if not (0 < rtol < 1 and dt > 0):
+    if not (0 < rtol < 1 and math.isfinite(dt) and dt > 0):
         raise ValueError("invalid linear solver controls")
-    blocks = op._analytic(u)
-    diagonal = torch.eye(op.m, dtype=u.dtype) - .5*dt*blocks[:, 1]
+    if (u.shape != (op.n, op.m) or u.dtype != torch.float64 or u.device.type != "cpu"
+            or residual.shape != u.shape or residual.dtype != u.dtype or residual.device != u.device):
+        raise ValueError("expected matching CPU FP64 modal coefficients and residual")
+    if not bool(torch.isfinite(u).all() and torch.isfinite(residual).all()):
+        raise ValueError("non-finite matrix-free inputs")
+    u = u.detach()
+    blocks = op._analytic(u) if backend == "analytic" else None
+    center = blocks[:, 1] if blocks is not None else op._analytic(u, diagonal_only=True)
+    diagonal = torch.eye(op.m, dtype=u.dtype) - .5*dt*center
+    # Each Newton correction has a fixed preconditioner: factor it once.
+    lu, pivots = torch.linalg.lu_factor(diagonal)
+    del center, diagonal
     size = u.numel()
     count = 0
 
@@ -39,7 +51,7 @@ def matrixfree_correction(op, u, residual, dt, *, backend="ad", rtol=1e-10):
 
     def precondition(v):
         q = torch.from_numpy(np.asarray(v)).reshape_as(u)
-        return torch.linalg.solve(diagonal, q[..., None]).squeeze(-1).numpy().reshape(-1)
+        return torch.linalg.lu_solve(lu, pivots, q[..., None]).squeeze(-1).numpy().reshape(-1)
 
     def callback(_):
         nonlocal count
