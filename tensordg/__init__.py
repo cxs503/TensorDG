@@ -130,6 +130,9 @@ from .burgers_1d import (
     burgers_error,
 )
 
+# ---- burgers_implicit
+from .burgers_implicit import BurgersImplicitOperator, solve_burgers_implicit
+
 # ---- burgers_shock_1d
 from .burgers_shock_1d import (
     RiemannData,
@@ -748,6 +751,8 @@ from .swe_1d import GRAVITY as SWE_GRAVITY
 from .cases import CASES, ELASTIC_ROD_CASE_KEY, LAX_CASE_KEY, VISCOUS_BURGERS_CASE_KEY, PREFINEMENT_2D_CASE_KEY
 
 __all__ = [
+    "BurgersImplicitOperator",
+    "solve_burgers_implicit",
     "Acoustic2DResult",
 
     "CorotationalBeam2D",
