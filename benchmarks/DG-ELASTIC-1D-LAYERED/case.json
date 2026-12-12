@@ -1,0 +1,52 @@
+{
+  "code": "DG-ELASTIC-1D-LAYERED",
+  "title": "1D d'Alembert stress pulse crossing a material interface (layered rod, exact R/T scattering coefficients)",
+  "physics": "1D linear elastodynamics (velocity-stress system) on a two-layer rod with an impedance jump at x=interface: a right-going Gaussian stress pulse splits exactly into reflected (R) and transmitted (T) waves with R=(Z2-Z1)/(Z1+Z2), T=2Z2/(Z1+Z2), Z=sqrt(rho E) — exact for the linear system. Exercises the heterogeneous interface Riemann solver.",
+  "params": {
+    "bc": "fixed-free",
+    "cfl": 0.3,
+    "degree": 2,
+    "length": 4.0,
+    "ncells": 400,
+    "contrast": "Z2/Z1 = 4 (stiff, heavy)",
+    "interface": 2.0,
+    "t_measure": 1.4,
+    "t_incident": 0.5,
+    "pulse_width": 0.05,
+    "pulse_center": 1.0,
+    "time_stepping": "SSP-RK3"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.6,
+      "source": "Exact linear elastodynamics: R = (Z2-Z1)/(Z1+Z2)",
+      "locator": "Achenbach 1973, Wave Propagation in Elastic Solids, Ch. 3 (impedance-mismatch scattering); Graff 1975, Wave Motion in Elastic Solids",
+      "quantity": "reflection coefficient R (Z2/Z1=4)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.6,
+      "source": "Exact linear elastodynamics: T = 2Z2/(Z1+Z2)",
+      "locator": "Achenbach 1973 Ch. 3; Graff 1975",
+      "quantity": "transmission coefficient T (Z2/Z1=4)"
+    },
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact solution: superposition of incident + R*reflected + T*transmitted pulses (self-anchored)",
+      "locator": "benchmarks/elastic_1d_layered.py (pre-registered driver)",
+      "quantity": "field L2 error vs exact scattered profile"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "reflection coefficient R (Z2/Z1=4)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -m benchmarks.elastic_1d_layered --output-dir validation/elastic_1d_layered",
+  "compute_estimate": "~2 min CPU (400 cells P2, SSP-RK3, ~200 steps)",
+  "ref_verification_m31617": {
+    "note": "R=0.6 and T=1.6 independently re-verified on 2026-12-12 by four paths before running the solver: (1) hand algebra on Z2/Z1=4; (2) tensordg.elastic_1d_layered.scattering_coefficients(1,1,4,4); (3) tensordg.elastic_1d_layered.interface_state Riemann solver applied to a pure right-going incident wave; (4) independent leapfrog FDTD of v_t=sigma_x/rho, sigma_t=E v_x on dx=5e-4 (7000 steps, fixed-free ends) giving R=0.599917, T=1.599916. Design values confirmed, no correction needed.",
+    "locator": "scratch/ref_check_m31617.py"
+  }
+}

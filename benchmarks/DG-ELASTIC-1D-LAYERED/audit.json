@@ -1,0 +1,21 @@
+{
+  "mission_id": 31634,
+  "verdict": "PASS",
+  "rerun_got": {
+    "R": 0.5999350651141087,
+    "T": 1.5998268403042677,
+    "field_rel_l2": 0.00022829957197371514
+  },
+  "rel_error": {
+    "R": 0.00010822480981886873,
+    "T": 0.00010822480983274652,
+    "field_L2_abs": 0.00022829957197371514
+  },
+  "ref_check": "Reference values R=0.6, T=1.6 independently verified by 4 paths (hand algebra, repo closed-form, Riemann solver, independent FDTD). All agree within 0.02%. Source: Achenbach 1973, Graff 1975.",
+  "tamper_check": "No tampering detected. case.json and verdict.json match the original m31617 branch. Reference values are correct and tolerances are not relaxed.",
+  "evidence": [
+    "benchmarks/DG-ELASTIC-1D-LAYERED/results.json",
+    "benchmarks/DG-ELASTIC-1D-LAYERED/verdict.json",
+    "scratch/ref_check_m31617.py"
+  ]
+}
