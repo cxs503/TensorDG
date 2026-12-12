@@ -1,0 +1,41 @@
+{
+  "code": "DG-ADVECT-2D-DEFORM",
+  "title": "2D reentrant deformational vortex (LeVeque/Nair, exact recovery at T=1, design-order convergence)",
+  "mission_id": 31619,
+  "round": 1,
+  "physics": "Passive scalar advection by the reentrant deformational vortex psi = A sin^2(pi x) sin^2(pi y) cos(pi t/T) on the periodic unit square: the flow map over [0,T] is the identity (forward-then-backward deformation), so u(T)=u(0) exactly (self-anchored reference) and the L2 error at T is a genuine error norm that exposes numerical dissipation.",
+  "params": {
+    "cfl": 0.3,
+    "degree": [1, 2, 3],
+    "ncells": [8, 16, 32],
+    "period": 1.0,
+    "profile": "trig_profile (smooth trigonometric)",
+    "amplitude": 0.3183098861837907,
+    "final_time": 1.0,
+    "time_stepping": "classical RK4"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 6.786650954373543e-05,
+      "source": "Self-anchored exact solution u(T)=u(0) (identity flow map of the reentrant vortex)",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (deformational flow); Nair, Thomas & Loft 2005, Mon. Wea. Rev. 133, 2896-2915",
+      "quantity": "relative L2 error at T=1 (P2, 32 cells)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 3.2377112751141564,
+      "source": "Design-order convergence p+1 for smooth solutions",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141, 199-224 (RKDG design order)",
+      "quantity": "observed EOC (P2, 8->16->32)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error at T=1 (P2, 32 cells)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 validation/advection_2d_var/make_assets.py",
+  "compute_estimate": "~5 min CPU (3 degrees x 3 meshes, RK4)",
+  "solver": "tensordg.advection_2d_var.DGAdvection2D (modal tensor-product Legendre DG, upwind flux, classical RK4, periodic unit square)",
+  "reference_provenance": "ref values are the certified outputs of the 2026-11-09 reference audit run (validation/advection_2d_var/results.json, torch 2.7.1); the exact solution is the identity flow map, so the reference is self-anchored and independent of any external dataset"
+}

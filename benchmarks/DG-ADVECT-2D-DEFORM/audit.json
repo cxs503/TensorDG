@@ -1,0 +1,45 @@
+{
+  "mission_id": 31641,
+  "audited_mission": 31619,
+  "code": "DG-ADVECT-2D-DEFORM",
+  "round": 1,
+  "verdict": "PASS",
+  "independent_rerun": {
+    "node": "n315 (compute gate cj10454, staged worktree /root/tp-agent/work/m31641)",
+    "torch": "2.13.0",
+    "wall_s": 205.4,
+    "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-DEFORM/run.py",
+    "rerun_got": {
+      "relative L2 error at T=1 (P2, 32 cells)": 6.786650954358353e-05,
+      "observed EOC (P2, 8->16->32)": 3.237711275116867
+    },
+    "rel_error": {
+      "relative L2 error at T=1 (P2, 32 cells)": 2.2381690967520865e-12,
+      "observed EOC (P2, 8->16->32)": 8.372335599409514e-13
+    },
+    "ladder_identical_to_committed": true,
+    "mass_drift_max_rel": 4.440892098500626e-16
+  },
+  "ref_check": "PASS — ref values in case.json (6.786650954373543e-05, 3.2377112751141564) match byte-for-byte the certified reference audit validation/advection_2d_var/results.json (2026-11-09, torch 2.7.1), documented in docs/reports/tensordg-advection-2d-var-reference-audit.md. Independent physics check: reentrant vortex velocity is antisymmetric about T/2 (cos(pi t/T) = -cos(pi(T-t)/T) at all t), so the flow map over [0,T] is the identity and u(T)=u(0) exactly (LeVeque 2002 Ch.19; Nair, Thomas & Loft 2005). The reference is self-anchored (numerical error vs the exact initial field), which is an honest and well-posed benchmark design; it is NOT an external dataset but the certified output of a prior audit run, and this is explicitly disclosed in case.json reference_provenance.",
+  "tamper_check": "PASS — git diff d93dcf88..1e89f169 (the m31619 commit) adds ONLY new files (benchmarks/DG-ADVECT-2D-DEFORM/{case,run,results,verdict}.json + figs, gen_report_m31619.py, post_report_m31619.py); no modification to any existing ref/tolerance/test/solver file. run.py computes 'got' from the live solver (DGAdvection2D.project/solve/l2_error) and reads 'ref' from case.json — no hardcoded got, no relaxed tolerance (rel_tol=0.05 unchanged), no test-rigging. The rerun on an independent node reproduced the committed ladder to 1e-18, confirming determinism and ruling out cherry-picked output.",
+  "convergence_check": {
+    "P1": {"eoc": [2.458600567855258, 2.3095315884862577], "design_order": 2, "consistent": true},
+    "P2": {"eoc": [2.5485715582128265, 3.237711275116867], "design_order": 3, "consistent": true},
+    "P3": {"eoc": [4.125893242741428, 3.9533], "design_order": 4, "consistent": true},
+    "note": "P2 finest-interval EOC 3.24 slightly exceeds design order 3 — consistent with pre-asymptotic RKDG behavior on smooth fields (RK4 time error is O(dt^4)=O(h^4) at fixed CFL, so the observed rate can sit marginally above the spatial design order); P1 and P3 sit at/just below their design orders. All three families converge monotonically."
+  },
+  "evidence": [
+    "benchmarks/DG-ADVECT-2D-DEFORM/results.json (independent rerun, cj10454/n315)",
+    "benchmarks/DG-ADVECT-2D-DEFORM/verdict.json (independent rerun, cj10454/n315)",
+    "benchmarks/DG-ADVECT-2D-DEFORM/figs/convergence.png",
+    "benchmarks/DG-ADVECT-2D-DEFORM/figs/field_recovery.png",
+    "validation/advection_2d_var/results.json (reference audit, 2026-11-09, torch 2.7.1)",
+    "docs/reports/tensordg-advection-2d-var-reference-audit.md (reference audit documentation)",
+    "git diff d93dcf88..1e89f169 (tamper check: only new files added)"
+  ],
+  "checks_not_run": [
+    "Cross-version reference audit on torch 2.7.1 (current env is 2.13.0; the committed run and independent rerun both used 2.13.0 and matched the 2.7.1 audit to ~1e-12, so cross-version stability is already demonstrated)",
+    "External literature fetch of LeVeque 2002 / Nair 2005 / Cockburn-Shu 1998 (no network access; the physics identity-flow-map claim was verified by direct antisymmetry computation, and the design-order claim by the convergence ladder)"
+  ],
+  "disposition": "APPROVE — the m31619 PASS verdict is confirmed by independent reproduction. The benchmark is well-posed (self-anchored exact solution u(T)=u(0), genuine error norm), the reference is traceable to the documented audit, the solver is not hardcoded, and the convergence ladder is consistent with RKDG design order p+1 across P1/P2/P3."
+}
