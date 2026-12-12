@@ -1,0 +1,41 @@
+{
+  "code": "DG-CFL-STABILITY-LIMIT",
+  "title": "Explicit-RK stability limit of the upwind-DG advection operator (RK4/SSP-RK3, P0-P3)",
+  "mission_id": 31618,
+  "round": 1,
+  "physics": "Stability of the semi-discrete upwind-DG advection operator: the exact RK amplification R(z) of the shipped integrators (RK4, SSP-RK3) is replayed on the scalar model problem (u=1, L u = z u); the first dt with |R(dt lambda)|>1 over the exact semi-discrete spectrum (assembled by pushing unit modal vectors through the production kernel) gives the scheme's CFL limit.",
+  "params": {
+    "a": 1.0,
+    "h": 1.0,
+    "degrees": [0, 1, 2, 3],
+    "n_modes": 600,
+    "convention": "dt = cfl * h / ((2p+1) |a|)",
+    "default_cfl": 0.08,
+    "integrators": ["rk4", "ssp_rk3"],
+    "solver": "tensordg.advection_1d.solve_advection (modal DG, upwind flux, periodic)",
+    "spectrum": "block symbol T(theta) = sum_d A_d exp(-i theta d), theta in [0, pi], 600 points (sup over any mesh)",
+    "amplification": "rk_amplification: line-by-line replay of the stage recurrence in solve_advection on u=1, L u = z u"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.7852935634,
+      "source": "Classical RK4 stability region (negative-real-axis interval)",
+      "locator": "Hairer & Wanner 1996, Solving Ordinary Differential Equations II, Table 4.1; Butcher 2008, Numerical Methods for Ordinary Differential Equations",
+      "quantity": "RK4 negative-real-axis interval"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.5127453267,
+      "source": "Classical SSP-RK3 stability region (negative-real-axis interval)",
+      "locator": "Gottlieb, Shu & Tadmor 2001, SIAM Review 43(1), 89-112",
+      "quantity": "SSP-RK3 negative-real-axis interval"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "RK4 negative-real-axis interval"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -m benchmarks.cfl_stability_limit --output-dir validation/cfl_stability",
+  "compute_estimate": "~5 min CPU (600-mode spectrum scan + per-eigenvalue bisection)"
+}

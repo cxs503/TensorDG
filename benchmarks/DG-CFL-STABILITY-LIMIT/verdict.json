@@ -1,0 +1,27 @@
+{
+  "mission_id": 31618,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "rk4": 2.7852935634,
+    "ssp_rk3": 2.5127453267
+  },
+  "got": {
+    "rk4": 2.7852935634716083,
+    "ssp_rk3": 2.5127453266791484
+  },
+  "rel_error": {
+    "rk4": 2.5709497142732278e-11,
+    "ssp_rk3": 8.298399578235235e-12
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "RK4/SSP-RK3 negative-real-axis interval: rel_error = |got-ref|/|ref| <= 0.01 for both integrators (got = interval measured from the code's replayed R(z))"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-CFL-STABILITY-LIMIT/run.py",
+  "artifacts": [
+    "benchmarks/DG-CFL-STABILITY-LIMIT/results.json",
+    "benchmarks/DG-CFL-STABILITY-LIMIT/figures/stability_limit.png"
+  ],
+  "notes": ""
+}
