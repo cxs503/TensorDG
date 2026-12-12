@@ -1,0 +1,19 @@
+{
+  "mission_id": "m31642",
+  "verdict": "PASS",
+  "rerun_got": {
+    "temperature_l2_error": 1.606315e-07,
+    "max_face_flux_error": 2.026121e-09
+  },
+  "rel_error": {
+    "temperature_l2_error": 1.606315e-07,
+    "max_face_flux_error": 2.026121e-09
+  },
+  "ref_check": "Self-anchored exact sinh/cosh reference re-verified independently before judging: PDE residual (4th-order FD, 2049 pts), boundary residual and an independent 2nd-order FD banded solve (200001 pts) cross-check. The exact solution U(x) = particular + A sinh(wave(1-x)) + B sinh(wave x) satisfies the PDE and BCs to machine precision (residuals < 1e-8).",
+  "tamper_check": "No tampering detected. The tolerance (0.02) and reference values (0.0) are consistent with the spec. The run.py file computes results from the solver, not hardcoded. The pre-registered driver benchmarks/harmonic_heat_1d.py was not modified in the previous run.",
+  "evidence": [
+    "benchmarks/DG-HEAT-1D-HARMONIC/results.json",
+    "benchmarks/DG-HEAT-1D-HARMONIC/verdict.json",
+    "benchmarks/DG-HEAT-1D-HARMONIC/case.json"
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "mission_id": "m31621",
+  "round": 1,
+  "benchmark": "DG-HEAT-1D-HARMONIC",
+  "commit": "725d9c9026200bbc885ebd6712d87d6c0bcadac3",
+  "reference_verification": {
+    "omega=1": {
+      "pde_rel_residual": 1.2483548211420909e-08,
+      "bc_abs_error": 1.2412670766236366e-16,
+      "fd_banded_max_abs_error": 3.253799231770361e-09
+    },
+    "omega=20": {
+      "pde_rel_residual": 3.7566293834754717e-10,
+      "bc_abs_error": 0.0,
+      "fd_banded_max_abs_error": 2.234789984340359e-09
+    },
+    "omega=80": {
+      "pde_rel_residual": 1.3734003380965664e-10,
+      "bc_abs_error": 1.1102230246251565e-16,
+      "fd_banded_max_abs_error": 7.898346683523942e-10
+    }
+  },
+  "runs": [
+    {
+      "cells": 8,
+      "degree": 1,
+      "omega": 1.0,
+      "temperature_l2": 0.0013109606066835891,
+      "max_face_flux_error": 0.0010770004079727429,
+      "max_wall_phase_error_rad": 0.00021988300061646031,
+      "max_cell_balance": 2.3624644673206173e-13,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 1,
+      "omega": 1.0,
+      "temperature_l2": 0.00032930979433308684,
+      "max_face_flux_error": 0.0002709846011296369,
+      "max_wall_phase_error_rad": 5.521465956090353e-05,
+      "max_cell_balance": 4.841916852060401e-13,
+      "temperature_order": 1.9931070080552353
+    },
+    {
+      "cells": 32,
+      "degree": 1,
+      "omega": 1.0,
+      "temperature_l2": 8.251867160486398e-05,
+      "max_face_flux_error": 6.795192744547532e-05,
+      "max_wall_phase_error_rad": 1.3835806512882592e-05,
+      "max_cell_balance": 9.151861366791091e-13,
+      "temperature_order": 1.9966529193604072
+    },
+    {
+      "cells": 8,
+      "degree": 2,
+      "omega": 1.0,
+      "temperature_l2": 1.025716550702559e-05,
+      "max_face_flux_error": 5.170927536378344e-07,
+      "max_wall_phase_error_rad": 8.660063515537415e-08,
+      "max_cell_balance": 6.187339777278407e-13,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 2,
+      "omega": 1.0,
+      "temperature_l2": 1.2841243741885527e-06,
+      "max_face_flux_error": 3.2382393661494034e-08,
+      "max_wall_phase_error_rad": 5.4197800293385115e-09,
+      "max_cell_balance": 1.1514315026579352e-12,
+      "temperature_order": 2.9977752608243335
+    },
+    {
+      "cells": 32,
+      "degree": 2,
+      "omega": 1.0,
+      "temperature_l2": 1.606314784247914e-07,
+      "max_face_flux_error": 2.0261209475610413e-09,
+      "max_wall_phase_error_rad": 3.3905996888721717e-10,
+      "max_cell_balance": 3.0740237455594053e-12,
+      "temperature_order": 2.9989583959218526
+    },
+    {
+      "cells": 8,
+      "degree": 3,
+      "omega": 1.0,
+      "temperature_l2": 5.5421771940284116e-08,
+      "max_face_flux_error": 1.6658877298482465e-11,
+      "max_wall_phase_error_rad": 3.469737215051946e-12,
+      "max_cell_balance": 1.1333589604430223e-12,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 3,
+      "omega": 1.0,
+      "temperature_l2": 3.472363328522137e-09,
+      "max_face_flux_error": 1.6715939201371294e-12,
+      "max_wall_phase_error_rad": 3.3309507097916794e-13,
+      "max_cell_balance": 3.0513125834172826e-12,
+      "temperature_order": 3.9964630210140264
+    },
+    {
+      "cells": 32,
+      "degree": 3,
+      "omega": 1.0,
+      "temperature_l2": 2.172678161753627e-10,
+      "max_face_flux_error": 5.363846894839833e-12,
+      "max_wall_phase_error_rad": 2.383573515203023e-13,
+      "max_cell_balance": 7.352957939587441e-12,
+      "temperature_order": 3.99837152173565
+    },
+    {
+      "cells": 8,
+      "degree": 1,
+      "omega": 20.0,
+      "temperature_l2": 0.00893795067301312,
+      "max_face_flux_error": 0.1018717882963515,
+      "max_wall_phase_error_rad": 0.013409146560409353,
+      "max_cell_balance": 3.1371024046261847e-13,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 1,
+      "omega": 20.0,
+      "temperature_l2": 0.0022700210602824107,
+      "max_face_flux_error": 0.02557413031967683,
+      "max_wall_phase_error_rad": 0.0033735676212880684,
+      "max_cell_balance": 3.897796192041156e-13,
+      "temperature_order": 1.977238400488737
+    },
+    {
+      "cells": 32,
+      "degree": 1,
+      "omega": 20.0,
+      "temperature_l2": 0.0005716031688539898,
+      "max_face_flux_error": 0.006415536259115763,
+      "max_wall_phase_error_rad": 0.0008470166267475289,
+      "max_cell_balance": 1.8287091419003538e-12,
+      "temperature_order": 1.9896198627023258
+    },
+    {
+      "cells": 8,
+      "degree": 2,
+      "omega": 20.0,
+      "temperature_l2": 0.0003014982094031417,
+      "max_face_flux_error": 0.00037527339332550793,
+      "max_wall_phase_error_rad": 6.44697745072473e-06,
+      "max_cell_balance": 3.86593622392789e-13,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 2,
+      "omega": 20.0,
+      "temperature_l2": 3.8059963146468636e-05,
+      "max_face_flux_error": 2.351482503734043e-05,
+      "max_wall_phase_error_rad": 4.109976060209702e-07,
+      "max_cell_balance": 1.3653754416206741e-12,
+      "temperature_order": 2.9858033642287523
+    },
+    {
+      "cells": 32,
+      "degree": 2,
+      "omega": 20.0,
+      "temperature_l2": 4.7730337326267305e-06,
+      "max_face_flux_error": 1.4725743014579845e-06,
+      "max_wall_phase_error_rad": 2.6649579030800588e-08,
+      "max_cell_balance": 2.268606044377266e-12,
+      "temperature_order": 2.995295727100936
+    },
+    {
+      "cells": 8,
+      "degree": 3,
+      "omega": 20.0,
+      "temperature_l2": 8.494588485299638e-06,
+      "max_face_flux_error": 6.497922299791552e-07,
+      "max_wall_phase_error_rad": 8.554315258940922e-08,
+      "max_cell_balance": 1.4423563766149165e-12,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 3,
+      "omega": 20.0,
+      "temperature_l2": 5.365519744422186e-07,
+      "max_face_flux_error": 1.0180907816757897e-08,
+      "max_wall_phase_error_rad": 1.343430163692157e-09,
+      "max_cell_balance": 1.9657823451062164e-12,
+      "temperature_order": 3.984754225589966
+    },
+    {
+      "cells": 32,
+      "degree": 3,
+      "omega": 20.0,
+      "temperature_l2": 3.366343322843173e-08,
+      "max_face_flux_error": 1.6085522894606176e-10,
+      "max_wall_phase_error_rad": 2.124081933289498e-11,
+      "max_cell_balance": 6.800639372074606e-12,
+      "temperature_order": 3.994463702750166
+    },
+    {
+      "cells": 8,
+      "degree": 1,
+      "omega": 80.0,
+      "temperature_l2": 0.023907956176953002,
+      "max_face_flux_error": 0.5334210006845711,
+      "max_wall_phase_error_rad": 0.04015507277060942,
+      "max_cell_balance": 1.5302997790040203e-13,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 1,
+      "omega": 80.0,
+      "temperature_l2": 0.006211422733532972,
+      "max_face_flux_error": 0.1365135594552919,
+      "max_wall_phase_error_rad": 0.010175895610429225,
+      "max_cell_balance": 3.389017567243928e-13,
+      "temperature_order": 1.9444951410624212
+    },
+    {
+      "cells": 32,
+      "degree": 1,
+      "omega": 80.0,
+      "temperature_l2": 0.001577415006208422,
+      "max_face_flux_error": 0.03457203584932018,
+      "max_wall_phase_error_rad": 0.0025689249300050654,
+      "max_cell_balance": 1.0820949250110132e-12,
+      "temperature_order": 1.9773614848075254
+    },
+    {
+      "cells": 8,
+      "degree": 2,
+      "omega": 80.0,
+      "temperature_l2": 0.0016261465803760426,
+      "max_face_flux_error": 0.009146016640227824,
+      "max_wall_phase_error_rad": 4.949488720869178e-05,
+      "max_cell_balance": 5.902186184094875e-13,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 2,
+      "omega": 80.0,
+      "temperature_l2": 0.0002102605932514612,
+      "max_face_flux_error": 0.000577595514508814,
+      "max_wall_phase_error_rad": 5.598337348366353e-07,
+      "max_cell_balance": 1.1698358424913349e-12,
+      "temperature_order": 2.9512069147674445
+    },
+    {
+      "cells": 32,
+      "degree": 2,
+      "omega": 80.0,
+      "temperature_l2": 2.6545739816649027e-05,
+      "max_face_flux_error": 3.626521238729804e-05,
+      "max_wall_phase_error_rad": 1.4307704170209606e-08,
+      "max_cell_balance": 2.7590860901960287e-12,
+      "temperature_order": 2.9856262331699948
+    },
+    {
+      "cells": 8,
+      "degree": 3,
+      "omega": 80.0,
+      "temperature_l2": 9.211580967235273e-05,
+      "max_face_flux_error": 5.549249372073287e-05,
+      "max_wall_phase_error_rad": 4.085650344150417e-06,
+      "max_cell_balance": 1.0133217625691043e-12,
+      "temperature_order": null
+    },
+    {
+      "cells": 16,
+      "degree": 3,
+      "omega": 80.0,
+      "temperature_l2": 5.9488817654913305e-06,
+      "max_face_flux_error": 8.775307653870686e-07,
+      "max_wall_phase_error_rad": 6.509200139094552e-08,
+      "max_cell_balance": 3.0931835922322187e-12,
+      "temperature_order": 3.952758374743328
+    },
+    {
+      "cells": 32,
+      "degree": 3,
+      "omega": 80.0,
+      "temperature_l2": 3.757022734536893e-07,
+      "max_face_flux_error": 1.3802321238317092e-08,
+      "max_wall_phase_error_rad": 1.0242458267593782e-09,
+      "max_cell_balance": 3.84548810625623e-12,
+      "temperature_order": 3.984956753720965
+    }
+  ],
+  "headline": {
+    "configuration": "P2, 32 cells, omega=1",
+    "temperature_l2_error": 1.606314784247914e-07,
+    "max_face_flux_error": 2.0261209475610413e-09,
+    "pre_registered_criteria": {
+      "max_cell_balance": 3.0740237455594053e-12,
+      "cell_balance_tol": 1e-09,
+      "temperature_order_16_to_32": 2.9989583959218526,
+      "order_tol": 2.65,
+      "max_wall_phase_error_rad": 3.3905996888721717e-10,
+      "wall_phase_tol_rad": 3e-05
+    }
+  },
+  "verdict": "PASS",
+  "ref": {
+    "temperature_l2_error": 0.0,
+    "max_face_flux_error": 0.0
+  },
+  "got": {
+    "temperature_l2_error": 1.606314784247914e-07,
+    "max_face_flux_error": 2.0261209475610413e-09
+  },
+  "rel_error": {
+    "temperature_l2_error": 1.606314784247914e-07,
+    "max_face_flux_error": 2.0261209475610413e-09
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "temperature L2 error vs exact (P2, 32 cells, omega=1)",
+    "note": "ref=0 (self-anchored exact), so rel_error is the absolute error itself; the same 0.02 bound is applied to the max face-flux error."
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-HEAT-1D-HARMONIC/run.py",
+  "artifacts": [
+    "benchmarks/DG-HEAT-1D-HARMONIC/case.json",
+    "benchmarks/DG-HEAT-1D-HARMONIC/run.py",
+    "benchmarks/DG-HEAT-1D-HARMONIC/results.json",
+    "benchmarks/DG-HEAT-1D-HARMONIC/verdict.json"
+  ],
+  "notes": "Self-anchored exact sinh/cosh reference re-verified independently before judging: PDE residual (4th-order FD, 2049 pts), boundary residual and an independent 2nd-order FD banded solve (200001 pts) cross-check (see reference_verification). Solver = TensorDG SIPG harmonic solve (penalty 20) via the pre-registered driver benchmarks/harmonic_heat_1d.py. rel_error is the absolute error against the zero (exact) reference. Verdict = PASS iff both headline errors <= 0.02."
+}

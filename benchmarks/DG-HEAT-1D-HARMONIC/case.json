@@ -1,0 +1,40 @@
+{
+  "code": "DG-HEAT-1D-HARMONIC",
+  "title": "1D complex forced thermal waves between phased Dirichlet walls (exact sinh/cosh solution)",
+  "physics": "1D heat equation in the frequency domain: complex forced thermal waves u(x,t) = Re[U(x) e^{i omega t}] between independently phased Dirichlet walls with a complex source; the exact solution is U(x) = particular + A sinh(wave(1-x)) + B sinh(wave x), wave = sqrt(i omega c/k), and tests the SIPG solver's complex-valued accuracy and face-flux consistency (Fourier's law).",
+  "params": {
+    "c": 1.7,
+    "k": 2.3,
+    "omega": [1.0, 20.0, 80.0],
+    "walls": "(0.8+0.3j, -0.4+0.6j)",
+    "degree": [1, 2, 3],
+    "ncells": [8, 16, 32],
+    "solver": "SIPG (symmetric interior penalty) + harmonic solve",
+    "source": "0.7-1.1j",
+    "penalty": 20.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (absolute L2)",
+      "value": 0.0,
+      "source": "Exact solution U(x) = particular + A sinh(wave(1-x)) + B sinh(wave x), wave = sqrt(i omega c/k) (self-anchored)",
+      "locator": "Standard heat equation / harmonic analysis; benchmarks/harmonic_heat_1d.py (pre-registered driver)",
+      "quantity": "temperature L2 error vs exact (P2, 32 cells, omega=1)"
+    },
+    {
+      "unit": "W/m^2",
+      "value": 0.0,
+      "source": "Exact flux q = k wave (A cosh(wave(1-x)) - B cosh(wave x)) (Fourier's law)",
+      "locator": "Fourier's law; benchmarks/harmonic_heat_1d.py",
+      "quantity": "max face-flux error (P2, 32 cells, omega=1)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "temperature L2 error vs exact (P2, 32 cells, omega=1)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -m benchmarks.harmonic_heat_1d",
+  "compute_estimate": "~2 min CPU (3 omegas x 3 degrees x 3 meshes)",
+  "mission_id": "m31621",
+  "round": 1
+}

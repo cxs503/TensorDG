@@ -1,0 +1,30 @@
+{
+  "mission_id": "m31621",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "temperature_l2_error": 0.0,
+    "max_face_flux_error": 0.0
+  },
+  "got": {
+    "temperature_l2_error": 1.606314784247914e-07,
+    "max_face_flux_error": 2.0261209475610413e-09
+  },
+  "rel_error": {
+    "temperature_l2_error": 1.606314784247914e-07,
+    "max_face_flux_error": 2.0261209475610413e-09
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "temperature L2 error vs exact (P2, 32 cells, omega=1)",
+    "note": "ref=0 (self-anchored exact), so rel_error is the absolute error itself; the same 0.02 bound is applied to the max face-flux error."
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-HEAT-1D-HARMONIC/run.py",
+  "artifacts": [
+    "benchmarks/DG-HEAT-1D-HARMONIC/case.json",
+    "benchmarks/DG-HEAT-1D-HARMONIC/run.py",
+    "benchmarks/DG-HEAT-1D-HARMONIC/results.json",
+    "benchmarks/DG-HEAT-1D-HARMONIC/verdict.json"
+  ],
+  "notes": "Self-anchored exact sinh/cosh reference re-verified independently before judging: PDE residual (4th-order FD, 2049 pts), boundary residual and an independent 2nd-order FD banded solve (200001 pts) cross-check (see reference_verification). Solver = TensorDG SIPG harmonic solve (penalty 20) via the pre-registered driver benchmarks/harmonic_heat_1d.py. rel_error is the absolute error against the zero (exact) reference. Verdict = PASS iff both headline errors <= 0.02."
+}
