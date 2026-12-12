@@ -1,0 +1,28 @@
+{
+ "mission_id": 31619,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "relative L2 error at T=1 (P2, 32 cells)": 6.786650954373543e-05,
+  "observed EOC (P2, 8->16->32)": 3.2377112751141564
+ },
+ "got": {
+  "relative L2 error at T=1 (P2, 32 cells)": 6.786650954358353e-05,
+  "observed EOC (P2, 8->16->32)": 3.237711275116867
+ },
+ "rel_error": {
+  "relative L2 error at T=1 (P2, 32 cells)": 2.2381690967520865e-12,
+  "observed EOC (P2, 8->16->32)": 8.372335599409514e-13
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "relative L2 error at T=1 (P2, 32 cells)"
+ },
+ "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-DEFORM/run.py",
+ "artifacts": [
+  "benchmarks/DG-ADVECT-2D-DEFORM/results.json",
+  "benchmarks/DG-ADVECT-2D-DEFORM/figs/convergence.png",
+  "benchmarks/DG-ADVECT-2D-DEFORM/figs/field_recovery.png"
+ ],
+ "notes": "Self-anchored reference: exact solution u(T)=u(0) (identity flow map of the reentrant vortex; LeVeque 2002 Ch.19; Nair et al. 2005). Ref values are the certified outputs of the 2026-11-09 reference audit run (validation/advection_2d_var/results.json). Declared tolerance (rel_tol=0.05) applies to the P2/32 relative L2 error; the observed EOC (P2, 8->16->32, finest interval 16->32) is additionally checked against the same 5% band. EOC 3.24 exceeds the design order 3, consistent with pre-asymptotic observed orders for RKDG (Cockburn & Shu 1998). Mass conserved to round-off on the periodic mesh."
+}

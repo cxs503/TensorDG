@@ -1,0 +1,199 @@
+{
+ "generated_at": "2026-12-12T01:08:54Z",
+ "mission_id": 31619,
+ "round": 1,
+ "code": "DG-ADVECT-2D-DEFORM",
+ "torch": "2.13.0",
+ "git_commit": "d93dcf887d05e511a7fb118889eefdcdb4d39a3d",
+ "wall_s_total": 227.5,
+ "params": {
+  "cfl": 0.3,
+  "degree": [
+   1,
+   2,
+   3
+  ],
+  "ncells": [
+   8,
+   16,
+   32
+  ],
+  "period": 1.0,
+  "profile": "trig_profile (smooth trigonometric)",
+  "amplitude": 0.3183098861837907,
+  "final_time": 1.0,
+  "time_stepping": "classical RK4"
+ },
+ "ladder": {
+  "1": {
+   "meshes": [
+    8,
+    16,
+    32
+   ],
+   "errors": [
+    0.047393777477194594,
+    0.008622015650445566,
+    0.001739284083901454
+   ],
+   "eoc": [
+    2.458600567855271,
+    2.3095315884863252
+   ],
+   "rows": [
+    {
+     "n": 8,
+     "relative_l2": 0.047393777477194594,
+     "wall_s": 1.9,
+     "steps": 158,
+     "dt": 0.006329113924050633,
+     "dofs": 256,
+     "mass_drift_rel": 0.0,
+     "mass_drift_max_rel_history": 2.2204460492503126e-16
+    },
+    {
+     "n": 16,
+     "relative_l2": 0.008622015650445566,
+     "wall_s": 3.2,
+     "steps": 316,
+     "dt": 0.0031645569620253164,
+     "dofs": 1024,
+     "mass_drift_rel": 2.220446049250313e-16,
+     "mass_drift_max_rel_history": 4.440892098500626e-16
+    },
+    {
+     "n": 32,
+     "relative_l2": 0.001739284083901454,
+     "wall_s": 9.9,
+     "steps": 632,
+     "dt": 0.0015822784810126582,
+     "dofs": 4096,
+     "mass_drift_rel": 2.220446049250313e-16,
+     "mass_drift_max_rel_history": 4.440892098500626e-16
+    }
+   ]
+  },
+  "2": {
+   "meshes": [
+    8,
+    16,
+    32
+   ],
+   "errors": [
+    0.003745417278885618,
+    0.0006401823916122769,
+    6.786650954358353e-05
+   ],
+   "eoc": [
+    2.548571558213287,
+    3.237711275116867
+   ],
+   "rows": [
+    {
+     "n": 8,
+     "relative_l2": 0.003745417278885618,
+     "wall_s": 2.5,
+     "steps": 264,
+     "dt": 0.003787878787878788,
+     "dofs": 576,
+     "mass_drift_rel": 0.0,
+     "mass_drift_max_rel_history": 4.440892098500626e-16
+    },
+    {
+     "n": 16,
+     "relative_l2": 0.0006401823916122769,
+     "wall_s": 5.9,
+     "steps": 527,
+     "dt": 0.0018975332068311196,
+     "dofs": 2304,
+     "mass_drift_rel": 2.220446049250313e-16,
+     "mass_drift_max_rel_history": 2.220446049250313e-16
+    },
+    {
+     "n": 32,
+     "relative_l2": 6.786650954358353e-05,
+     "wall_s": 57.6,
+     "steps": 1054,
+     "dt": 0.0009487666034155598,
+     "dofs": 9216,
+     "mass_drift_rel": 2.220446049250313e-16,
+     "mass_drift_max_rel_history": 4.440892098500626e-16
+    }
+   ]
+  },
+  "3": {
+   "meshes": [
+    8,
+    16,
+    32
+   ],
+   "errors": [
+    0.0009170495876741554,
+    5.252610469413238e-05,
+    3.3907776948908372e-06
+   ],
+   "eoc": [
+    4.125893242726477,
+    3.9533464919665238
+   ],
+   "rows": [
+    {
+     "n": 8,
+     "relative_l2": 0.0009170495876741554,
+     "wall_s": 3.4,
+     "steps": 369,
+     "dt": 0.0027100271002710027,
+     "dofs": 1024,
+     "mass_drift_rel": 0.0,
+     "mass_drift_max_rel_history": 4.440892098500624e-16
+    },
+    {
+     "n": 16,
+     "relative_l2": 5.252610469413238e-05,
+     "wall_s": 9.5,
+     "steps": 738,
+     "dt": 0.0013550135501355014,
+     "dofs": 4096,
+     "mass_drift_rel": 0.0,
+     "mass_drift_max_rel_history": 2.2204460492503126e-16
+    },
+    {
+     "n": 32,
+     "relative_l2": 3.3907776948908372e-06,
+     "wall_s": 130.7,
+     "steps": 1475,
+     "dt": 0.0006779661016949153,
+     "dofs": 16384,
+     "mass_drift_rel": 2.2204460492503126e-16,
+     "mass_drift_max_rel_history": 4.440892098500625e-16
+    }
+   ]
+  }
+ },
+ "gate": {
+  "quantities": {
+   "relative L2 error at T=1 (P2, 32 cells)": {
+    "ref": 6.786650954373543e-05,
+    "got": 6.786650954358353e-05,
+    "rel_error": 2.2381690967520865e-12,
+    "tol": 0.05,
+    "pass": true,
+    "declared_gate": true
+   },
+   "observed EOC (P2, 8->16->32)": {
+    "ref": 3.2377112751141564,
+    "got": 3.237711275116867,
+    "rel_error": 8.372335599409514e-13,
+    "tol": 0.05,
+    "pass": true,
+    "declared_gate": false
+   }
+  },
+  "verdict": "PASS"
+ },
+ "figures": [
+  "figs/convergence.png",
+  "figs/field_recovery.png"
+ ],
+ "git_commit_note": "worktree HEAD at staging time (node checkout has no .git; run.py fallback patched post-hoc)"
+}
