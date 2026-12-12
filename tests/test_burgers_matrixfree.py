@@ -27,3 +27,17 @@ def test_no_global_assembly(monkeypatch):
     monkeypatch.setattr(op,"jacobian",forbidden)
     u=torch.ones(8,3,dtype=torch.float64)
     matrixfree_correction(op,u,u,.001,backend="ad")
+
+
+@pytest.mark.parametrize("backend", ["analytic", "ad", "fd"])
+def test_full_implicit_path(backend):
+    from tensordg.burgers_implicit import solve_burgers_implicit
+    from tensordg.burgers_1d import burgers_error
+    x, u, meta = solve_burgers_implicit(16, nsteps=26,
+        derivative_backend=backend, linear_backend="matrixfree")
+    _, ref, _ = solve_burgers_implicit(16, nsteps=26)
+    torch.testing.assert_close(u, ref, atol=1e-10, rtol=1e-10)
+    assert meta["mass_drift"] < 1e-12
+    assert meta["max_final_residual"] <= 1e-11
+    assert burgers_error(x,u,.1)["relative_l2"] < .001
+    assert meta["krylov_iterations"] > 0
