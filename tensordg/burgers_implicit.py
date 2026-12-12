@@ -43,10 +43,26 @@ class BurgersImplicitOperator:
         self._seeds = None
         self.seed_indices = torch.from_numpy(colors[self.neighbors, None] * self.m + modes)
         self.cell_indices = torch.arange(ncells)[:, None, None]
-        self.rows = np.broadcast_to((cells[:, None] * self.m + modes)[:, None, :, None],
-                                    (ncells, 3, self.m, self.m)).reshape(-1)
-        self.cols = np.broadcast_to((self.neighbors[:, :, None] * self.m + modes)[:, :, None, :],
-                                    (ncells, 3, self.m, self.m)).reshape(-1)
+        self._rows = self._cols = None
+
+    def _ensure_sparse_indices(self):
+        if self._rows is None:
+            cells, modes = np.arange(self.n), np.arange(self.m)
+            shape = (self.n, 3, self.m, self.m)
+            self._rows = np.broadcast_to((cells[:, None] * self.m + modes)[:, None, :, None],
+                                         shape).reshape(-1)
+            self._cols = np.broadcast_to((self.neighbors[:, :, None] * self.m + modes)[:, :, None, :],
+                                         shape).reshape(-1)
+
+    @property
+    def rows(self):
+        self._ensure_sparse_indices()
+        return self._rows
+
+    @property
+    def cols(self):
+        self._ensure_sparse_indices()
+        return self._cols
 
     def _colored_seeds(self):
         if self._seeds is None:
@@ -59,7 +75,7 @@ class BurgersImplicitOperator:
         """The existing DG spatial operator; no alternative discretization."""
         return _rhs(u, self.h, self.w, self.phi, self.dphi, self.left, self.right)
 
-    def _analytic(self, u):
+    def _analytic(self, u, *, diagonal_only=False):
         a = u @ self.right
         b = torch.roll(u @ self.left, -1, 0)
         alpha = torch.maximum(a.abs(), b.abs())
@@ -69,12 +85,14 @@ class BurgersImplicitOperator:
         fa = .5 * (a + alpha - (b - a) * da)
         fb = .5 * (b - alpha - (b - a) * db)
         vol = torch.einsum("cq,q,qk,ql->ckl", u @ self.phi.T, self.w, self.dphi, self.phi)
-        lr = torch.outer(self.left, self.right)
-        rl = torch.outer(self.right, self.left)
         ll = torch.outer(self.left, self.left)
         rr = torch.outer(self.right, self.right)
-        left = torch.roll(fa, 1, 0)[:, None, None] * lr
         center = vol - fa[:, None, None] * rr + torch.roll(fb, 1, 0)[:, None, None] * ll
+        if diagonal_only:
+            return center * self.scale[None, :, None]
+        lr = torch.outer(self.left, self.right)
+        rl = torch.outer(self.right, self.left)
+        left = torch.roll(fa, 1, 0)[:, None, None] * lr
         right = -fb[:, None, None] * rl
         return torch.stack((left, center, right), 1) * self.scale[None, None, :, None]
 
@@ -103,10 +121,12 @@ class BurgersImplicitOperator:
 
 
 def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
-                           derivative_backend="analytic", tolerance=1e-11, max_iterations=15):
+                           derivative_backend="analytic", tolerance=1e-11, max_iterations=15,
+                           linear_backend="direct"):
     """Crank--Nicolson with fixed time steps and fail-closed Newton iterations.
 
-    This is a CPU sparse-direct reference, not a shock-capturing solver. The
+    CPU FP64 reference with sparse-direct or matrix-free GMRES corrections,
+    not a shock-capturing solver. The
     initial sine profile is the same as solve_burgers. SciPy is required.
     """
     from scipy.sparse import eye
@@ -118,13 +138,17 @@ def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
         raise ValueError("invalid Newton controls")
     if derivative_backend not in {"analytic", "fd", "ad"}:
         raise ValueError("invalid derivative_backend")
+    if linear_backend not in {"direct", "matrixfree"}:
+        raise ValueError("invalid linear_backend")
+    from .burgers_matrixfree import matrixfree_correction
+    krylov_iterations = 0
     op = BurgersImplicitOperator(ncells, degree)
     x = (torch.arange(ncells, dtype=torch.float64) + .5) * op.h
     initial = initial_profile(x[:, None] + .5 * op.h * op.nodes[None])
     u = ((initial * op.w) @ op.phi) * (op.scale * op.h / 2)
     mass0 = float(u[:, 0].mean())
     dt = final_time / nsteps
-    I = eye(ncells * op.m, format="csr")
+    I = eye(ncells * op.m, format="csr") if linear_backend == "direct" else None
     histories, jac_time, linear_time = [], 0., 0.
     for step in range(nsteps):
         previous = u.clone()
@@ -144,10 +168,15 @@ def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
             if it == max_iterations or not math.isfinite(rn):
                 raise RuntimeError(f"Newton failed at step {step}, residual {rn}")
             t = time.perf_counter()
-            J = I - .5 * dt * op.jacobian(candidate, backend=derivative_backend)
-            jac_time += time.perf_counter() - t
-            t = time.perf_counter()
-            du = torch.from_numpy(spsolve(J, -r.numpy().reshape(-1))).reshape_as(candidate)
+            if linear_backend == "direct":
+                J = I - .5 * dt * op.jacobian(candidate, backend=derivative_backend)
+                jac_time += time.perf_counter() - t
+                t = time.perf_counter()
+                du = torch.from_numpy(spsolve(J, -r.numpy().reshape(-1))).reshape_as(candidate)
+            else:
+                du, count, _ = matrixfree_correction(op, candidate, r, dt,
+                                                     backend=derivative_backend)
+                krylov_iterations += count
             linear_time += time.perf_counter() - t
             for ls in range(12):
                 trial = candidate + (0.5**ls) * du
@@ -159,10 +188,12 @@ def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
         u = candidate
         histories.append(hist)
     return x, u, {"ncells": ncells, "degree": degree, "final_time": final_time,
-                  "derivative_backend": derivative_backend, "steps": nsteps,
+                  "derivative_backend": derivative_backend, "linear_backend": linear_backend,
+                  "krylov_iterations": krylov_iterations, "steps": nsteps,
                   "dt": dt, "dt_last": dt, "dt_mean": dt, "corrections": sum(len(h)-1 for h in histories),
                   "max_final_residual": max(h[-1] for h in histories),
                   "mass_drift": abs(float(u[:, 0].mean()) - mass0),
                   "jacobian_seconds": jac_time, "linear_seconds": linear_time,
                   "histories": histories, "colors": op.ncolors,
-                  "jacobian_structural_nnz": ncells * 3 * op.m**2}
+                  "jacobian_structural_nnz": ncells * 3 * op.m**2,
+                  "assembled_jacobian_nnz": ncells * 3 * op.m**2 if linear_backend == "direct" else 0}
