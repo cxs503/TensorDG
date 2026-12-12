@@ -103,7 +103,8 @@ class BurgersImplicitOperator:
 
 
 def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
-                           derivative_backend="analytic", tolerance=1e-11, max_iterations=15):
+                           derivative_backend="analytic", tolerance=1e-11, max_iterations=15,
+                           linear_backend="direct"):
     """Crank--Nicolson with fixed time steps and fail-closed Newton iterations.
 
     This is a CPU sparse-direct reference, not a shock-capturing solver. The
@@ -118,13 +119,17 @@ def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
         raise ValueError("invalid Newton controls")
     if derivative_backend not in {"analytic", "fd", "ad"}:
         raise ValueError("invalid derivative_backend")
+    if linear_backend not in {"direct", "matrixfree"}:
+        raise ValueError("invalid linear_backend")
+    from .burgers_matrixfree import matrixfree_correction
+    krylov_iterations = 0
     op = BurgersImplicitOperator(ncells, degree)
     x = (torch.arange(ncells, dtype=torch.float64) + .5) * op.h
     initial = initial_profile(x[:, None] + .5 * op.h * op.nodes[None])
     u = ((initial * op.w) @ op.phi) * (op.scale * op.h / 2)
     mass0 = float(u[:, 0].mean())
     dt = final_time / nsteps
-    I = eye(ncells * op.m, format="csr")
+    I = eye(ncells * op.m, format="csr") if linear_backend == "direct" else None
     histories, jac_time, linear_time = [], 0., 0.
     for step in range(nsteps):
         previous = u.clone()
@@ -144,10 +149,15 @@ def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
             if it == max_iterations or not math.isfinite(rn):
                 raise RuntimeError(f"Newton failed at step {step}, residual {rn}")
             t = time.perf_counter()
-            J = I - .5 * dt * op.jacobian(candidate, backend=derivative_backend)
-            jac_time += time.perf_counter() - t
-            t = time.perf_counter()
-            du = torch.from_numpy(spsolve(J, -r.numpy().reshape(-1))).reshape_as(candidate)
+            if linear_backend == "direct":
+                J = I - .5 * dt * op.jacobian(candidate, backend=derivative_backend)
+                jac_time += time.perf_counter() - t
+                t = time.perf_counter()
+                du = torch.from_numpy(spsolve(J, -r.numpy().reshape(-1))).reshape_as(candidate)
+            else:
+                du, count, _ = matrixfree_correction(op, candidate, r, dt,
+                                                     backend=derivative_backend)
+                krylov_iterations += count
             linear_time += time.perf_counter() - t
             for ls in range(12):
                 trial = candidate + (0.5**ls) * du
@@ -159,7 +169,8 @@ def solve_burgers_implicit(ncells=32, degree=2, final_time=.1, nsteps=64, *,
         u = candidate
         histories.append(hist)
     return x, u, {"ncells": ncells, "degree": degree, "final_time": final_time,
-                  "derivative_backend": derivative_backend, "steps": nsteps,
+                  "derivative_backend": derivative_backend, "linear_backend": linear_backend,
+                  "krylov_iterations": krylov_iterations, "steps": nsteps,
                   "dt": dt, "dt_last": dt, "dt_mean": dt, "corrections": sum(len(h)-1 for h in histories),
                   "max_final_residual": max(h[-1] for h in histories),
                   "mass_drift": abs(float(u[:, 0].mean()) - mass0),
