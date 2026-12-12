@@ -1,0 +1,130 @@
+{
+  "schema": "tensordg-benchmark-results/1",
+  "case_code": "DG-ELASTIC-1D-LAYERED",
+  "mission_id": 31617,
+  "round": 1,
+  "git_commit": "90d53c43ee1af57d79af146378641d61423989ff",
+  "environment": {
+    "python": "3.11.6",
+    "torch": "2.7.1",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38"
+  },
+  "parameters": {
+    "bc": "fixed-free",
+    "cfl": 0.3,
+    "degree": 2,
+    "ncells": 400,
+    "length": 4.0,
+    "interface": 2.0,
+    "contrast": "Z2/Z1 = 4 (stiff, heavy)",
+    "t_measure": 1.4,
+    "t_incident": 0.5,
+    "pulse_center": 1.0,
+    "pulse_width": 0.05,
+    "time_stepping": "SSP-RK3",
+    "rho2": 4.0,
+    "young2": 4.0
+  },
+  "materials": {
+    "layer1": {
+      "rho": 1.0,
+      "young": 1.0,
+      "c": 1.0,
+      "Z": 1.0
+    },
+    "layer2": {
+      "rho": 4.0,
+      "young": 4.0,
+      "c": 1.0,
+      "Z": 4.0
+    },
+    "impedance_ratio": 4.0
+  },
+  "got": {
+    "R": 0.5999350651141087,
+    "T": 1.5998268403042677,
+    "field_rel_l2": 0.00022829957197371514,
+    "velocity_rel_l2": 0.00022829957197249465,
+    "incident_peak": 1.0001034876022035,
+    "reflected_peak": 0.5999971509554751,
+    "transmitted_peak": 1.5999924025479115,
+    "reflected_x": 1.5998992415576538,
+    "transmitted_x": 2.399997076974286,
+    "energy_rel_drift": 3.133935902849806e-05,
+    "steps": 2334,
+    "dt": 0.000599828620394173
+  },
+  "ref": {
+    "R": 0.6,
+    "T": 1.6,
+    "field_rel_l2": 0.0
+  },
+  "rel_error": {
+    "R": 0.00010822480981886873,
+    "T": 0.00010822480983274652,
+    "field_L2_abs": 0.00022829957197371514
+  },
+  "tolerance": {
+    "rel_tol": 0.02
+  },
+  "gates": {
+    "R": true,
+    "T": true,
+    "field_L2": true
+  },
+  "verdict": "PASS",
+  "convergence": [
+    {
+      "axis": "p",
+      "degree": 1,
+      "ncells": 400,
+      "field_rel_l2": 0.027049360977227075,
+      "rel_error_R": 0.011687917695013539,
+      "rel_error_T": 0.019479862825027977
+    },
+    {
+      "axis": "p",
+      "degree": 2,
+      "ncells": 400,
+      "field_rel_l2": 0.00022829957197371514,
+      "rel_error_R": 6.493488589132124e-05,
+      "rel_error_T": 0.00010822480983274652
+    },
+    {
+      "axis": "p",
+      "degree": 3,
+      "ncells": 400,
+      "field_rel_l2": 1.0338971609364892e-05,
+      "rel_error_R": 3.559352697801721e-06,
+      "rel_error_T": 5.932254513590918e-06
+    },
+    {
+      "axis": "h",
+      "degree": 2,
+      "ncells": 200,
+      "field_rel_l2": 0.0038431765722099667,
+      "rel_error_R": 0.0016010100411800732,
+      "rel_error_T": 0.0026683500686368322
+    },
+    {
+      "axis": "h",
+      "degree": 2,
+      "ncells": 400,
+      "field_rel_l2": 0.00022829957197371514,
+      "rel_error_R": 6.493488589132124e-05,
+      "rel_error_T": 0.00010822480983274652
+    },
+    {
+      "axis": "h",
+      "degree": 2,
+      "ncells": 800,
+      "field_rel_l2": 2.3791492513756005e-05,
+      "rel_error_R": 2.95142568640383e-06,
+      "rel_error_T": 4.919042833062548e-06
+    }
+  ],
+  "timing": {
+    "main_case_s": 17.184982776641846,
+    "total_s": 144.51969718933105
+  }
+}

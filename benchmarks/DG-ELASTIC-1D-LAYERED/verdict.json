@@ -1,0 +1,35 @@
+{
+  "mission_id": 31617,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "R": 0.6,
+    "T": 1.6,
+    "field_rel_l2": 0.0,
+    "source": "case.json ref block (Achenbach 1973 Ch.3 / Graff 1975; self-anchored exact scattered profile); independently re-verified by 4 paths before the run (see case.json ref_verification_m31617)"
+  },
+  "got": {
+    "R": 0.5999350651141087,
+    "T": 1.5998268403042677,
+    "field_rel_l2": 0.00022829957197371514
+  },
+  "rel_error": {
+    "R": 0.00010822480981886873,
+    "T": 0.00010822480983274652,
+    "field_L2_abs": 0.00022829957197371514
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "note": "rel_tol applied to R and T; field L2 (ref=0) gated absolutely at the same 2% level"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ELASTIC-1D-LAYERED/run.py",
+  "artifacts": [
+    "benchmarks/DG-ELASTIC-1D-LAYERED/case.json",
+    "benchmarks/DG-ELASTIC-1D-LAYERED/results.json",
+    "benchmarks/DG-ELASTIC-1D-LAYERED/profiles.npz",
+    "benchmarks/DG-ELASTIC-1D-LAYERED/verdict.json",
+    "benchmarks/DG-ELASTIC-1D-LAYERED/elastic_1d_layered_profiles.png",
+    "benchmarks/DG-ELASTIC-1D-LAYERED/elastic_1d_layered_coefficients.png"
+  ],
+  "notes": "R=+0.599935 vs 0.6 (rel 0.011%), T=1.599827 vs 1.6 (rel 0.011%), field L2 0.023% vs exact scattered profile; all <= 2%. Energy drift 3.13e-05. Convergence ladder: p p1xN400: L2=2.70e-02, dR=1.17e-02, dT=1.95e-02; p p2xN400: L2=2.28e-04, dR=6.49e-05, dT=1.08e-04; p p3xN400: L2=1.03e-05, dR=3.56e-06, dT=5.93e-06; h p2xN200: L2=3.84e-03, dR=1.60e-03, dT=2.67e-03; h p2xN400: L2=2.28e-04, dR=6.49e-05, dT=1.08e-04; h p2xN800: L2=2.38e-05, dR=2.95e-06, dT=4.92e-06"
+}
