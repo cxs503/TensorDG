@@ -41,3 +41,38 @@ def test_full_implicit_path(backend):
     assert meta["max_final_residual"] <= 1e-11
     assert burgers_error(x,u,.1)["relative_l2"] < .001
     assert meta["krylov_iterations"] > 0
+
+
+def test_lazy_indices_and_diagonal_only():
+    op = BurgersImplicitOperator(13, 2)
+    u = torch.randn(13, 3, dtype=torch.float64, generator=torch.Generator().manual_seed(7))
+    assert op._rows is None and op._cols is None and op._seeds is None
+    torch.testing.assert_close(op._analytic(u, diagonal_only=True), op._analytic(u)[:, 1])
+    for backend in ("analytic", "ad", "fd"):
+        matrixfree_correction(op, u, u, .001, backend=backend)
+        assert op._rows is None and op._cols is None and op._seeds is None
+    op.jacobian(u)
+    assert op.rows.size == op.cols.size == 13 * 3 * 9
+
+
+@pytest.mark.parametrize("backend", ["ad", "fd"])
+def test_matrixfree_uses_only_diagonal_preconditioner(backend, monkeypatch):
+    op = BurgersImplicitOperator(8, 2)
+    original = op._analytic
+    def diagonal_only(u, *, diagonal_only=False):
+        assert diagonal_only
+        return original(u, diagonal_only=True)
+    monkeypatch.setattr(op, "_analytic", diagonal_only)
+    u = torch.ones(8, 3, dtype=torch.float64)
+    matrixfree_correction(op, u, u, .001, backend=backend)
+
+
+def test_invalid_controls():
+    op = BurgersImplicitOperator(8, 2)
+    u = torch.ones(8, 3, dtype=torch.float64)
+    with pytest.raises(ValueError, match="controls"):
+        matrixfree_correction(op, u, u, float("inf"))
+    with pytest.raises(ValueError, match="CPU FP64"):
+        matrixfree_correction(op, u.float(), u.float(), .001)
+    with pytest.raises(ValueError, match="non-finite"):
+        matrixfree_correction(op, u, u * float("nan"), .001)
