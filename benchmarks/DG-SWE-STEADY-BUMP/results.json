@@ -1,0 +1,142 @@
+{
+  "case": "DG-SWE-STEADY-BUMP",
+  "reference": {
+    "h_crest": 1.7073474679150333,
+    "head": 2.248934760448522,
+    "source": "Goutal & Maurel (1997); Garcia-Navarro & Vazquez-Cendon (2000)",
+    "re_derived": {
+      "h_crest": 1.7073474679150333,
+      "head": 2.248934760448522
+    }
+  },
+  "params": {
+    "ncells": 25,
+    "degree": 1,
+    "domain": [
+      0.0,
+      25.0
+    ],
+    "gravity": 9.81,
+    "discharge": 4.42,
+    "depth_out": 2.0,
+    "bump_height": 0.2,
+    "bump_half_width": 2.0,
+    "time_stepping": "SSP-RK3",
+    "cfl": 0.4,
+    "boundary": "inflow/outflow (constant discharge)"
+  },
+  "primary": {
+    "ncells": 25,
+    "degree": 1,
+    "final_time": 4.0,
+    "steps": 202,
+    "dt_last": 0.013254741899729972,
+    "time_reached": 4.0,
+    "h_crest": 1.7075770088891917,
+    "hu_crest": 4.4213948604804,
+    "head_crest": 2.2490724718776987,
+    "rel_err_h_crest": 0.00013444303428094948,
+    "rel_err_head": 6.123407028003233e-05
+  },
+  "time_series": [
+    {
+      "ncells": 25,
+      "degree": 1,
+      "final_time": 1.0,
+      "steps": 51,
+      "dt_last": 0.002241297216562632,
+      "time_reached": 1.0,
+      "h_crest": 1.706131471782427,
+      "hu_crest": 4.423707683278531,
+      "head_crest": 2.2482058508677225,
+      "rel_err_h_crest": 0.0007122136269609542,
+      "rel_err_head": 0.00032411326180678464
+    },
+    {
+      "ncells": 25,
+      "degree": 1,
+      "final_time": 2.0,
+      "steps": 101,
+      "dt_last": 0.004456816657387064,
+      "time_reached": 2.0,
+      "h_crest": 1.707606887196692,
+      "hu_crest": 4.421428028713701,
+      "head_crest": 2.249090399873608,
+      "rel_err_h_crest": 0.00015194287427358337,
+      "rel_err_head": 6.920584261618764e-05
+    },
+    {
+      "ncells": 25,
+      "degree": 1,
+      "final_time": 4.0,
+      "steps": 202,
+      "dt_last": 0.013254741899729972,
+      "time_reached": 4.0,
+      "h_crest": 1.7075770088891917,
+      "hu_crest": 4.4213948604804,
+      "head_crest": 2.2490724718776987,
+      "rel_err_h_crest": 0.00013444303428094948,
+      "rel_err_head": 6.123407028003233e-05
+    },
+    {
+      "ncells": 25,
+      "degree": 1,
+      "final_time": 10.0,
+      "steps": 517,
+      "dt_last": 0.006196860674045013,
+      "time_reached": 10.0,
+      "h_crest": 1.7083437803450756,
+      "hu_crest": 4.420339209006792,
+      "head_crest": 2.2495327591091323,
+      "rel_err_h_crest": 0.0005835440346884683,
+      "rel_err_head": 0.00026590307159061506
+    }
+  ],
+  "res_series": [
+    {
+      "ncells": 25,
+      "degree": 1,
+      "final_time": 4.0,
+      "steps": 202,
+      "dt_last": 0.013254741899729972,
+      "time_reached": 4.0,
+      "h_crest": 1.7075770088891917,
+      "hu_crest": 4.4213948604804,
+      "head_crest": 2.2490724718776987,
+      "rel_err_h_crest": 0.00013444303428094948,
+      "rel_err_head": 6.123407028003233e-05
+    },
+    {
+      "ncells": 50,
+      "degree": 1,
+      "final_time": 4.0,
+      "steps": 404,
+      "dt_last": 0.001967995505208986,
+      "time_reached": 4.0,
+      "h_crest": 1.7073642058156446,
+      "hu_crest": 4.420093748355928,
+      "head_crest": 2.2489448009777018,
+      "rel_err_h_crest": 9.803452973598002e-06,
+      "rel_err_head": 4.46457111883096e-06
+    },
+    {
+      "ncells": 100,
+      "degree": 1,
+      "final_time": 4.0,
+      "steps": 806,
+      "dt_last": 0.003303007312307482,
+      "time_reached": 4.0,
+      "h_crest": 1.7073486507961702,
+      "hu_crest": 4.420005611956215,
+      "head_crest": 2.248935470014469,
+      "rel_err_h_crest": 6.92818046149176e-07,
+      "rel_err_head": 3.155120190087581e-07
+    }
+  ],
+  "verdict": {
+    "passed": true,
+    "rel_tol": 0.02,
+    "rel_err_h_crest": 0.00013444303428094948,
+    "rel_err_head": 6.123407028003233e-05
+  }
+}

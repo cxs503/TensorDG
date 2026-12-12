@@ -1,0 +1,39 @@
+{
+  "code": "DG-SWE-STEADY-BUMP",
+  "title": "1D SWE steady subcritical flow over a parabolic bump (Goutal & Maurel exact, well-balanced)",
+  "physics": "1D nonlinear shallow-water equations with a parabolic bed bump z_b(x)=0.2(1-((x-10)/2)^2) and constant discharge q=4.42 m^2/s: the exact steady solution has constant Bernoulli head H=z_b+h+q^2/(2gh^2) and tests the well-balanced property (flux divergence balances the bed-slope source) of the SWE solver for a moving steady state (q=hu != 0).",
+  "params": {
+    "degree": 1,
+    "domain": [0.0, 25.0],
+    "ncells": 25,
+    "gravity": 9.81,
+    "boundary": "inflow/outflow (constant discharge)",
+    "depth_out": 2.0,
+    "discharge": 4.42,
+    "bump_height": 0.2,
+    "time_stepping": "SSP-RK3",
+    "bump_half_width": 2.0
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 1.7073474679150333,
+      "source": "Exact subcritical solution of the Goutal & Maurel bump (Bernoulli head H = z_b + h + q^2/(2gh^2) = const)",
+      "locator": "Goutal & Maurel 1997, Proc. 2nd Workshop on Dam-Break Wave Simulation, HE-43/97/016/A; Garcia-Navarro & Vazquez-Cendon 2000, J. Comput. Phys. 162, 89-116",
+      "quantity": "crest depth h_crest"
+    },
+    {
+      "unit": "m",
+      "value": 2.248934760448522,
+      "source": "Exact: H = z_b + h + q^2/(2gh^2) = const (subcritical root of the cubic)",
+      "locator": "Goutal & Maurel 1997",
+      "quantity": "Bernoulli head H"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "crest depth h_crest"
+  },
+  "suggested_command": "PYTHONPATH=. python3 validation/swe_steady_bump/run_steady_bump.py",
+  "compute_estimate": "~2 min CPU (25 cells P1, SSP-RK3)"
+}

@@ -1,0 +1,35 @@
+{
+  "mission_id": 31620,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "h_crest": 1.7073474679150333,
+    "head": 2.248934760448522,
+    "source": "Goutal & Maurel (1997), Proc. 2nd Workshop on Dam-Break Wave Simulation, HE-43/97/016/A; Garcia-Navarro & Vazquez-Cendon (2000), J. Comput. Phys. 162, 89-116",
+    "re_derived_independently": true
+  },
+  "got": {
+    "h_crest": 1.707577,
+    "head": 2.249072,
+    "config": "N=25 P1 SSP-RK3 CFL=0.4 t=4s, well_balanced=True, inflow/outflow constant-discharge fluxes, DG polynomial evaluated at x=10"
+  },
+  "rel_error": {
+    "h_crest": 0.0001344,
+    "head": 0.0000612
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "crest depth h_crest",
+    "h_crest_pass": true,
+    "head_pass": true
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31620 && PYTHONPATH=. python3 benchmarks/DG-SWE-STEADY-BUMP/run.py",
+  "artifacts": [
+    "benchmarks/DG-SWE-STEADY-BUMP/case.json",
+    "benchmarks/DG-SWE-STEADY-BUMP/run.py",
+    "benchmarks/DG-SWE-STEADY-BUMP/results.json",
+    "benchmarks/DG-SWE-STEADY-BUMP/fig_steady_bump.png"
+  ],
+  "notes": "Reference values independently re-derived (Bernoulli head at outlet H=2.0+q^2/(2g*2^2)=2.248934760448522; subcritical root of h+q^2/(2gh^2)=H-0.2 at the crest gives h=1.7073474679150333) and match the case spec exactly. The solver time-marched from the exact moving steady state (q=hu=4.42 m^2/s != 0) stays put: crest depth rel_err=1.34e-4 (0.013%) and total Bernoulli head rel_err=6.1e-5 (0.006%), both far below the 2% tolerance. Well-balanced property for the moving steady state is confirmed. Sensitivity: (a) crest-depth error vs t=1..10 stays bounded (max 7.1e-4 at t=1, no linear drift); (b) error vs N=25/50/100 shrinks 1.34e-4 -> 9.8e-6 -> 6.9e-7 (roughly 2nd-order in dx, consistent with P1 DG).",
+  "friction": "none (reused existing tensordg.swe_steady_bump module and swe_1d solver; no new solver code needed)"
+}

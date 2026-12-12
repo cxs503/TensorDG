@@ -1,0 +1,42 @@
+{
+  "mission_id": 31645,
+  "round": "independent-review-R1",
+  "verdict": "PASS",
+  "reviewed_mission": 31620,
+  "rerun_got": {
+    "h_crest": 1.7075770088891917,
+    "head": 2.2490724718776987,
+    "hu_crest": 4.4213948604804,
+    "config": "N=25 P1 SSP-RK3 CFL=0.4 t=4s well_balanced=True, Audusse hydrostatic reconstruction, HLL flux, exact constant-discharge boundary fluxes, DG polynomial evaluated at x=10 (cell face)",
+    "steps": 202,
+    "dt_last": 0.013254741899729972,
+    "time_reached": 4.0,
+    "bit_for_bit_matches_m31620": true
+  },
+  "rel_error": {
+    "h_crest": 0.00013444303428094948,
+    "head": 6.123407028003233e-05,
+    "h_crest_pct": 0.013444303428094948,
+    "head_pct": 0.006123407028003233,
+    "tolerance": 0.02,
+    "h_crest_pass": true,
+    "head_pass": true
+  },
+  "ref_check": "Reference values independently confirmed from 3 sources: (1) my own re-derivation — Bernoulli head at the flat outlet H = h_out + q^2/(2 g h_out^2) = 2.0 + 4.42^2/(2*9.81*2^2) = 2.248934760448522, and the crest depth as the subcritical root of h + q^2/(2 g h^2) = H - z_b(crest) = 2.048934760448522 via 200-step bisection -> h_crest = 1.7073474679150333 (residual 4.4e-16, matches spec to 1e-12); (2) pre-existing in-repo test tests/test_swe_steady_bump.py (mission m16025, NOT part of the m31620 diff) asserts head = 2.248935 (+-1e-6) and h(crest) = 1.707347 (+-1e-5); (3) pre-existing in-repo doc docs/swe_steady_bump_verification.md (m16025) documents H = 2.248935 m, h(crest) = 1.707347 m, h_c = 1.258129 m, critical_margin = 0.161741 m. The pre-existing validation driver validation/swe_steady_bump/run_steady_bump.py (m16025) also runs and confirms H=2.248935, h(crest)=1.707347. Literature anchor: Goutal & Maurel (1997) Proc. 2nd Workshop on Dam-Break Wave Simulation, HE-43/97/016/A; Garcia-Navarro & Vazquez-Cendon (2000) J. Comput. Phys. 162, 89-116 (also in SWASHES / Delestre et al. 2013). All sources agree; ref values match the case spec exactly.",
+  "tamper_check": "git diff origin/main HEAD (and git show 4ec82b31, the m31620 commit) shows ONLY 6 new files added under benchmarks/DG-SWE-STEADY-BUMP/ (case.json, fig_steady_bump.png, post_report.py, results.json, run.py, verdict.json); 657 insertions, 0 deletions, no existing file modified. No change to tensordg/swe_1d.py or tensordg/swe_steady_bump.py (pre-existing solver/module), no change to tests/, no change to any ref value, no tolerance relaxation (rel_tol = 0.02 in both case.json and run.py, matching the case spec), no hardcoded 'got' (run.py computes h_crest/head by time-marching the solver and evaluating the DG polynomial; the only hardcoded numbers are the REF values from the case spec, which are independently re-derived in-run with an assert). Rerun in this worktree (m31645) produced bit-for-bit identical results to m31620's results.json (h_crest = 1.7075770088891917, head = 2.2490724718776987, rel_err_h_crest = 1.3444303428094948e-4, rel_err_head = 6.123407028003233e-5, steps = 202), confirming the run is deterministic and the reported numbers are real solver output, not fabricated.",
+  "evidence": [
+    "rerun: PYTHONPATH=. python3 benchmarks/DG-SWE-STEADY-BUMP/run.py in /root/tp-agent/work/m31645 -> PASS, h_crest=1.7075770088891917, head=2.2490724718776987, rel_err_h_crest=1.3444303428094948e-4, rel_err_head=6.123407028003233e-5 (43.4 s wall, 202 steps, t=4.0)",
+    "independent ref re-derivation: H = 2.248934760448522, h_crest = 1.7073474679150333 (bisection of Bernoulli cubic, residual 4.4e-16)",
+    "pre-existing test tests/test_swe_steady_bump.py (m16025): asserts head=2.248935 (+-1e-6), h(crest)=1.707347 (+-1e-5) — independent in-repo source, not part of m31620 diff",
+    "pre-existing doc docs/swe_steady_bump_verification.md (m16025): documents H=2.248935 m, h(crest)=1.707347 m, h_c=1.258129 m, critical_margin=0.161741 m",
+    "pre-existing validation driver validation/swe_steady_bump/run_steady_bump.py (m16025): runs and confirms exact solution H=2.248935, h(crest)=1.707347; time-marched drift N=50 rel_l2(h)=9.0e-4..9.5e-4, N=100 2.2e-4..2.4e-4 (consistent with benchmark)",
+    "tamper check: git diff origin/main HEAD = 6 new files only (657 insertions, 0 deletions); no existing code/test/ref/tolerance modified",
+    "convergence: pointwise crest error N=25->50->100 = 1.34e-4 -> 9.8e-6 -> 6.9e-7 (ratio 13.7/14.2 per 2x refinement, ~3.8th order — LGL nodal superconvergence at the cell face x=10; the L2 error in the pre-existing test is 1.96 order, consistent with P1 DG)",
+    "sensitivity: crest error vs t=1/2/4/10 s = 7.12e-4/1.52e-4/1.34e-4/5.84e-4 — bounded, no linear drift (well-balanced moving steady state stays put)"
+  ],
+  "notes": "Minor non-blocking observation: the m31620 report characterizes the pointwise crest-error convergence as 'roughly 2nd-order'; the measured pointwise order is ~3.8 (LGL nodal superconvergence at the cell face), while the L2 error (pre-existing test) is 1.96 order. This is a characterization nuance, not a defect — the error is far below tolerance and converges. No other discrepancies found. The m31620 PASS verdict is confirmed.",
+  "checks_not_run": [
+    "independent reproduction on a different machine/architecture (not available; single-node deterministic rerun is bit-for-bit identical)",
+    "transcritical/choked regime (out of scope for this subcritical benchmark; covered by separate module swe_steady_bump_shock)"
+  ]
+}
