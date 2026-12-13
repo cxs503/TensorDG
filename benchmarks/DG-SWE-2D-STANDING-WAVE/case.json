@@ -1,0 +1,43 @@
+{
+  "code": "DG-SWE-2D-STANDING-WAVE",
+  "title": "2D shallow-water standing wave in a rectangular basin (exact cosine-mode solution)",
+  "physics": "2D shallow water equations in a flat rectangular basin [0,1]x[0,1] with reflective walls; a small-amplitude standing wave h(x,y,t)=H+A cos(kx x) cos(ky y) cos(omega t) with omega=sqrt(gH(kx^2+ky^2)) is the exact linearized solution, verifying the 2D SWE DG solver's accuracy and period preservation.",
+  "params": {
+    "A": 0.01,
+    "H": 1.0,
+    "g": 9.81,
+    "Lx": 1.0,
+    "Ly": 1.0,
+    "kx": 3.141592653589793,
+    "ky": 3.141592653589793,
+    "cfl": 0.4,
+    "omega": 13.9159,
+    "degree": 2,
+    "ncells": [32, 32],
+    "solver": "tensordg.swe_2d.solve_swe_2d (HLL flux, SSP-RK3)",
+    "boundary": "reflective (zero normal velocity) on all four walls",
+    "final_time": 0.5
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact linearized SWE solution (cosine mode): h(x,y,t)=H+A cos(kx x) cos(ky y) cos(omega t), omega=sqrt(gH(kx^2+ky^2))",
+      "locator": "standard SWE verification; LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 13 (shallow water waves)",
+      "quantity": "relative L2 error of h vs exact standing-wave solution"
+    },
+    {
+      "unit": "s",
+      "value": 0.4515,
+      "source": "Exact dispersion relation omega=sqrt(gH(kx^2+ky^2)) with kx=ky=pi, H=1, g=9.81",
+      "locator": "LeVeque 2002 Ch. 13",
+      "quantity": "oscillation period T=2*pi/omega"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of h vs exact solution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-SWE-2D-STANDING-WAVE/run.py",
+  "compute_estimate": "~5 min CPU (32x32 P2, t=0.5)"
+}

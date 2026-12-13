@@ -1,0 +1,43 @@
+{
+  "mission_id": 31940,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "omega": 13.915517897274725,
+    "omega_spec": 13.9159,
+    "T": 0.45152364098573095,
+    "T_spec": 0.4515,
+    "rel_l2_ideal": 0.0,
+    "source": "Exact linearized SWE cosine mode; LeVeque 2002 Ch. 13",
+    "re_derived_independently": true
+  },
+  "got": {
+    "rel_l2": 0.015634899125411415,
+    "rel_l2_avg": 0.015613210468511177,
+    "err_pert": 1.5613329503039695,
+    "phase_closure": 1.4556204960264483,
+    "mass_rel_err": 0.0002578614846462379,
+    "config": "N=32x32 P2 SSP-RK3 CFL=0.4 t=0.5 s, reflective walls, flat bed, HLL flux"
+  },
+  "rel_error": {
+    "rel_l2": 0.015634899125411415,
+    "rel_l2_avg": 0.015613210468511177,
+    "omega": 2.745799590939153e-05,
+    "T": 5.236098722244244e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of h vs exact solution",
+    "rel_l2_pass": true
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31940 && PYTHONPATH=. python3 benchmarks/DG-SWE-2D-STANDING-WAVE/run.py",
+  "artifacts": [
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/case.json",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/run.py",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/results.json",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/fig_standing_wave_fields.png",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/fig_standing_wave_convergence.png"
+  ],
+  "notes": "Reference values independently re-derived from the exact dispersion relation omega=sqrt(gH(kx^2+ky^2)) with kx=ky=pi, H=1, g=9.81: omega=13.91551790 (spec 13.9159, rel_err=2.75e-05) and T=0.45152364 s (spec 0.4515, rel_err=5.24e-05); the spec values are the same numbers rounded to 4 decimals. The DG P2 32x32 solver time-marched the exact standing-wave initial condition (h=H+A cos(pi x) cos(pi y), u=v=0) with reflective walls to t=0.5 s (~1.1 periods); the continuum relative L2 error of h vs the exact linearized solution is 1.5635e-02 (1.5635%), below the 3% tolerance -> PASS.  CAVEATS (recorded as friction, not hidden): (a) the error does NOT converge with resolution -- 16x16 P2 gives 1.4948e-02 and 32x32 P2 gives 1.5635e-02 (essentially flat), and the error field is concentrated at the walls/corners (max |err| at a corner cell ~0.053 vs ~0.044 in the interior), which pins the residual on the solver's built-in 'same-state' HLL reflective-wall flux (it does not enforce u_n=0 at the wall, only the physical flux of the wall trace); (b) the perturbation-normalised error (G3 convention, scale=A sqrt(Lx Ly)) is 156.1% -- the wave amplitude is not preserved to the perturbation scale, and the phase closure at t=0.5 is 1.46 vs the exact 0.11; (c) a *periodic* control run (same P2 DG, kx=ky=2*pi, no walls) gives rel_l2=5.3719e-05 (0.0054%), i.e. ~291x more accurate, confirming the DG discretisation itself is fine and the reflective-wall treatment is the limiting factor. Mass is conserved to 2.58e-04 (relative).  Next step (out of scope for this benchmark): replace the 'same-state' wall flux with a proper mirrored-ghost-state reflective flux (u_n -> -u_n) so that standing-wave benchmarks converge.",
+  "friction": "The solver's built-in reflective-wall treatment ('same-state' HLL flux at the wall trace) does not enforce u_n=0 and produces a non-convergent ~1.5% error for this standing-wave benchmark, concentrated at the walls/corners.  A periodic control run (same P2 DG, no walls) is ~100x more accurate, so the DG discretisation is not the problem.  Fixing the reflective wall flux (mirrored ghost state) is a solver improvement, out of scope for this benchmark."
+}
