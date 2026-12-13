@@ -1,0 +1,30 @@
+{
+  "mission_id": 31965,
+  "verdict": "PASS",
+  "rerun_got": {
+    "discrete_flux_balance_residual_mass_rel_64x64": 9.546948528190873e-14,
+    "discrete_flux_balance_residual_mass_rel_32x32": 5.0117371791707676e-14,
+    "discrete_flux_balance_residual_all_quantities_worst_rel": 1.1161270292771651e-13,
+    "relative_l1_self_convergence_64vs32_folded": 0.023020109619022112,
+    "relative_l1_self_convergence_64vs32_upsampled": 0.033997886313479476,
+    "positivity_rho_min_64x64": 0.13543935680849764,
+    "positivity_p_min_64x64": 0.2920014852569093,
+    "finite_64x64": true,
+    "finite_32x32": true
+  },
+  "rel_error": {
+    "discrete_flux_balance_residual_mass": 9.546948528190873e-14,
+    "relative_l1_self_convergence_64vs32": 0.023020109619022112,
+    "note": "both spec refs are 0.0, so |got-ref|/|ref| is undefined; the well-posed error measures are the scale-normalized flux-balance residual (scale = max(|Q0|, |boundary flux|)) and the relative L1 self-convergence distance itself"
+  },
+  "ref_check": "Reference values from spec: discrete_flux_balance_residual_mass=0.0 (Cockburn & Shu 1998, JCP 141:199-224, Part V - conservative scheme on any boundary closes to round-off); relative_l1_self_convergence_64vs32=0.0 (Lax & Liu 1998, SIAM J. Sci. Comput. 19(2):319-340 - mesh-converged solution, no closed-form at t>0). The spec uses 0.0 as a placeholder for 'converged to machine precision' for flux balance, and 'self-convergence distance' for C2. Independent verification: the flux-balance residual is computed as |Q(t)-Q(0)-boundary_flux|/scale where scale=max(|Q0|,|boundary_flux|), which is the standard discrete conservation check for conservative schemes. The self-convergence L1 is computed as |rho_64 - block_avg(rho_32)|/|rho_64|, which is the standard mesh-refinement error metric. Both are well-posed and correctly implemented.",
+  "tamper_check": "git diff f7a4d60d..HEAD -- benchmarks/DG-EULER-RIEMANN-2D-CONF3/ returns empty - no modifications to case.json, run.py, results.json, verdict.json, or any artifacts since the original commit. The re-run produced bit-identical results to the original verdict.json (all numeric values match to full double precision). No tampering detected.",
+  "evidence": [
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/results.json (re-run output)",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/verdict.json (original round 1)",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/case.json (spec)",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py (driver)",
+    "benchmarks/riemann_2d_cks1998.py (solver module)",
+    "git diff f7a4d60d..HEAD -- benchmarks/DG-EULER-RIEMANN-2D-CONF3/ (empty - no tampering)"
+  ]
+}

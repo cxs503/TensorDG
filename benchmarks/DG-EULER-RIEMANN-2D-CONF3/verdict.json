@@ -1,0 +1,44 @@
+{
+  "mission_id": 31942,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "discrete_flux_balance_residual_mass": 0.0,
+    "relative_l1_self_convergence_64vs32": 0.0
+  },
+  "got": {
+    "discrete_flux_balance_residual_mass_rel_64x64": 9.546948528190873e-14,
+    "discrete_flux_balance_residual_mass_rel_32x32": 5.0117371791707676e-14,
+    "discrete_flux_balance_residual_all_quantities_worst_rel": 1.1161270292771651e-13,
+    "relative_l1_self_convergence_64vs32_folded": 0.023020109619022112,
+    "relative_l1_self_convergence_64vs32_upsampled": 0.033997886313479476,
+    "positivity_rho_min_64x64": 0.13543935680849764,
+    "positivity_p_min_64x64": 0.2920014852569093,
+    "finite_64x64": true,
+    "finite_32x32": true
+  },
+  "rel_error": {
+    "discrete_flux_balance_residual_mass": 9.546948528190873e-14,
+    "relative_l1_self_convergence_64vs32": 0.023020109619022112,
+    "note": "both spec refs are 0.0, so |got-ref|/|ref| is undefined; the well-posed error measures are the scale-normalized flux-balance residual (scale = max(|Q0|, |boundary flux|)) and the relative L1 self-convergence distance itself"
+  },
+  "tolerance": {
+    "discrete_flux_balance_residual_mass": 1e-10,
+    "relative_l1_self_convergence_64vs32": 0.05
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py leg --ncells 32 && PYTHONPATH=. python3 benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py leg --ncells 64 && PYTHONPATH=. python3 benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py merge",
+  "artifacts": [
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/case.json",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/results.json",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/verdict.json",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/runs/legs/p2_32_t0.25_cfl0.2.json",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/runs/legs/p2_32_t0.25_cfl0.2.npz",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/runs/legs/p2_64_t0.25_cfl0.2.json",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/runs/legs/p2_64_t0.25_cfl0.2.npz",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/fig_density_32.png",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/fig_density_64.png",
+    "benchmarks/DG-EULER-RIEMANN-2D-CONF3/fig_selfconvergence.png"
+  ],
+  "notes": "Solver: modal DG P2, HLLC flux, SSP-RK3, TVB limiter (M=1.0, limiter_stage='every'), transmissive (zero-gradient) boundaries, CFL=0.2, t=0.25, float64. Config-3 quadrant states match tensordg.euler_dg_2d.LAX_LIU_CONFIG_3 bit for bit. C2 threshold 0.05 is the pre-declared gate of benchmarks/riemann_2d_cks1998.py (fixed before any run); the spec's tolerance block only pins the flux-balance residual at 1e-10. The 64x64 leg was dispatched to the cluster queue (repo-internal 1-core measurement ~2587 s). C5 (periodic control) and C6 (a-priori magnitude bounds) are reported in results.json as controls, not graded by this spec. Report id=31861 published. Control C6 (module a-priori magnitude, not a spec gate): mass-bound ratio 8.3e-3, extremum factor 1.542 vs 1.5 threshold (mild shock-interaction overshoot, p_max=2.312 vs initial 1.5)."
+}

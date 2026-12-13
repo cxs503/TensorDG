@@ -1,0 +1,172 @@
+{
+  "case": "DG-EULER-RIEMANN-2D-CONF3",
+  "mission_id": 31942,
+  "round": 1,
+  "generated_at": "2026-12-13T11:16:12+0000",
+  "config": {
+    "degree": 2,
+    "final_time": 0.25,
+    "cfl": 0.2,
+    "limiter": "tvb",
+    "tvb_constant": 1.0,
+    "boundary": "transmissive (zero-gradient outflow)",
+    "solver": "tensordg.euler_dg_2d.solve_euler_dg_2d (HLLC flux, SSP-RK3, modal DG, L2 initial projection)"
+  },
+  "legs": {
+    "32": {
+      "steps": 1258,
+      "dt": 0.00015134953689882602,
+      "wall_seconds": 132.19,
+      "dofs": 36864,
+      "positivity": {
+        "rho_min": 0.1359949455939154,
+        "rho_max": 1.9624425843466047,
+        "p_min": 0.2936636066722029,
+        "p_max": 2.127919843399275,
+        "rho_min_mean": 0.13799999132286278,
+        "p_min_mean": 0.29999997355100244,
+        "rho_positive": true,
+        "p_positive": true,
+        "rho_positive_mean": true,
+        "p_positive_mean": true,
+        "quadrature_nodes": 4
+      },
+      "total_mass": 0.8902788835325492,
+      "initial_mass": 0.67565,
+      "conservation": {
+        "mass": {
+          "change": 0.21462888353254983,
+          "boundary_flux": 0.2146288835325837,
+          "residual": -3.3861802251067274e-14,
+          "relative_residual": 5.0117371791707676e-14
+        },
+        "x_momentum": {
+          "change": 0.00453632803549045,
+          "boundary_flux": 0.0045363280354987585,
+          "residual": -8.308458088190918e-15,
+          "relative_residual": 4.1111554407538234e-14
+        },
+        "y_momentum": {
+          "change": 0.004536328033979825,
+          "boundary_flux": 0.004536328033988156,
+          "residual": -8.331009493378616e-15,
+          "relative_residual": 4.122314229923841e-14
+        },
+        "energy": {
+          "change": 0.9672402178919635,
+          "boundary_flux": 0.9672402178920685,
+          "residual": -1.0502709812953981e-13,
+          "relative_residual": 6.023138446641178e-14
+        }
+      },
+      "max_flux_balance_residual": 6.023138446641178e-14,
+      "finite": true
+    },
+    "64": {
+      "steps": 2514,
+      "dt": 6.985656418107e-05,
+      "wall_seconds": 951.95,
+      "dofs": 147456,
+      "positivity": {
+        "rho_min": 0.13543935680849764,
+        "rho_max": 2.106575544227317,
+        "p_min": 0.2920014852569093,
+        "p_max": 2.3123001163732635,
+        "rho_min_mean": 0.13799999948289074,
+        "p_min_mean": 0.2999998007799999,
+        "rho_positive": true,
+        "p_positive": true,
+        "rho_positive_mean": true,
+        "p_positive_mean": true,
+        "quadrature_nodes": 4
+      },
+      "total_mass": 0.8902895990273488,
+      "initial_mass": 0.67565,
+      "conservation": {
+        "mass": {
+          "change": 0.21463959902734941,
+          "boundary_flux": 0.21463959902741392,
+          "residual": -6.45039577307216e-14,
+          "relative_residual": 9.546948528190873e-14
+        },
+        "x_momentum": {
+          "change": 0.004727150859046514,
+          "boundary_flux": 0.00472715085906137,
+          "residual": -1.4856171848265376e-14,
+          "relative_residual": 7.351066957848574e-14
+        },
+        "y_momentum": {
+          "change": 0.004727150853983814,
+          "boundary_flux": 0.004727150853998823,
+          "residual": -1.5009694875889323e-14,
+          "relative_residual": 7.427032561044462e-14
+        },
+        "energy": {
+          "change": 0.9670498116387036,
+          "boundary_flux": 0.9670498116388982,
+          "residual": -1.9462209621678994e-13,
+          "relative_residual": 1.1161270292771651e-13
+        }
+      },
+      "max_flux_balance_residual": 1.1161270292771651e-13,
+      "finite": true
+    }
+  },
+  "self_convergence": {
+    "l1_folded_fine_to_coarse": 0.023020109619022112,
+    "l1_upsampled_coarse_to_fine": 0.033997886313479476,
+    "gate": "l1_folded_fine_to_coarse < 0.05 (pre-declared)"
+  },
+  "gates": {
+    "C1_positivity": {
+      "passed": true,
+      "worst_rho_min": 0.13543935680849764,
+      "worst_p_min": 0.2920014852569093,
+      "detail": "rho > 0 and p > 0 at volume nodes and cell averages"
+    },
+    "C3_finite": {
+      "passed": true,
+      "detail": "no NaN/Inf"
+    },
+    "C4_flux_balance": {
+      "passed": true,
+      "worst_relative_residual": 1.1161270292771651e-13,
+      "tolerance": 1e-10,
+      "detail": "Q(t) - Q(0) equals the time-integrated boundary flux; the transmissive mass change itself is physical and is reported under 'mass change' rather than being scored as conservation"
+    },
+    "C5_periodic_drift": {
+      "passed": false,
+      "worst_relative_change": null,
+      "tolerance": 1e-12,
+      "detail": "NOT_RUN: no periodic control row in this profile",
+      "check_state": "not_run"
+    },
+    "C2_self_convergence": {
+      "passed": true,
+      "worst_relative_l1": 0.023020109619022112,
+      "tolerance": 0.05,
+      "per_pair": {
+        "32_vs_64": 0.023020109619022112
+      }
+    },
+    "C6_physical_magnitude": {
+      "passed": false,
+      "worst_mass_bound_ratio": 0.008295013836456117,
+      "worst_extremum_factor": 1.541533410915509,
+      "mass_tolerance": 1.0,
+      "extremum_tolerance": 1.5,
+      "per_row": {
+        "p2_32_open": {
+          "mass_bound_ratio": 0.008294599722853456,
+          "extremum_factor": 1.4186132289328501
+        },
+        "p2_64_open": {
+          "mass_bound_ratio": 0.008295013836456117,
+          "extremum_factor": 1.541533410915509
+        }
+      },
+      "detail": "|mass(t)-mass(0)| must stay inside an a-priori flux bound (MASS_FLUX_SAFETY * rho_max0 * speed_max0 * perimeter * t) and max(rho,p) must stay within EXTREMUM_SAFETY x the initial extrema; bounds come from the initial data, not from a run"
+    }
+  },
+  "verdict": "PASS"
+}

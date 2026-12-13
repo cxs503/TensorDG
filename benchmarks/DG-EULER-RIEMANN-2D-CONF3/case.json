@@ -1,0 +1,88 @@
+{
+  "code": "DG-EULER-RIEMANN-2D-CONF3",
+  "title": "2D Euler four-quadrant Riemann problem (Lax & Liu 1998, config 3): positivity, conservation, self-convergence",
+  "physics": "2D compressible Euler equations with four-quadrant constant states (Lax & Liu 1998, config 3, two-shock interaction) on [0,1]^2 with transmissive boundaries; the benchmark grades the DG solver's 2D shock-capturing via positivity (rho>0, p>0), discrete flux-balance conservation, and mesh self-convergence.",
+  "params": {
+    "cfl": 0.2,
+    "gamma": 1.4,
+    "degree": 2,
+    "domain": [
+      0.0,
+      1.0,
+      0.0,
+      1.0
+    ],
+    "ncells": [
+      64,
+      64
+    ],
+    "solver": "tensordg.euler_dg_2d.solve_euler_dg_2d_riemann (HLLC flux, SSP-RK3)",
+    "limiter": "tvb",
+    "boundary": "transmissive (zero-gradient)",
+    "quadrants": {
+      "lower-left": [
+        0.138,
+        1.206,
+        1.206,
+        0.3
+      ],
+      "upper-left": [
+        0.5323,
+        1.206,
+        0.0,
+        0.3
+      ],
+      "lower-right": [
+        0.5323,
+        0.0,
+        1.206,
+        0.3
+      ],
+      "upper-right": [
+        1.5,
+        0.0,
+        0.0,
+        1.5
+      ]
+    },
+    "final_time": 0.25,
+    "tvb_constant": 1.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law (weak-form DG): Q(t)-Q(0) == integral of the boundary flux, closing to round-off for a conservative scheme on any boundary",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141:199-224, Part V (RKDG for multidimensional systems)",
+      "quantity": "discrete flux-balance residual (mass)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Lax & Liu 1998, config 3 (converged reference; the four-quadrant problem has no closed-form solution for t>0, so the reference is the mesh-converged solution)",
+      "locator": "Lax & Liu 1998, SIAM J. Sci. Comput. 19(2):319-340",
+      "quantity": "relative L1 self-convergence distance (64x64 vs block-averaged 32x32 density)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-10,
+    "quantity": "discrete flux-balance residual"
+  },
+  "grading": {
+    "note": "Pre-declared thresholds. C4 uses the spec rel_tol 1e-10 on the scale-normalized flux-balance residual (ref value is 0, so a scale-normalized relative residual is the well-posed form; scale = max(|Q0|, |boundary flux|) as implemented in tensordg.euler_dg_2d). C2 threshold 0.05 is the pre-declared gate of benchmarks/riemann_2d_cks1998.py (GATES['C2_self_convergence_l1']), fixed before any run of this configuration.",
+    "C1_positivity": "rho > 0 and p > 0 at all volume quadrature points and cell averages (both legs)",
+    "C2_self_convergence_l1": 0.05,
+    "C3_finite": "no NaN/Inf in the final state (both legs)",
+    "C4_flux_balance_rel": 1e-10
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py leg --ncells 32 && PYTHONPATH=. python3 benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py leg --ncells 64 && PYTHONPATH=. python3 benchmarks/DG-EULER-RIEMANN-2D-CONF3/run.py merge",
+  "compute_estimate": "~10 min CPU (64x64 P2, t=0.25); repo-internal measurement of the same leg on 1 core is ~2587 s, so the 64x64 leg is dispatched to the cluster queue",
+  "execution": {
+    "cluster_jobs": {
+      "32x32": "cj11068",
+      "64x64": "cj11069"
+    },
+    "threads": 1,
+    "note": "Cluster node n315 runs torch 2.13.0 (loongarch64) whose multithreaded (OpenMP) path crashes with SIGBUS/SIGSEGV after many time steps on this workload (reproduced 3x with 16 threads; single-threaded runs complete cleanly, probe cj11066). Both legs were therefore dispatched with OMP_NUM_THREADS=1. Local control machine (torch 2.7.1) shows no such crash."
+  }
+}
