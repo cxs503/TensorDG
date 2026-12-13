@@ -1,0 +1,42 @@
+{
+  "mission_id": 31986,
+  "benchmark": "DG-SWE-2D-STANDING-WAVE",
+  "reviewed_mission": 31940,
+  "verdict": "PASS",
+  "rerun_got": {
+    "rel_l2": 0.015634899125411415,
+    "rel_l2_avg": 0.015613210468511177,
+    "err_pert": 1.5613329503039695,
+    "phase_closure": 1.4556204960264483,
+    "mass_rel_err": 0.0002578614846462379,
+    "h_min": 0.9450217293209437,
+    "h_max": 1.0610093707348736,
+    "steps": 637,
+    "dt": 2.8470991204399e-05,
+    "time_reached": 0.5,
+    "config": "N=32x32 P2 SSP-RK3 CFL=0.4 t=0.5 s, reflective walls, flat bed, HLL flux (unchanged from case.json)"
+  },
+  "rel_error": {
+    "rel_l2": 0.015634899125411415,
+    "rel_l2_avg": 0.015613210468511177,
+    "omega_vs_spec": 2.745799590939153e-05,
+    "T_vs_spec": 5.236098722244244e-05,
+    "rel_tol": 0.03,
+    "rel_l2_pass": true
+  },
+  "ref_check": "Reference values independently re-derived from the exact linearized SWE dispersion relation omega=sqrt(gH(kx^2+ky^2)) with kx=ky=pi, H=1, g=9.81: omega=13.915517897274725, T=2*pi/omega=0.45152364098573095 s. Independent python computation (audit_verify.py) reproduces these exactly. Spec values (omega=13.9159, T=0.4515) are the same numbers rounded to 4 decimals (rel_err 2.75e-05 / 5.24e-05). The cosine-mode standing wave h=H+A cos(kx x) cos(ky y) cos(omega t) with u=v=0 at t=0 is verified to satisfy the linearized SWE continuity and momentum equations identically (omega^2=gH(kx^2+ky^2)) and to satisfy zero-normal-velocity reflective walls at x=0,1 and y=0,1 (sin(pi)=0). Source: LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 13 (shallow water waves) - standard SWE verification. Independent source confirmed: exact dispersion relation is a textbook analytical result; no discrepancy found.",
+  "tamper_check": "git diff origin/main...HEAD shows ONLY 7 new files in benchmarks/DG-SWE-2D-STANDING-WAVE/ (case.json, run.py, results.json, verdict.json, post_report.py, 2 figures) - 990 insertions, 0 deletions. No modification to tensordg/swe_2d.py solver, no change to ref values, no loosening of tolerance (rel_tol=0.03 unchanged), no hardcoding of 'got' (run.py computes rel_l2 from the solver output via Gauss-Legendre quadrature; results.json/verdict.json are written by run.py, not hand-edited). The committed m31940 rel_l2=0.015634898202300976 vs independent rerun rel_l2=0.015634899125411415 differ by 9.2e-10 (machine-level rounding), confirming the reported value was not fabricated. Independent rerun (audit_verify.py) reproduces the fresh results.json bit-for-bit (|delta|=0).",
+  "evidence": [
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/case.json (spec, unchanged)",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/run.py (repro_cmd, unchanged)",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/results.json (fresh rerun, all series complete)",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/verdict.json (PASS, rel_l2=1.5635e-02 <= 0.03)",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/audit_verify.py (independent verification script)",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/fig_standing_wave_fields.png (h field + error, regenerated)",
+    "benchmarks/DG-SWE-2D-STANDING-WAVE/fig_standing_wave_convergence.png (resolution/period, regenerated)",
+    "tensordg/swe_2d.py (solver source read: real DG HLL/SSP-RK3 implementation, 'same-state' reflective wall flux)",
+    "run_compute cj11128/cj11131 (compute-gate reruns, rc=0)"
+  ],
+  "notes": "Independent review of m31940 PASS report: (1) rerun via repro_cmd (full run.py) in this worktree produces rel_l2=1.5635e-02 (1.5635%), below the 3% tolerance -> PASS, consistent with m31940 to 9e-10; (2) reference values independently confirmed (omega=13.91551790, T=0.45152364 s, spec values are 4-decimal roundings); (3) no tampering found (only benchmark files added, tolerance/ref/solver untouched); (4) the ~1.5% non-convergent error is a genuine solver limitation (same-state HLL reflective wall flux does not enforce u_n=0; periodic control run is ~291x more accurate at 5.37e-05), correctly recorded as friction in the m31940 verdict, not hidden. Verdict: PASS.",
+  "friction": "The full run.py takes ~6 min wall (8 solver runs); the local shell 120s limit required the independent verification to be split (primary-case-only audit_verify.py, 62s, plus the full run via compute gate). The reflective-wall 'same-state' HLL flux is the documented non-convergent limitation (out of scope for this benchmark)."
+}
