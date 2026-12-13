@@ -1,0 +1,41 @@
+{
+  "code": "DG-BURGERS-RAREFACTION-1D",
+  "title": "1D inviscid Burgers rarefaction (exact self-similar fan)",
+  "physics": "1D inviscid Burgers equation u_t + (u^2/2)_x = 0 with u0(x)=0 for x<0 and u0(x)=1 for x>0; the characteristics diverge creating a rarefaction fan u(x,t)=x/t for 0<x<t, the exact self-similar solution, verifying the DG solver's rarefaction (non-shock) regime.",
+  "params": {
+    "cfl": 0.4,
+    "degree": 2,
+    "domain": [
+      -1.0,
+      2.0
+    ],
+    "ncells": 200,
+    "solver": "tensordg.burgers_1d (Rusanov flux)",
+    "u_left": 0.0,
+    "u_right": 1.0,
+    "final_time": 1.0,
+    "time_stepping": "SSP-RK3"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact self-similar rarefaction: u(x,t)=0 for x<0, u(x,t)=x/t for 0<x<t, u(x,t)=1 for x>t",
+      "locator": "Whitham 1974, Linear and Nonlinear Waves, Ch. 2 (Burgers equation)",
+      "quantity": "relative L2 error of u vs exact rarefaction solution"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.5,
+      "source": "Exact solution u(x,t)=x/t at (x=0.5, t=1.0)",
+      "locator": "Whitham 1974 Ch. 2",
+      "quantity": "rarefaction fan value at x=0.5, t=1.0"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of u vs exact solution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-BURGERS-RAREFACTION-1D/run.py",
+  "compute_estimate": "~2 min CPU (200 cells P2, t=1.0)"
+}
