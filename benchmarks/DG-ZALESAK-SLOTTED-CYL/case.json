@@ -1,0 +1,60 @@
+{
+  "code": "DG-ZALESAK-SLOTTED-CYL",
+  "title": "2D Zalesak slotted-cylinder rigid-body rotation (discontinuous profile, one full revolution)",
+  "mission_id": 31939,
+  "round": 1,
+  "physics": "Inviscid passive scalar advected by rigid rotation (omega=2*pi) on the periodic unit square; the Zalesak slotted-cylinder (a circle of radius 0.15 with a 0.05-wide, 0.25-long rectangular slot) is a discontinuous profile, and after one full revolution (T=1) every characteristic is a closed circle so u(T)=u(0) exactly (self-anchored reference).",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 100,
+    "profile": "Zalesak slotted cylinder (circle radius 0.15, slot width 0.05, slot length 0.25), center (0.5, 0.75)",
+    "final_time": 1.0,
+    "slot_width": 0.05,
+    "bell_center": [0.5, 0.75],
+    "bell_radius": 0.15,
+    "disk_radius": 0.45,
+    "slot_length": 0.25,
+    "time_stepping": "classical RK4, dt=T/steps (exact endpoint alignment)",
+    "rotation_center": [0.5, 0.5]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution: rigid rotation with omega=2*pi has period T=1, so u(T)=u(0) identically; no third-party solver needed",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (rotating slotted cylinder); Zalesak 1979, J. Comput. Phys. 31:335-344",
+      "quantity": "disk-relative L1 error after one revolution (disk |x-(0.5,0.5)|<=0.45)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution u(T)=u(0)",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "peak retention after one revolution (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law: divergence-form advection on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "global mass drift over one revolution"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution"
+  },
+  "ref_verification": {
+    "date": "2026-12-13",
+    "method": "Self-anchored exact solution, verified analytically: (1) omega=2*pi => period T=2*pi/omega=1, the flow map at t=1 is the identity, so u(T)=u(0) identically and the disk-relative L1 error reference is exactly 0.0; (2) peak retention reference 1.0 follows from the same identity (exact nodal max = profile height = 1.0); (3) mass drift reference 0.0 follows from the conservation law d/dt int u = -oint a.n u = 0 for the single-valued upwind flux on the periodic mesh. No third-party solver needed. Cross-checked against the pre-registered gates G1_DECLARED/G2_MASS/G3_PEAK in benchmarks/solid_body_rotation_case_pool.py (thresholds fixed before any declared-mesh run) and the sibling benchmark benchmarks/DG-COSBELL-ROT-100-P2 (mission 30228, PASS on the identical rotation/mesh/time-stepping configuration).",
+    "corrections": "none (design values confirmed as-is)"
+  },
+  "geometry_note": "Classic Zalesak (1979) geometry: disk radius 0.15 centred at (0.5, 0.75); slot rectangle [0.5, 0.75] x [0.725, 0.775] (width 0.05, nominal length 0.25). The disk spans x in [0.35, 0.65], so the part of the slot beyond x=0.65 is empty space and the effective cut is [0.5, 0.65] x [0.725, 0.775]. The repo profile tensordg.advection_2d_var.slotted_cylinder(center=(0.5,0.75), radius=0.15, slot_width=0.05, slot_x_start=0.5) removes exactly x>=0.5 within |y-0.75|<=0.025 from the disk, i.e. the identical set.",
+  "norm_convention": "The rigid-rotation velocity is discontinuous across the periodic seam, injecting an O(1) error layer at the domain edges (seam radius sqrt(0.5) about (0.5,0.5)); gate metrics are therefore restricted to the disk |x-(0.5,0.5)|<=0.45 which contains the whole slotted-cylinder trajectory (profile centre orbits at r=0.25, profile radius 0.15, so the field stays within r<=0.40). The global norm is reported (never gated) and the disk coverage of the analytic L1 mass is recorded so the masking is auditable.",
+  "zero_ref_convention": "For the two quantities with ref=0 (disk-relative L1 error, mass drift) the ratio |got-ref|/|ref| is undefined; per the pre-registered gates the error quantity itself is bounded: relative_l1_disk <= 0.05 (G1_DECLARED, the spec rel_tol applied to the normalized error) and mass_drift_rel <= 1e-12 (G2_MASS, float64 machine-precision line). Peak retention (ref=1.0) uses the plain relative error |got-1|/1 <= 0.05, i.e. peak_retention >= 0.95 (G3_PEAK).",
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ZALESAK-SLOTTED-CYL/run.py",
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ZALESAK-SLOTTED-CYL/run.py",
+  "compute_estimate": "~15 min CPU (single core, ~6023 RK4 steps; submit via cluster_queue, do not pin a node)"
+}
