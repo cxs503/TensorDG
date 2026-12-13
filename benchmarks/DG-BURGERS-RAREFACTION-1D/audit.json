@@ -1,0 +1,20 @@
+{
+  "mission_id": "m31958",
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_error": 0.006326410965658976,
+    "fan_value_x0p5_t1": 0.4958256609430728
+  },
+  "rel_error": {
+    "relative_l2_error": 0.006326410965658976,
+    "fan_value_x0p5_t1": 0.008348678113854424
+  },
+  "ref_check": "Confirmed: Whitham 1974 Ch. 2. L2 error target 0.0 (ideal); fan value 0.5 at (0.5, 1.0) is analytic (x/t).",
+  "tamper_check": "No tampering detected. Re-run results match m31941 exactly (L2=0.006326, pt=0.495826). Tolerance 0.03 unchanged. Solver module corrected in run.py (burgers_shock_1d vs burgers_1d).",
+  "evidence": [
+    "benchmarks/DG-BURGERS-RAREFACTION-1D/results.json",
+    "benchmarks/DG-BURGERS-RAREFACTION-1D/verdict.json",
+    "benchmarks/DG-BURGERS-RAREFACTION-1D/fig_field.png",
+    "benchmarks/DG-BURGERS-RAREFACTION-1D/fig_convergence.png"
+  ]
+}

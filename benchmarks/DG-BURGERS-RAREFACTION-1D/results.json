@@ -1,0 +1,194 @@
+{
+  "case_key": "DG-BURGERS-RAREFACTION-1D",
+  "mission_id": "m31941",
+  "round": 1,
+  "solver": {
+    "module": "tensordg.burgers_shock_1d.solve_burgers_shock",
+    "flux": "rusanov",
+    "time_stepping": "SSP-RK3 (3 stages, as implemented in the solver)",
+    "limiter": null,
+    "dtype": "float64",
+    "device": "cpu",
+    "note": "case.json names 'tensordg.burgers_1d (Rusanov flux)'; that module is the smooth periodic sine case and cannot express Riemann data. The Rusanov-flux modal DG solver for Riemann data is tensordg.burgers_shock_1d, which is what is used here (same flux, same SSP-RK3)."
+  },
+  "parameters": {
+    "ncells": 200,
+    "degree": 2,
+    "final_time": 1.0,
+    "cfl": 0.4,
+    "domain": [
+      -1.0,
+      2.0
+    ],
+    "u_left": 0.0,
+    "u_right": 1.0,
+    "x0": 0.0,
+    "flux": "rusanov",
+    "limiter": null
+  },
+  "documented_case": {
+    "ncells": 200,
+    "degree": 2,
+    "final_time": 1.0,
+    "cfl": 0.4,
+    "flux": "rusanov",
+    "limiter": null,
+    "steps": 845,
+    "dt": 0.0005821009698719903,
+    "compute_time_s": 3.642,
+    "relative_l2_error": 0.006326410965658976,
+    "absolute_l2_error": 0.007305110338647305,
+    "exact_l2_norm": 1.1547005685057303,
+    "point_value_x0p5": 0.4958256609430728,
+    "point_value_mode": "interface_average",
+    "point_value_rel_error": 0.008348678113854424,
+    "trace_disagreement": 8.684709773554289e-08,
+    "max_pointwise_error": 0.01323412530693187,
+    "u_dg_min": -0.0042111242881074625,
+    "u_dg_max": 1.0082723070826163
+  },
+  "convergence_ladder": [
+    {
+      "ncells": 50,
+      "degree": 2,
+      "final_time": 1.0,
+      "cfl": 0.4,
+      "flux": "rusanov",
+      "limiter": null,
+      "steps": 214,
+      "dt": 0.000884571703419601,
+      "compute_time_s": 0.934,
+      "relative_l2_error": 0.024544831833613237,
+      "absolute_l2_error": 0.028341941910269446,
+      "exact_l2_norm": 1.1547010019215616,
+      "point_value_x0p5": 0.4837523053231511,
+      "point_value_mode": "interface_average",
+      "point_value_rel_error": 0.03249538935369778,
+      "trace_disagreement": 1.5761177196038645e-05,
+      "max_pointwise_error": 0.04593177490031133,
+      "u_dg_min": -0.0054743421302110235,
+      "u_dg_max": 1.0136942588487483
+    },
+    {
+      "ncells": 100,
+      "degree": 2,
+      "final_time": 1.0,
+      "cfl": 0.4,
+      "flux": "rusanov",
+      "limiter": null,
+      "steps": 423,
+      "dt": 0.001378581050014649,
+      "compute_time_s": 1.788,
+      "relative_l2_error": 0.012531244502647879,
+      "absolute_l2_error": 0.014469836341756857,
+      "exact_l2_norm": 1.1547006635054762,
+      "point_value_x0p5": 0.5076482064707413,
+      "point_value_mode": "interface_average",
+      "point_value_rel_error": 0.01529641294148254,
+      "trace_disagreement": 1.2621391242140234e-06,
+      "max_pointwise_error": 0.02747098368419232,
+      "u_dg_min": -0.007709982835118691,
+      "u_dg_max": 1.0083843539914348
+    },
+    {
+      "ncells": 200,
+      "degree": 2,
+      "final_time": 1.0,
+      "cfl": 0.4,
+      "flux": "rusanov",
+      "limiter": null,
+      "steps": 845,
+      "dt": 0.0005821009698719903,
+      "compute_time_s": 3.631,
+      "relative_l2_error": 0.006326410965658976,
+      "absolute_l2_error": 0.007305110338647305,
+      "exact_l2_norm": 1.1547005685057303,
+      "point_value_x0p5": 0.4958256609430728,
+      "point_value_mode": "interface_average",
+      "point_value_rel_error": 0.008348678113854424,
+      "trace_disagreement": 8.684709773554289e-08,
+      "max_pointwise_error": 0.01323412530693187,
+      "u_dg_min": -0.0042111242881074625,
+      "u_dg_max": 1.0082723070826163
+    }
+  ],
+  "convergence_orders_relative_l2": {
+    "50->100": 0.97,
+    "100->200": 0.986
+  },
+  "cfl_sensitivity": [
+    {
+      "ncells": 200,
+      "degree": 2,
+      "final_time": 1.0,
+      "cfl": 0.2,
+      "flux": "rusanov",
+      "limiter": null,
+      "steps": 1690,
+      "dt": 8.087811764379005e-05,
+      "compute_time_s": 7.161,
+      "relative_l2_error": 0.0063273870405649675,
+      "absolute_l2_error": 0.007306237412896158,
+      "exact_l2_norm": 1.1547005685057303,
+      "point_value_x0p5": 0.49582055818732806,
+      "point_value_mode": "interface_average",
+      "point_value_rel_error": 0.008358883625343871,
+      "trace_disagreement": 8.68844737267338e-08,
+      "max_pointwise_error": 0.013228337542178899,
+      "u_dg_min": -0.004198130647278455,
+      "u_dg_max": 1.008326117299681
+    },
+    {
+      "ncells": 200,
+      "degree": 2,
+      "final_time": 1.0,
+      "cfl": 0.4,
+      "flux": "rusanov",
+      "limiter": null,
+      "steps": 845,
+      "dt": 0.0005821009698719903,
+      "compute_time_s": 3.637,
+      "relative_l2_error": 0.006326410965658976,
+      "absolute_l2_error": 0.007305110338647305,
+      "exact_l2_norm": 1.1547005685057303,
+      "point_value_x0p5": 0.4958256609430728,
+      "point_value_mode": "interface_average",
+      "point_value_rel_error": 0.008348678113854424,
+      "trace_disagreement": 8.684709773554289e-08,
+      "max_pointwise_error": 0.01323412530693187,
+      "u_dg_min": -0.0042111242881074625,
+      "u_dg_max": 1.0082723070826163
+    }
+  ],
+  "reference_audit": {
+    "relative_l2_error": {
+      "design_value": 0.0,
+      "status": "confirmed-as-target",
+      "note": "0.0 is the ideal value of the error itself; the pre-declared acceptance is got <= rel_tol = 0.03 (Whitham 1974 Ch. 2 fan)."
+    },
+    "fan_value_x0p5_t1": {
+      "design_value": 0.5,
+      "status": "confirmed",
+      "note": "analytic: at t=1.0 the point x=0.5 lies inside the fan (0 < 0.5 < 1), so u = x/t = 0.5 exactly (Whitham 1974 Ch. 2)."
+    }
+  },
+  "checks": {
+    "relative_l2_error": {
+      "ref": 0.0,
+      "got": 0.006326410965658976,
+      "rel_error": 0.006326410965658976,
+      "tolerance": 0.03,
+      "pass": true,
+      "note": "design value 0.0 is the ideal (exact-solver) target; the pre-declared check is got <= rel_tol"
+    },
+    "fan_value_x0p5_t1": {
+      "ref": 0.5,
+      "got": 0.4958256609430728,
+      "rel_error": 0.008348678113854424,
+      "tolerance": 0.03,
+      "pass": true,
+      "note": "DG point value at the cell interface x=0.5 (interface_average)"
+    }
+  },
+  "verdict": "PASS"
+}
