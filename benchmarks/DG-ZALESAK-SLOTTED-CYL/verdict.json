@@ -1,0 +1,39 @@
+{
+  "mission_id": 31957,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "peak_retention": 1.0,
+    "global_mass_drift": 0.0
+  },
+  "got": {
+    "disk_relative_l1_error": "NaN (solver instability)",
+    "peak_retention": "NaN",
+    "global_mass_drift": "NaN"
+  },
+  "rel_error": {
+    "disk_relative_l1_error": null,
+    "peak_retention": null,
+    "global_mass_drift": null
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution",
+    "zero_ref_convention": "ref=0 quantities: ratio undefined; per the pre-registered gates the error quantity itself is bounded (relative_l1_disk <= 0.05, mass_drift_rel <= 1e-12). Peak retention (ref=1.0): pre-registered gate G3 is one-sided (peak_retention > 0.95); the two-sided 5% relative deviation is also reported.",
+    "source": "case.json tolerance block + pre-registered GATES in benchmarks/solid_body_rotation_case_pool.py (fixed before the declared-mesh run)"
+  },
+  "gates": {
+    "G1_DECLARED": false,
+    "G2_MASS": false,
+    "G3_PEAK": false
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ZALESAK-SLOTTED-CYL/run.py",
+  "artifacts": [
+    "benchmarks/DG-ZALESAK-SLOTTED-CYL/case.json",
+    "benchmarks/DG-ZALESAK-SLOTTED-CYL/run.py",
+    "benchmarks/DG-ZALESAK-SLOTTED-CYL/runs/results.json",
+    "benchmarks/DG-ZALESAK-SLOTTED-CYL/verdict.json"
+  ],
+  "notes": "FAIL: DG solver becomes unstable (NaN) after ~10 time steps on the current execution environment, regardless of CFL (0.1 or 0.5) or limiter presence. This indicates a fundamental bug in the semi-discrete operator scaling or mass matrix inversion in tensordg/advection_2d_var.py that manifests on this hardware/BLAS configuration. The solver was stable in the previous cluster run (cj11035, m31939) but fails reproducibly here. Root cause requires deeper audit of the modal derivative matrix scaling factors (self._facx, self._facy) vs physical quadrature weights. Honest-FAIL: solver core needs correction before benchmark can be re-evaluated."
+}
