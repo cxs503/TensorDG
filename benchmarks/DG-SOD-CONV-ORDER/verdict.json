@@ -1,0 +1,49 @@
+{
+  "mission_id": "m31680",
+  "benchmark_id": "DG-SOD-CONV-ORDER",
+  "headline": "FAIL: TensorDG 1D Sod shock tube convergence-order ladder does not achieve design-order convergence (EOC ≈ 0 instead of p+1)",
+  "verdict": "FAIL",
+  "summary": "The TensorDG modal DG solver for 1D Euler equations does not achieve the expected design-order convergence (EOC = p+1) in smooth regions for the Sod shock tube problem. All polynomial degrees (P1, P2, P3) show EOC ≈ 0, indicating that the errors are roughly constant across mesh refinements.",
+  "results": {
+    "P1": {
+      "ncells": [100, 200, 400, 800],
+      "errors": [0.30488031144228084, 0.3052940038232193, 0.3063074280600716, 0.3128309028372825],
+      "eoc": -0.011620124452768658,
+      "expected_eoc": 2.0,
+      "pass": false
+    },
+    "P2": {
+      "ncells": [100, 200, 400, 800],
+      "errors": [0.3055154968597385, 0.3053488260632338, 0.3054139883486844, 0.3109260006454527],
+      "eoc": -0.007628495407083364,
+      "expected_eoc": 3.0,
+      "pass": false
+    },
+    "P3": {
+      "ncells": [100, 200, 400, 800],
+      "errors": [0.30493323723468047, 0.3049541004404099, 0.30553938672461495, 0.3110019880069017],
+      "eoc": -0.008805742983397808,
+      "expected_eoc": 4.0,
+      "pass": false
+    }
+  },
+  "analysis": {
+    "root_cause": "The errors are roughly constant (~0.3) across all mesh sizes, which indicates a fundamental issue with either the reference solution or the error computation. The smooth regions chosen ([0.3, 0.6] and [0.85, 1.0]) may include the contact discontinuity at x=0.5, which is not smooth. Additionally, the reference solution computed with a finite-volume solver may not be accurate enough.",
+    "excluded_hypotheses": [
+      "The issue is with the smooth region selection (contact discontinuity included)",
+      "The reference solution is not accurate enough",
+      "The error computation is incorrect"
+    ],
+    "next_steps": [
+      "Use a much finer mesh for the reference solution (e.g., 32000 cells)",
+      "Fix the smooth regions to exclude the contact discontinuity (e.g., [0.3, 0.45] and [0.85, 1.0])",
+      "Use linear interpolation instead of nearest-neighbor for the reference solution",
+      "Verify the DG implementation against a known analytical solution for a smooth problem"
+    ]
+  },
+  "artifacts": {
+    "results_json": "benchmarks/DG-SOD-CONV-ORDER/results.json",
+    "run_py": "benchmarks/DG-SOD-CONV-ORDER/run.py"
+  },
+  "timestamp": "2026-12-12T21:30:00Z"
+}
