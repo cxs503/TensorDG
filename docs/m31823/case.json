@@ -1,0 +1,44 @@
+{
+  "code": "DG-LID-CAVITY-RE100",
+  "anchor": "BENCH-DG-LID-CAVITY-RE100",
+  "mission": "m31823 (retry of m31683 no_progress; lineage m31313 R1/R2)",
+  "title": "Lid-driven square cavity, incompressible NS, Re=100 (Ghia 1982 centreline velocity)",
+  "physics": "Incompressible Navier-Stokes flow in a unit square cavity driven by a moving top lid (u_lid=1, v=0); all other walls no-slip. Recirculating primary vortex with corner vortices; classic verification benchmark for DG viscous flux and moving-wall Dirichlet BC. Steady state for Re=100 (transition to unsteady only above Re~170).",
+  "params": {
+    "Re": 100,
+    "mu": 0.01,
+    "domain": "unit square [0,1]x[0,1]",
+    "ncells": 16,
+    "degree": 2,
+    "cfl": 0.4,
+    "beta": 1.0,
+    "final_time": 20.0,
+    "lid_velocity": [1.0, 0.0],
+    "walls": "no-slip on all four sides; top lid moving at u=1",
+    "solver": "tensordg.ac_ns_2d.solve_ac_navier_stokes_2d (artificial-compressibility DG: Rusanov inviscid flux of the AC system, BR1/SIPG viscous flux, SSP-RK3, float64)"
+  },
+  "ref": {
+    "source": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48:385-412, Table 1 (u at x=0.5) and Table 2 (v at y=0.5), Re=100; 17 paper output points per profile, velocities normalised by lid speed U=1",
+    "cross_check": "tables byte-identical to TensorLBM tensorlbm.cavity.GHIA_U/GHIA_V (Re=100)",
+    "u_profile": {
+      "y": [0.0, 0.0547, 0.0625, 0.0703, 0.1016, 0.1719, 0.2813, 0.4531, 0.5, 0.6172, 0.7344, 0.8516, 0.9531, 0.9609, 0.9688, 0.9766, 1.0],
+      "u": [0.0, -0.03717, -0.04192, -0.04775, -0.06434, -0.10150, -0.15662, -0.21090, -0.20581, -0.13641, 0.00332, 0.23151, 0.68717, 0.73722, 0.78871, 0.84123, 1.0]
+    },
+    "v_profile": {
+      "x": [0.0, 0.0625, 0.0703, 0.0781, 0.0938, 0.1563, 0.2266, 0.2344, 0.5, 0.8047, 0.8594, 0.9063, 0.9453, 0.9531, 0.9609, 0.9688, 1.0],
+      "v": [0.0, 0.09233, 0.10091, 0.10890, 0.12317, 0.16077, 0.17507, 0.17527, 0.05454, -0.24533, -0.22445, -0.16914, -0.10313, -0.08864, -0.07391, -0.05906, 0.0]
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error of each centreline profile (17 Ghia points) vs Ghia 1982",
+    "rule": "PASS iff rel_L2(u) < 0.05 AND rel_L2(v) < 0.05 (predeclared before inspecting results)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 docs/m31823/run.py --ncells 16 --degree 2 --Re 100 --t_final 20.0 --json docs/m31823/results.json",
+  "notes": [
+    "Round-1 (m31313, commit 1dbfe802): FAIL - compute infeasible with the low-Mach compressible solver (acoustic CFL limit, ~20-44 h vs 2 h cluster timeout).",
+    "Round-2 (m31313, commit 1b168307): AC solver made the run feasible (16x16 P2 t=20, 29 min) but the verdict FAIL rested on two zero-reference checks (u(0.5,0.1)=0, v(0.5,0.5)=0) that are NOT Ghia table values: the paper has no point at y=0.1 (nearest y=0.1016, u=-0.06434) and v(0.5,0.5)=0.05454, not 0. This round re-adjudicates with the full 17-point paper tables.",
+    "The AC solver (tensordg/ac_ns_2d.py) lives on branch agent/m31313 and is not yet merged into main; a byte-identical copy with absolute imports ships next to this driver so the benchmark is reproducible from a plain main checkout.",
+    "DG point evaluation on cell interfaces (x=0.5, y=0.5 for even ncells) uses the floor convention (cell to the right/above), matching the round-1/2 drivers."
+  ]
+}

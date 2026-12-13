@@ -1,0 +1,66 @@
+{
+  "case": "DG-LID-CAVITY-RE100",
+  "anchor": "BENCH-DG-LID-CAVITY-RE100",
+  "mission": "m31823",
+  "verdict": "PASS",
+  "criterion": "rel_L2 of each centreline profile (17 Ghia 1982 points) < 0.05",
+  "rel_l2_u": 0.007824460089040712,
+  "rel_l2_v": 0.043963905855414064,
+  "tolerance": 0.05,
+  "ok": {
+    "u": true,
+    "v": true
+  },
+  "key_points": {
+    "u_at_y0.5": {
+      "got": -0.21057523260438155,
+      "ref": -0.20581,
+      "y": 0.5
+    },
+    "u_at_y~0.1": {
+      "got": -0.0658905555691653,
+      "ref": -0.06434,
+      "y": 0.1016
+    },
+    "v_at_x0.5": {
+      "got": 0.05743007762909904,
+      "ref": 0.05454,
+      "x": 0.5
+    }
+  },
+  "steady_state_check": [
+    "- t=20 vs t=40 max|\u0394u| = 0.00075, max|\u0394v| = 0.00052 (lid-speed normalised) \u2192 steady state reached by t=20",
+    "- t=40 rel.L2(u) = 0.76%, rel.L2(v) = 4.46%"
+  ],
+  "solver": "tensordg.ac_ns_2d.solve_ac_navier_stokes_2d (AC DG, BR1/SIPG, SSP-RK3)",
+  "params": {
+    "Re": 100.0,
+    "mu": 0.01,
+    "ncells": 16,
+    "degree": 2,
+    "cfl": 0.4,
+    "t_final": 20.0,
+    "beta": 1.0,
+    "lid_velocity": [
+      1.0,
+      0.0
+    ],
+    "walls": "no-slip on all four sides; top lid u=1"
+  },
+  "meta": {
+    "steps": 41472,
+    "dt": 0.00048225308138327705,
+    "final_time_reached": 20.0,
+    "dofs": 6912,
+    "mu": 0.01,
+    "beta": 1.0,
+    "penalty": 18.0
+  },
+  "wall_time_s": 1785.939451932907,
+  "cluster_job": "cj10834",
+  "notes": [
+    "Retry of m31683 (no_progress); lineage m31313 R1/R2.",
+    "R2 FAIL rested on wrong zero-references (u(0.5,0.1)=0, v(0.5,0.5)=0) that are not Ghia table values; re-adjudicated with the full 17-point paper tables.",
+    "AC solver (tensordg/ac_ns_2d.py) is on branch agent/m31313, not yet merged; a byte-identical absolute-import copy ships in this directory for reproducibility from main."
+  ]
+}
