@@ -1,0 +1,28 @@
+{
+ "mission_id": 32237,
+ "config": {
+  "ncells": 48,
+  "degree": 2,
+  "period": 1.0,
+  "cfl": 0.5,
+  "bell_center": [
+   0.5,
+   0.75
+  ],
+  "bell_radius": 0.15,
+  "boundary": "extrapolate"
+ },
+ "analytic_reversibility_integral": 5.551115123125783e-17,
+ "got": {
+  "u(T)-u(0) max abs diff": 0.0059195294556069235,
+  "relative L2 error u(T) vs u(0)": 0.003429466035172095,
+  "global mass drift (relative)": 4.951879532558008e-16
+ },
+ "solver_metrics_crosscheck": {
+  "relative_l2": 0.003429466035172095,
+  "max_abs_error": 0.0059195294556069235,
+  "mass_drift": 0.0
+ },
+ "solver_steps": 479,
+ "solver_dt": 0.0020876826722338203
+}

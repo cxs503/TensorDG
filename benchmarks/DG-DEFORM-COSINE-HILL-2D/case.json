@@ -1,0 +1,42 @@
+{
+  "code": "DG-DEFORM-COSINE-HILL-2D",
+  "title": "2D deformational (cosine-hill) flow: LeVeque reversible stretching/filamentation transport",
+  "mission_id": 32225,
+  "round": 1,
+  "physics": "Passive scalar advected by the LeVeque deformational flow u=cos(pi t/T) sin^2(pi x) sin(2 pi y), v=-cos(pi t/T) sin^2(pi y) sin(2 pi x); the flow reverses exactly at T/2 and the exact solution at T equals the initial condition, so the final-time error is a pure measure of numerical dissipation while the field is stretched into thin filaments.",
+  "params": {
+    "cfl": 0.5,
+    "degree": 2,
+    "domain": "[0,1]^2 periodic",
+    "ncells": 48,
+    "solver": "tensordg.advection_diffusion.run_deformational_flow",
+    "velocity": "u=cos(pi t/T) sin^2(pi x) sin(2 pi y), v=-cos(pi t/T) sin^2(pi y) sin(2 pi x), T=1",
+    "final_time": 1.0,
+    "time_stepping": "classical RK4",
+    "initial_condition": "cosine bell, center (0.5,0.75), radius 0.15 (C1 compact support)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Cambridge Univ. Press, Ch. 19 (deformational flow test; int_0^T cos(pi t/T) dt = 0 so the flow reverses exactly and u(T)=u(0))",
+      "locator": "Ch. 19, deformational flow test",
+      "quantity": "u(T) - u(0) (max absolute difference over domain)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "conservation of the upwind-flux DG update with transparent boundary (compact support away from boundary)",
+      "locator": "tensordg.advection_diffusion docstring, Conservation section",
+      "quantity": "global mass drift over one period (relative)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error of u(T) vs u(0) over the domain"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -c \"import tensordg.advection_diffusion as m, json; print(json.dumps(m.run_deformational_flow(ncells=48, degree=2, period=1.0, cfl=0.5)))\"",
+  "compute_estimate": "~5 min CPU (48x48 P2, one period, RK4)",
+  "reference_provenance": "Self-anchored reference: the time modulation cos(pi t/T) integrates to zero over [0,T], so the exact flow map over one period is the identity and u(T)=u(0) exactly (LeVeque 2002 Ch.19). The reference is independent of any external dataset. Verified numerically: int_0^1 cos(pi t) dt = 3.9e-17 (machine zero).",
+  "note_initial_condition": "The design ticket text lists the bell center as (0.5,0.5), but the canonical suggested_command invokes run_deformational_flow with its default center (0.5,0.75), which is the standard LeVeque placement (the point (0.5,0.5) is a stagnation point of the deformation field, sin(2 pi y)=0, and would not exercise filamentation). This run follows the suggested_command / standard LeVeque placement (0.5,0.75). The reference values (u(T)=u(0), mass conservation) are center-independent and hold for either placement."
+}

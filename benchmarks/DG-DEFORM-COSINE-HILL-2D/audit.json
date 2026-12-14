@@ -1,0 +1,28 @@
+{
+ "mission_id": 32237,
+ "verdict": "PASS",
+ "rerun_got": {
+  "u(T)-u(0) max abs diff": 0.0059195294556069235,
+  "relative L2 error u(T) vs u(0)": 0.003429466035172095,
+  "global mass drift (relative)": 4.951879532558008e-16,
+  "note": "Recomputed independently by audit_rerun.py (direct solver call, own weighted-quadrature L2/mass code, not reusing run.py or _finish_metrics). run.py repro_cmd rerun gives identical numbers: rel_l2 = 3.429466e-03, mass_drift = 0.0, verdict PASS."
+ },
+ "rel_error": {
+  "relative L2 error u(T) vs u(0)": 0.003429466035172095,
+  "tolerance": 0.05,
+  "pass": true,
+  "note": "Both design refs are exactly 0.0 (exact reversibility + exact mass conservation), so |got-ref|/|ref| is undefined; per the declared tolerance quantity, the gate is applied to the relative L2 error itself: 3.429e-03 <= 0.05. Mass drift 4.95e-16 is at round-off (independent quadrature check); solver's own mass_drift = 0.0."
+ },
+ "ref_check": "PASS. Reference u(T)=u(0) is a theorem, not an empirical value: the velocity field in tensordg/advection_diffusion.py (deformational_flow_velocity, lines 483-497) is exactly the LeVeque 2002 Ch.19 deformational flow test u = cos(pi t/T) sin^2(pi x) sin(2 pi y), v = -cos(pi t/T) sin^2(pi y) sin(2 pi x); the flow map over one period is the identity because int_0^T cos(pi t/T) dt = T/pi (sin(pi)-sin(0)) = 0. Verified independently: analytic antiderivative + 200001-point trapezoid rule gives 5.55e-17 (machine zero). Bell center (0.5,0.75) follows the canonical suggested_command (solver default); the reference is center-independent. Mass reference 0.0 follows from the conservative upwind-flux DG update with transparent (extrapolate) boundary and compact support away from the boundary; independently confirmed by quadrature mass of u(T) vs u(0): drift 4.95e-16.",
+ "tamper_check": "PASS. git diff 49c3b469...agent/m32225 (merge base of m32225 vs main) touches ONLY new files: benchmarks/DG-DEFORM-COSINE-HILL-2D/{case.json,run.py,results.json,verdict.json,figs/*} and gen_report_m32225.py (775 insertions, 0 deletions). No changes to tensordg/ solver code, no ref value edits, no tolerance relaxation (REL_TOL = 0.05 in run.py matches the spec), no hardcoded got values in run.py (grep for the reported digits finds none; run.py computes metrics from solver state). Rerun from clean merged tree reproduces the reported numbers bit-for-bit.",
+ "evidence": [
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/audit_rerun.py (independent recomputation script)",
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/audit_rerun.json (machine-readable rerun numbers)",
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/verdict.json (m32225 original verdict, cross-checked)",
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/results.json (m32225 raw results)",
+  "tensordg/advection_diffusion.py lines 483-497 (velocity field matches LeVeque 2002 Ch.19)"
+ ],
+ "non_blocking_findings": [
+  "Pre-existing (not introduced by m32225): mass_total() in tensordg/advection_diffusion.py multiplies the modal cell-average sum by 0.5*hx*hy instead of hx*hy, so absolute mass values are half the true integral (verified: modal 0.010509485123201469 vs quadrature 0.021018970246402945). Relative mass drift is unaffected (constant factor cancels), so this benchmark's verdict is not impacted; flag for a separate defect ticket."
+ ]
+}
