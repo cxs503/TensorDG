@@ -87,7 +87,7 @@ def hllc_checks():
     flux_x, flux_y = euler_flux(state)
     exact_flux = flux_x * nx[:, None] + flux_y * ny[:, None]
     rotational = hllc_normal(state, state[::-1], nx, ny)
-    mirrored = hllc_normal(state[::-1], state, nx, ny)
+    mirrored = hllc_normal(state[::-1], state, -nx, -ny)   # F(R,L;-n): the correct antisymmetry
     return {
         "consistency": float(np.max(np.abs(same - exact_flux))),
         "antisymmetry": float(np.max(np.abs(rotational + mirrored)) /
@@ -101,8 +101,14 @@ def free_stream_study(profile="bench"):
         mesh = warped_box_mesh(4, 4, GEOMETRY_DEGREE, length=BOX, amplitude=AMPLITUDE)
         solver = CurvilinearEuler(mesh, degree=degree)
         good = solver.free_stream_defect(steps=20)
+        # Genuinely aliased negative control: differentiate with a degree strictly
+        # below the geometry degree (g=3).  ``volume_derivative_degree=p`` is exact
+        # for the degree-3 metric terms when p==3, so the "naive" scheme would not
+        # actually alias there and the gate would be vacious; min(p, g-1) keeps the
+        # aliasing real for every p.
         negative = CurvilinearEuler(
-            mesh, degree=degree, volume_derivative_degree=degree
+            mesh, degree=degree,
+            volume_derivative_degree=min(degree, GEOMETRY_DEGREE - 1)
         ).free_stream_defect(steps=0)   # operator-only: the aliased scheme diverges
         rows.append({
             "degree": degree,
@@ -126,7 +132,10 @@ def convergence_study(profile="bench"):
         ("straight", lambda n: straight_box_mesh(n, n, 1, length=BOX)),
     ):
         for degree in (1, 2):
-            counts = meshes if degree == 1 else meshes[:-1]
+            # p=2 drops the finest mesh on the full profile (8,16,32 -> 8,16);
+            # on the bench profile (8,16) there is nothing to drop, so both
+            # meshes are used -- otherwise the order log would divide by log(1).
+            counts = meshes if degree == 1 else (meshes[:-1] if len(meshes) > 2 else meshes)
             errors = []
             for cells in counts:
                 solver = CurvilinearEuler(builder(cells), degree=degree, cfl=0.2)

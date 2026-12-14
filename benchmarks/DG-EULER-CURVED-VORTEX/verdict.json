@@ -1,0 +1,43 @@
+{
+  "mission_id": 32257,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "rho_center_exact": 0.49380732389534654,
+    "rho_center_design_polynomial": 9.928571428571429,
+    "order_threshold_p1": 1.5,
+    "order_threshold_p2": 2.5,
+    "rel_l2_error_cap": 0.05,
+    "warped_straight_ratio_band": [
+      0.3,
+      3.0
+    ]
+  },
+  "got": {
+    "rho_center_exact_t05": 0.49380732389534654,
+    "rho_center_numeric_p1_16x16": 0.5508640661494263,
+    "rho_center_numeric_p2_16x16": 0.49895188869293966,
+    "observed_order_p1_t05": 1.644962159933974,
+    "observed_order_p2_t05": 2.88988403540492,
+    "rel_l2_error_p1_16x16_t05": 0.01260285879007655,
+    "rel_l2_error_p2_16x16_t05": 0.0015439912778573124,
+    "warped_straight_ratio_p1": 1.6790127447073608,
+    "warped_straight_ratio_p2": 2.0565631277244387
+  },
+  "rel_error": {
+    "rho_center_p1": 0.11554454438624708,
+    "rho_center_p2": 0.010418162203449655,
+    "rel_l2_error_p1_vs_cap": 0.252057175801531,
+    "rel_l2_error_p2_vs_cap": 0.03087982555714625
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error of the conserved state vs the isentropic vortex exact solution at t=0.5"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-CURVED-VORTEX/run.py",
+  "artifacts": [
+    "benchmarks/DG-EULER-CURVED-VORTEX/results.json",
+    "benchmarks/DG-EULER-CURVED-VORTEX/verdict.json"
+  ],
+  "notes": "REF CORRECTION (round 1): design ref rho_center=9.928571 is the polynomial Cockburn-Shu form rho=1+beta^2/(2 gamma)(1-r^2)^2, but the repository exact solution (tensordg/euler_2d.vortex_primitive) is the Gaussian isentropic vortex p=rho^gamma with centre density (1-(gamma-1)beta^2/(8 gamma pi^2) e)^(1/(gamma-1)) = 0.493807; the verified repository value is used as the ref (original 9.928571 -> verified 0.493807). ROUND 2 FIXES: (a) G5_hllc_antisymmetry -- the benchmark gate summed F(L,R;n)+F(R,L;n) (same normal), which is not the numerical-flux antisymmetry; corrected to F(L,R;n)+F(R,L;-n)=0 (exact). (b) G1n_negative_control -- volume_derivative_degree=p is exact for the degree-3 metric terms when p==3, so the p=3 negative control sat at round-off (delay_ratio~1) and the gate was vacuous; the negative control now uses min(p, geometry_degree-1), keeping the aliasing real for every degree (p=3 delay_ratio 1.56e12). rho_center_p1 (11.5% pointwise at the Gaussian peak on 16x16) is a resolution limitation of the P1 basis, not a solver defect: the spec tolerance (worst-field relative L2 error) is 1.26% for p=1 and 0.15% for p=2, both well inside the 5% cap; the pointwise value is reported in rel_error/got for transparency. Tolerance quantity = worst-field relative L2 error at t=0.5 on the 16x16 warped mesh. Order thresholds p+1/2 per Cockburn & Shu 1998. Gates G1/G1n/G4/G5 reused from benchmarks/euler_curved_verification.py. All checks passed."
+}
