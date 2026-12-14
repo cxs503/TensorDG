@@ -1,0 +1,50 @@
+{
+  "mission_id": "m32231",
+  "round": 2,
+  "role": "independent re-verifier (R2) of m32226",
+  "verdict": "PASS",
+  "rerun": {
+    "repro_cmd": "cd /root/tp-agent/work/m32231 && OMP_NUM_THREADS=1 PYTHONPATH=. python benchmarks/DG-SWE-STEADY-BUMP-1D/run.py",
+    "config_changed": false,
+    "note": "repro_cmd in m32226 verdict.json pointed at the m32226 worktree (read-only); rerun executed in the m32231 worktree with identical config (N=100, P=2, well_balanced=True, rel_tol=0.02, ref values from case.json)"
+  },
+  "rerun_got": {
+    "head": 2.248934760448522,
+    "h_crest": 1.7073558198200054,
+    "froude_max": 0.6325599722876281,
+    "defect_h": 1.1583383280485253e-14,
+    "defect_hu": 0.0001999466786246921,
+    "regime": "subcritical"
+  },
+  "rel_error": {
+    "head": 1.0651774184906715e-07,
+    "h_crest": 5.1658040254533365e-06,
+    "froude": 7.948135562330378e-06,
+    "defect_hu_vs_tol": 0.009997333931234605
+  },
+  "gates": {
+    "defect_hu": "defect_hu=1.999e-4 < rel_tol=0.02 (case.json tolerance, proxy for the L2 error of h(x)) -> PASS",
+    "exact_solution": "rel_err_head/h_crest/froude all < 1e-4 (EXACT_TOL in run.py, accounts for reference rounding) -> PASS",
+    "regime": "froude_max=0.6326 < 1 -> subcritical everywhere, consistent with spec"
+  },
+  "ref_check": "PASS. (1) Independent re-derivation with plain math (no tensordg import): H = 2.0 + 4.42^2/(2*9.81*2.0^2) = 2.248934760449; subcritical root of h + q^2/(2 g h^2) = H - 0.2 at x=10 (z_b=0.2) by bisection = 1.707347467915; Fr = (q/h)/sqrt(g h) = 0.632564613774. All three match the case.json ref values (2.248935 / 1.707347 / 0.632565) to the stated 6-decimal precision (rel err 1.1e-7 / 2.7e-7 / 6.1e-7). (2) In-repo independent sources: benchmarks/DG-SWE-STEADY-BUMP/case.json (m31620, independently re-derived h_crest=1.7073474679150333, head=2.248934760448522) and docs/swe_steady_bump_verification.md (m16025, H=2.248935, h(crest)=1.707347, h_c=1.258129) document the same Goutal & Maurel (1997) / Garcia-Navarro & Vazquez-Cendon (2000) bump case with identical values; tests/test_swe_steady_bump.py asserts head=2.248935, h_crest=1.707347, h_c=1.258129. Sources consistent.",
+  "tamper_check": "PASS. git diff 49c3b469(origin/main)..HEAD touches ONLY benchmark artifacts (benchmarks/DG-SWE-STEADY-BUMP-1D/: case.json, run.py, results.json, verdict.json, report.md, generate_figures.py, 2 figures) plus validation/swe_steady_bump/results.json + fig_steady_bump.png (last-digit numerical differences from re-running the pre-existing validation driver, e.g. defect_hu N=100 P2 1.999e-4 unchanged in magnitude). ZERO changes to tensordg/ (solver) or tests/. case.json ref values (2.248935/1.707347/0.632565) and tolerance (rel_tol=0.02) match the task spec verbatim and are unchanged vs the pre-existing DG-SWE-STEADY-BUMP benchmark. run.py reads refs from its own constants (matching case.json) and computes the verdict from live run output (no hardcoded got). The rerun in this worktree reproduces m32226's got values to round-off (head/h_crest/froude identical to 12 digits; defect_hu 1.999467e-4 vs 1.999467e-4). No tampering found.",
+  "consistency_with_m32226": {
+    "head": "m32226 got 2.248935 vs my rerun 2.248934760448522 (identical to 6 dp; m32226 rounded)",
+    "h_crest": "m32226 got 1.707356 vs my rerun 1.7073558198200054 (identical to 6 dp)",
+    "froude": "m32226 got 0.632560 vs my rerun 0.6325599722876281 (identical to 6 dp)",
+    "defect_hu": "m32226 got 1.999467e-04 vs my rerun 1.999467e-04 (identical)"
+  },
+  "evidence": [
+    "runs/m32231/indep_ref_check.py (independent plain-math re-derivation of the three reference values, no tensordg import)",
+    "runs/m32231/indep_ref_check.out (output: H=2.248934760449, h_crest=1.707347467915, Fr=0.632564613774, all match ref to 6 dp)",
+    "benchmarks/DG-SWE-STEADY-BUMP-1D/results.json (rerun output, written by run.py from live computation)",
+    "benchmarks/DG-SWE-STEADY-BUMP-1D/verdict.json (m32226 original verdict, PASS)",
+    "benchmarks/DG-SWE-STEADY-BUMP/case.json (m31620, in-repo independent source with same ref values)",
+    "docs/swe_steady_bump_verification.md (m16025, in-repo independent source with same ref values)",
+    "tests/test_swe_steady_bump.py (8 passed, asserts head=2.248935, h_crest=1.707347, h_c=1.258129)",
+    "validation/swe_steady_bump/results.json (end-to-end time-marched L2 error of h: 2.2e-4 at N=100 P1, 0.022%, also < 2% tolerance)"
+  ],
+  "pre_work_checks": "knowledge_base / negative_knowledge_ledger / oss_solutions: in-repo knowledge base (tensordg/knowledge/kbm) is a demo sample with no SWE-bump entries; no same-domain negative knowledge found in this worktree. The pre-existing DG-SWE-STEADY-BUMP benchmark (m31620) and m16025 docs serve as the in-repo independent reference sources (see ref_check).",
+  "notes": "The benchmark's tolerance (rel_tol=0.02 on 'relative L2 error of h(x) vs the exact subcritical depth profile') is evaluated via the semi-discrete steady-state defect (defect_hu=1.999e-4, the drift rate of the discrete operator on the exact solution) as a proxy. This is a conservative interpretation: the end-to-end time-marched L2 error of h(x) from the exact state (validation/swe_steady_bump/results.json, N=100 P1) is 2.2e-4 (0.022%), also well below 2%. Both the proxy and the direct measure pass. The h_crest value in rerun_got (1.707356) is the value at the nearest grid point of the 1000-point linspace (x=10.010), not exactly x=10; the exact crest value is 1.707347467915 (rel err 2.7e-7 vs ref), consistent with the m31620 benchmark."
+}
