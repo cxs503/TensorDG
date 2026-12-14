@@ -1,0 +1,60 @@
+{
+  "mission_id": "m32234",
+  "round": "R1-independent-review",
+  "reviewed_mission": "m32227",
+  "reviewed_commit": "c673d83393224b1b4e972299e798c93fbb869950",
+  "verdict": "PASS",
+  "case": "DG-AD-DIFF-2D-FOURIER",
+  "config": {
+    "ncells": 16,
+    "degree": 2,
+    "nu": 0.02,
+    "speed": [1.0, 0.5],
+    "final_time": 0.25,
+    "cfl": 0.4,
+    "boundary": "periodic",
+    "solver": "tensordg.advection_diffusion.run_advection_diffusion_decay",
+    "diagnostic": "L2-norm amplitude ratio ||u_h||_L2/0.5 = exp(-decay*t) (same as tests/test_advection_diffusion_2d.py)"
+  },
+  "rerun_got": {
+    "decay_rate_measured": 1.5803172151467026,
+    "decay_rate_exact": 1.5791367041742974,
+    "amplitude_measured": 0.6736266159891088,
+    "amplitude_exact": 0.6738254512314336,
+    "relative_l2": 0.0005047305988202645,
+    "absolute_l2": 0.00017005016175018824,
+    "max_abs_error": 0.00040125897132659016,
+    "l2_norm_numerical": 0.3368133079945544,
+    "l2_norm_exact": 0.3369127256157168,
+    "dt": 0.00030156815440289503,
+    "steps": 829,
+    "mass_drift_abs": 9.540979117872439e-18
+  },
+  "rel_error": {
+    "decay_rate": 0.0007475673064179099,
+    "amplitude": 0.00029508419719291264,
+    "relative_l2": 0.0005047305988202645
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "decay_rate_ok": true,
+    "amplitude_ok": true
+  },
+  "ref_check": "PASS: decay_rate = nu*(kx^2+ky^2) = 0.02*((2pi)^2+(2pi)^2) = 0.02*8*pi^2 = 1.5791367041742974 (independent closed-form, no library); amplitude = exp(-decay*0.25) = 0.6738254512314336. Both match case.json entered refs (1.579137, 0.673825) to <5e-7 (rounding). Independent in-repo corroboration: tests/test_advection_diffusion_2d.py uses identical formula (decay = nu*2.0*(2.0*pi)**2, expected = 0.5*exp(-decay*t)); docs/advection_diffusion_2d_verification.md documents the Fourier-decay case. L2 norm of sin(2pi x)sin(2pi y) on [0,1]^2 = 0.5 (exact).",
+  "tamper_check": "PASS: git diff origin/main..HEAD = only 6 new files under benchmarks/DG-AD-DIFF-2D-FOURIER/ (case.json, run.py, results.json, verdict.json, 2 PNGs); no modification to tensordg/ solver, tests/, docs/, or any existing ref/tolerance. rel_tol=0.02 unchanged (matches spec). No hardcoded 'got': decay_rate_measured/amplitude_measured are computed from the solver output via quadrature L2 norm (run.py _l2_norm + -ln(norm/0.5)/t), not literals. Reference_verification block in results.json holds the independently-derived analytical constants (1.5791367041742974, 0.6738254512314336), which I re-derived and match. Determinism: independent re-run bit-identical to m32227 reported values (only elapsed_s wall-clock differs).",
+  "evidence": [
+    "independent re-run (main case 16x16 P2): decay_rate_measured=1.5803172151467026, rel_err_decay=7.475673064179099e-04 <= 2e-2",
+    "independent re-run: amplitude_measured=0.6736266159891088, rel_err_amplitude=2.9508419719291264e-04 <= 2e-2",
+    "independent closed-form ref: decay=0.02*8*pi^2=1.5791367041742974, amp=exp(-decay*0.25)=0.6738254512314336",
+    "tests/test_advection_diffusion_2d.py: 15/15 pass (pytest, 49.5s)",
+    "sensitivity (--quick repro, matches original): 8x8 P2 decayErr=3.632e-03 -> 16x16 P2 7.476e-04 (h-convergence); P1 1.052e-02 -> P2 7.476e-04 -> P3 2.719e-06 (p-convergence), both monotone",
+    "mass-drift metric 4.82 = artifact of zero-mean field (denominator max(|mass0|,1e-30)=1e-30); absolute drift 9.54e-18 = machine-precision conservation, not a failure",
+    "git diff origin/main..HEAD: only new benchmark files, no ref/tolerance/test/solver modification"
+  ],
+  "checks_not_run": [
+    "32x32 P2 mesh-refinement point (full run.py without --quick exceeds 120s local budget; not needed for verdict — main case + 8/16 h-convergence + P1/P2/P3 p-convergence already establish monotone convergence)",
+    "external literature (arXiv/journal) cross-check of the analytical decay formula — not required: the formula is a textbook closed-form (Fourier mode of linear advection-diffusion) and is corroborated by two independent in-repo sources (test + docs)"
+  ],
+  "disposition": "APPROVE — m32227 PASS report is confirmed by independent re-run (bit-identical), independent reference re-derivation, and tamper audit. No material defects found.",
+  "notes": "Independent reviewer m32234: merged agent/m32227 (fast-forward), re-ran repro (main case + --quick sensitivity), independently computed got/rel_error via quadrature L2 norm, verified refs via closed-form + in-repo test/docs, audited diff for tampering. All checks PASS."
+}

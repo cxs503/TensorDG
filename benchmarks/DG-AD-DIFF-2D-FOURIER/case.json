@@ -1,0 +1,38 @@
+{
+  "code": "DG-AD-DIFF-2D-FOURIER",
+  "title": "2D periodic advection-diffusion of a single Fourier mode: SIPG diffusion-operator decay-rate check",
+  "physics": "Periodic 2D advection-diffusion u_t + a.grad(u) = nu lap(u) with u0 = sin(2 pi x) sin(2 pi y); the exact solution is u = exp(-nu (kx^2+ky^2) t) sin(kx (x-a_x t)) sin(ky (y-a_y t)). The exponential decay rate nu (kx^2+ky^2) is a direct check of the SIPG diffusion operator (penalty sigma = P (p+1)^2).",
+  "params": {
+    "cfl": 0.4,
+    "degree": 2,
+    "domain": "[0,1]^2 periodic",
+    "ncells": 16,
+    "solver": "tensordg.advection_diffusion.run_advection_diffusion_decay",
+    "velocity": "a = (1.0, 0.5) (constant)",
+    "final_time": 0.25,
+    "diffusivity": "nu = 0.02",
+    "initial_condition": "u0 = sin(2 pi x) sin(2 pi y)"
+  },
+  "ref": [
+    {
+      "unit": "1/s",
+      "value": 1.579137,
+      "source": "analytical solution of u_t + a.grad(u) = nu lap(u) with u0 = sin(2 pi x) sin(2 pi y); kx=ky=2 pi, nu=0.02",
+      "locator": "decay rate = 0.02 * ((2 pi)^2 + (2 pi)^2) = 0.02 * 2 * (2 pi)^2",
+      "quantity": "exponential decay rate nu*(kx^2+ky^2) of the Fourier mode amplitude"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.673825,
+      "source": "analytical solution of u_t + a.grad(u) = nu lap(u) with u0 = sin(2 pi x) sin(2 pi y)",
+      "locator": "exp(-nu (kx^2+ky^2) t) at t=0.25",
+      "quantity": "exact amplitude at t=0.25 (exp(-decay_rate * 0.25))"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative error of the measured decay rate vs the exact decay rate"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -c \"import tensordg.advection_diffusion as m, json; print(json.dumps(m.run_advection_diffusion_decay(ncells=16, degree=2, nu=0.02, speed=(1.0,0.5), final_time=0.25, cfl=0.4)))\"",
+  "compute_estimate": "~1 min CPU (16x16 P2, t=0.25, RK4)"
+}
