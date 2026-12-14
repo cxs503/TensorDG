@@ -188,3 +188,31 @@ def test_mesh_builders_reject_bad_input():
         CurvilinearEuler(warped(2, 1), degree=0 - 1)  # negative degree
     with pytest.raises(ValueError):
         CurvilinearEuler(warped(2, 1), degree=1, nquad=1)  # too few quadrature points
+
+# ---------------------------------------------------------------------------
+# Regression: benchmark gate correctness (m32257)
+# ---------------------------------------------------------------------------
+def test_benchmark_hllc_gate_uses_the_correct_antisymmetry():
+    """The benchmark HLLC gate must test ``F(L,R;n) = -F(R,L;-n)``.
+
+    The pre-fix gate summed ``F(L,R;n) + F(R,L;n)`` (same normal), which is
+    *not* the numerical-flux antisymmetry and reported 1.24 instead of 0.
+    """
+    from benchmarks.euler_curved_verification import hllc_checks
+    checks = hllc_checks()
+    assert checks["consistency"] <= 1e-12
+    assert checks["antisymmetry"] <= 1e-12
+
+
+def test_benchmark_free_stream_negative_control_is_aliased_for_every_degree():
+    """The negative control must be genuinely aliased for p=1,2,3.
+
+    ``volume_derivative_degree=p`` is exact for the degree-3 metric terms when
+    ``p == 3`` (geometry degree), so the pre-fix p=3 negative control sat at
+    round-off (delay_ratio ~1) and the gate was vacuous.  ``min(p, g-1)`` keeps
+    the aliasing real for every degree.
+    """
+    from benchmarks.euler_curved_verification import free_stream_study
+    rows = free_stream_study("bench")
+    for row in rows:
+        assert row["delay_ratio"] >= 1e3, (row["degree"], row["delay_ratio"])

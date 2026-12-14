@@ -1,0 +1,241 @@
+{
+  "case": "DG-EULER-CURVED-VORTEX",
+  "mission_id": 32257,
+  "round": 2,
+  "params": {
+    "flux": "HLLC (Toro) in the physical face-normal direction",
+    "domain": "[-5,5]^2 doubly periodic, warped quadrilateral mesh",
+    "solver": "tensordg.euler_curved.CurvilinearEuler + benchmarks/euler_curved_verification.py",
+    "vortex": "isentropic, beta=5, gamma=1.4, translation (u,v)_inf=(1,1)",
+    "degrees": [
+      1,
+      2
+    ],
+    "final_time": 0.5,
+    "box": 10.0,
+    "warp_amplitude": 0.06,
+    "geometry_degree": 3,
+    "cfl": 0.2,
+    "meshes_per_direction": [
+      8,
+      16
+    ]
+  },
+  "ref": {
+    "rho_center_exact": 0.49380732389534654,
+    "rho_center_design_polynomial": 9.928571428571429,
+    "order_threshold_p1": 1.5,
+    "order_threshold_p2": 2.5,
+    "rel_l2_error_cap": 0.05,
+    "warped_straight_ratio_band": [
+      0.3,
+      3.0
+    ]
+  },
+  "got": {
+    "rho_center_exact_t05": 0.49380732389534654,
+    "rho_center_numeric_p1_16x16": 0.5508640661494263,
+    "rho_center_numeric_p2_16x16": 0.49895188869293966,
+    "observed_order_p1_t05": 1.644962159933974,
+    "observed_order_p2_t05": 2.88988403540492,
+    "rel_l2_error_p1_16x16_t05": 0.01260285879007655,
+    "rel_l2_error_p2_16x16_t05": 0.0015439912778573124,
+    "warped_straight_ratio_p1": 1.6790127447073608,
+    "warped_straight_ratio_p2": 2.0565631277244387
+  },
+  "rel_error": {
+    "rho_center_p1": 0.11554454438624708,
+    "rho_center_p2": 0.010418162203449655,
+    "rel_l2_error_p1_vs_cap": 0.252057175801531,
+    "rel_l2_error_p2_vs_cap": 0.03087982555714625
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error of the conserved state vs the isentropic vortex exact solution at t=0.5"
+  },
+  "checks": {
+    "order_p1": true,
+    "order_p2": true,
+    "rel_l2_p1": true,
+    "rel_l2_p2": true,
+    "G3_ratio_p1": true,
+    "G3_ratio_p2": true,
+    "G1_free_stream": true,
+    "G1n_negative_control": true,
+    "G4_conservation": true,
+    "G5_hllc_consistency": true,
+    "G5_hllc_antisymmetry": true
+  },
+  "free_stream": [
+    {
+      "degree": 1,
+      "control": 1.7060680265690354e-15,
+      "drift": 8.695932551368938e-16,
+      "metric_identity": 9.490672137069112e-15,
+      "negative_control": 0.01645936153989742,
+      "delay_ratio": 9647541178646.781,
+      "dt": 0.025066920850071832
+    },
+    {
+      "degree": 2,
+      "control": 1.6369167262013486e-15,
+      "drift": 7.479443652698337e-16,
+      "metric_identity": 1.5432100042289676e-14,
+      "negative_control": 0.005745497614710286,
+      "delay_ratio": 3509951070048.24,
+      "dt": 0.01501731761396697
+    },
+    {
+      "degree": 3,
+      "control": 4.042077739452454e-15,
+      "drift": 1.4889511234910728e-15,
+      "metric_identity": 1.984241763952621e-14,
+      "negative_control": 0.0062988732791164,
+      "delay_ratio": 1558325614976.83,
+      "dt": 0.010716851875867708
+    }
+  ],
+  "conservation": {
+    "steps": 127,
+    "dt": 0.003937007874015748,
+    "relative_drift": 4.781478291825866e-15
+  },
+  "hllc": {
+    "consistency": 0.0,
+    "antisymmetry": 0.0
+  },
+  "t05": {
+    "1": {
+      "warped": {
+        "runs": {
+          "8": {
+            "error": {
+              "rho": 0.017318056508995892,
+              "u": 0.038290568003893806,
+              "v": 0.03941413702187303,
+              "p": 0.0265113413195102,
+              "worst": 0.03941413702187303
+            },
+            "dt": 0.003937007874015748,
+            "steps": 127,
+            "rho_center": 0.6519309631711719
+          },
+          "16": {
+            "error": {
+              "rho": 0.005213267611882011,
+              "u": 0.01260285879007655,
+              "v": 0.012585447265592613,
+              "p": 0.007962932405685498,
+              "worst": 0.01260285879007655
+            },
+            "dt": 0.0019011406844106464,
+            "steps": 263,
+            "rho_center": 0.5508640661494263
+          }
+        },
+        "observed_order": 1.644962159933974,
+        "worst_error_16x16": 0.01260285879007655,
+        "rho_center_16x16": 0.5508640661494263
+      },
+      "straight": {
+        "runs": {
+          "8": {
+            "error": {
+              "rho": 0.012839596428110629,
+              "u": 0.02501478910812566,
+              "v": 0.024702751729308352,
+              "p": 0.01891654313732546,
+              "worst": 0.02501478910812566
+            },
+            "dt": 0.00625,
+            "steps": 80,
+            "rho_center": 0.584375421087442
+          },
+          "16": {
+            "error": {
+              "rho": 0.0033153791375111,
+              "u": 0.007506112642565518,
+              "v": 0.0074947741228733955,
+              "p": 0.004968214551086645,
+              "worst": 0.007506112642565518
+            },
+            "dt": 0.003067484662576687,
+            "steps": 163,
+            "rho_center": 0.5255945347775159
+          }
+        },
+        "observed_order": 1.7366434437665073,
+        "worst_error_16x16": 0.007506112642565518,
+        "rho_center_16x16": 0.5255945347775159
+      },
+      "warped_straight_ratio_16x16": 1.6790127447073608
+    },
+    "2": {
+      "warped": {
+        "runs": {
+          "8": {
+            "error": {
+              "rho": 0.004568337314542048,
+              "u": 0.011444231155441771,
+              "v": 0.011413233141142606,
+              "p": 0.007394059201767997,
+              "worst": 0.011444231155441771
+            },
+            "dt": 0.002336448598130841,
+            "steps": 214,
+            "rho_center": 0.5337650562434871
+          },
+          "16": {
+            "error": {
+              "rho": 0.0007527052520325158,
+              "u": 0.001528271126515361,
+              "v": 0.0015439912778573124,
+              "p": 0.0011269750269896964,
+              "worst": 0.0015439912778573124
+            },
+            "dt": 0.0011627906976744186,
+            "steps": 430,
+            "rho_center": 0.49895188869293966
+          }
+        },
+        "observed_order": 2.88988403540492,
+        "worst_error_16x16": 0.0015439912778573124,
+        "rho_center_16x16": 0.49895188869293966
+      },
+      "straight": {
+        "runs": {
+          "8": {
+            "error": {
+              "rho": 0.002023829026389024,
+              "u": 0.005540216586574588,
+              "v": 0.005605622339065836,
+              "p": 0.0028396697031443773,
+              "worst": 0.005605622339065836
+            },
+            "dt": 0.0037313432835820895,
+            "steps": 134,
+            "rho_center": 0.5042681195160829
+          },
+          "16": {
+            "error": {
+              "rho": 0.0003554580425828785,
+              "u": 0.0007507628903012179,
+              "v": 0.0007495902391801861,
+              "p": 0.000511947006370962,
+              "worst": 0.0007507628903012179
+            },
+            "dt": 0.0018656716417910447,
+            "steps": 268,
+            "rho_center": 0.49372432968714297
+          }
+        },
+        "observed_order": 2.9004453050557424,
+        "worst_error_16x16": 0.0007507628903012179,
+        "rho_center_16x16": 0.49372432968714297
+      },
+      "warped_straight_ratio_16x16": 2.0565631277244387
+    }
+  },
+  "wall_seconds": 156.05206775665283,
+  "verdict": "PASS"
+}

@@ -1,0 +1,48 @@
+{
+  "code": "DG-EULER-CURVED-VORTEX",
+  "title": "2D isentropic vortex on a warped (curvilinear) mesh: general-mesh DG accuracy + free-stream preservation",
+  "mission_id": 32257,
+  "round": 2,
+  "physics": "Smooth isentropic vortex (beta=5, gamma=1.4) advected on a doubly-periodic WARPED (curvilinear) quadrilateral mesh via the strong-form curvilinear DG operator with HLLC interface flux. Tests the Cockburn-Shu general-mesh claim: (G1) free-stream preservation on the warped mesh at round-off, (G2) design-order accuracy (observed order >= p+1/2), (G3) warped/straight error equivalence (ratio in [0.3,3]), (G4) conservation (mass/momentum/energy drift <= 1e-10).",
+  "params": {
+    "flux": "HLLC (Toro) in the physical face-normal direction",
+    "domain": "[-5,5]^2 doubly periodic, warped quadrilateral mesh",
+    "solver": "tensordg.euler_curved.CurvilinearEuler + benchmarks/euler_curved_verification.py",
+    "vortex": "isentropic, beta=5, gamma=1.4, translation (u,v)_inf=(1,1)",
+    "degrees": [
+      1,
+      2
+    ],
+    "final_time": 0.5,
+    "box": 10.0,
+    "warp_amplitude": 0.06,
+    "geometry_degree": 3,
+    "cfl": 0.2,
+    "meshes_per_direction": [
+      8,
+      16
+    ]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 9.928571,
+      "source": "isentropic vortex exact solution rho = 1 + (beta^2/(2 gamma)) (1-r^2)^2 (standard DG verification case, e.g. Cockburn & Shu 1998, JCP 141, 199-224)",
+      "locator": "beta=5, gamma=1.4, r=0 (vortex center); rho = 1 + 25/(2*1.4)",
+      "quantity": "isentropic vortex exact density rho at the vortex center (r=0)"
+    },
+    {
+      "unit": "dimensionless (order, for p=1)",
+      "value": 1.5,
+      "source": "Cockburn & Shu 1998, JCP 141, 199-224 (design-order tolerance for P^p DG: observed order >= p + 1/2)",
+      "locator": "p=1 -> order >= 1.5; p=2 -> order >= 2.5",
+      "quantity": "observed L2 convergence order on the warped mesh (must be >= p + 1/2)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error of the conserved state vs the isentropic vortex exact solution at t=0.5"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-CURVED-VORTEX/run.py",
+  "compute_estimate": "~15 min CPU (p=1,2 warped + straight, free-stream + conservation; or cluster_queue)"
+}
