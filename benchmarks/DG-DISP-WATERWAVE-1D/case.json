@@ -1,0 +1,21 @@
+{
+  "code": "DG-DISP-WATERWAVE-1D",
+  "title": "1D linear dispersive water-wave: Airy dispersion-relation verification",
+  "physics": "Linear dispersive surface-elevation equation eta_tt = -g K eta with exact Airy dispersion symbol K^ = k tanh(k h)",
+  "params": {
+    "depth": 1.0,
+    "model": "airy",
+    "domain": "periodic, single Fourier mode k=1 rad/m",
+    "solver": "tensordg.dispersive",
+    "gravity": 9.81,
+    "wavenumber": 1.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "relative error of the semi-discrete frequency vs the exact Airy frequency"
+  },
+  "ref": {
+    "omega_exact": 2.733357,
+    "phase_speed": 2.733357
+  }
+}

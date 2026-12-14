@@ -1,0 +1,27 @@
+{
+  "mission_id": "m32228",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "omega_exact": 2.7333566671632985,
+    "phase_speed": 2.7333566671632985
+  },
+  "got": {
+    "omega_got": 2.7333566671632985,
+    "phase_speed_got": 2.7333566671632985
+  },
+  "rel_error": {
+    "omega": 0.0,
+    "phase_speed": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-DISP-WATERWAVE-1D/run.py",
+  "artifacts": [
+    "benchmarks/DG-DISP-WATERWAVE-1D/results.json",
+    "benchmarks/DG-DISP-WATERWAVE-1D/verdict.json",
+    "benchmarks/DG-DISP-WATERWAVE-1D/fig_time_series.png"
+  ],
+  "notes": "Pseudo-spectral DG operator on single Fourier mode k=1.0. Semi-discrete frequency matches Airy exact dispersion to machine precision."
+}
