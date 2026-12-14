@@ -61,6 +61,7 @@ from tensordg.advection_2d_var import (
     gaussian_bump,
     reentrant_vortex,
     rotated_profile,
+    slotted_cylinder,
     solid_body_rotation,
     trig_profile,
 )
@@ -387,3 +388,40 @@ def test_axis_dependent_projection_and_norms_cover_the_domain(axis, record_prope
     disk = solver.l1_error(coeff, profile, t=1, radius=0.3)
     assert disk["masked"] and l1["coverage"] == pytest.approx(1.0)
     assert disk["coverage"] == pytest.approx(math.pi * 0.3**2, abs=0.004)
+
+
+# --------------------------------------------------------------------------- #
+# Zalesak slotted cylinder (discontinuous profile) -- regression m32064
+# --------------------------------------------------------------------------- #
+def _zalesak_ic(x, y, t=0.0):
+    """Zalesak slotted cylinder: unit disk r=0.15 at (0.5,0.75) with a slot."""
+    return slotted_cylinder(x, y, t, center=(0.5, 0.75), radius=0.15,
+                            slot_width=0.05, slot_x_start=0.5)
+
+
+def test_zalesak_slotted_cylinder_stable_one_revolution():
+    """Regression (m32064): the P2 DG solver must stay finite and conserve mass
+    for the *discontinuous* Zalesak slotted cylinder under one full rigid
+    revolution.  The previous round (m32040) produced NaN after ~10 RK4 steps;
+    this gate fails on any non-finite mode or mass drift beyond round-off.
+    """
+    solver = DGAdvection2D(degree=2, ncells=16)
+    coeff0 = solver.project(_zalesak_ic)
+    assert torch.isfinite(coeff0).all()
+    mass0 = solver.mass(coeff0)
+    velocity = solid_body_rotation(omega=2.0 * math.pi, center=(0.5, 0.5))
+    result = solver.solve(coeff0, velocity, final_time=1.0, cfl=0.5)
+    coeff = result["coeff"]
+    # 1) the solution must be finite (the m32040 failure mode)
+    assert torch.isfinite(coeff).all(), "solver produced non-finite modes"
+    # 2) mass must be conserved to round-off (divergence-free, periodic)
+    drift = result["meta"]["mass_drift_rel"]
+    assert drift < 1e-12, drift
+    # 3) the field must stay bounded (no blow-up / runaway oscillation)
+    peak = float(solver.nodal(coeff).abs().max().item())
+    assert peak < 2.0, peak
+    # 4) after one revolution the solution must be close to the initial
+    #    condition on the disk containing the trajectory (self-anchored ref)
+    exact = rotated_profile(_zalesak_ic, 2.0 * math.pi, (0.5, 0.5))
+    l1 = solver.l1_error(coeff, exact, t=1.0, radius=0.45, center=(0.5, 0.5))
+    assert l1["relative_l1"] < 0.5, l1  # coarse 16-cell mesh: bounded, not design-order
