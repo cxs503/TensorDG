@@ -1,0 +1,158 @@
+{
+ "code": "DG-DEFORM-COSINE-HILL-2D",
+ "mission_id": 32225,
+ "round": 1,
+ "solver": "tensordg.advection_diffusion.run_deformational_flow",
+ "torch_version": "2.7.1",
+ "ladder_mode": "default",
+ "wall_seconds": 107.7,
+ "main": {
+  "case": "deformational_flow",
+  "relative_l2": 0.003429466035172095,
+  "absolute_l2": 0.0003785366738393309,
+  "max_abs_error": 0.0059195294556069235,
+  "mass_initial": 0.010509485123201469,
+  "mass_final": 0.010509485123201469,
+  "mass_drift": 0.0,
+  "mesh": [
+   48,
+   48
+  ],
+  "degree": 2,
+  "dt": 0.0020876826722338203,
+  "steps": 479,
+  "final_time": 1.0,
+  "cfl": 0.5,
+  "nu": 0.0,
+  "boundary": "extrapolate",
+  "period": 1.0,
+  "bell_radius": 0.15
+ },
+ "mesh_ladder_P2": {
+  "16": {
+   "case": "deformational_flow",
+   "relative_l2": 0.045037237537012324,
+   "absolute_l2": 0.0049711083127125695,
+   "max_abs_error": 0.05205046305977942,
+   "mass_initial": 0.010509349222105334,
+   "mass_final": 0.010509349222105332,
+   "mass_drift": 1.6506478558424864e-16,
+   "mesh": [
+    16,
+    16
+   ],
+   "degree": 2,
+   "dt": 0.00625,
+   "steps": 160,
+   "final_time": 1.0,
+   "cfl": 0.5,
+   "nu": 0.0,
+   "boundary": "extrapolate",
+   "period": 1.0,
+   "bell_radius": 0.15
+  },
+  "32": {
+   "case": "deformational_flow",
+   "relative_l2": 0.00885703061164983,
+   "absolute_l2": 0.0009776189287127779,
+   "max_abs_error": 0.012832154223094638,
+   "mass_initial": 0.010509482783282897,
+   "mass_final": 0.010509482783282896,
+   "mass_drift": 1.6506268783618705e-16,
+   "mesh": [
+    32,
+    32
+   ],
+   "degree": 2,
+   "dt": 0.003125,
+   "steps": 320,
+   "final_time": 1.0,
+   "cfl": 0.5,
+   "nu": 0.0,
+   "boundary": "extrapolate",
+   "period": 1.0,
+   "bell_radius": 0.15
+  },
+  "48": {
+   "case": "deformational_flow",
+   "relative_l2": 0.003429466035172095,
+   "absolute_l2": 0.0003785366738393309,
+   "max_abs_error": 0.0059195294556069235,
+   "mass_initial": 0.010509485123201469,
+   "mass_final": 0.010509485123201469,
+   "mass_drift": 0.0,
+   "mesh": [
+    48,
+    48
+   ],
+   "degree": 2,
+   "dt": 0.0020876826722338203,
+   "steps": 479,
+   "final_time": 1.0,
+   "cfl": 0.5,
+   "nu": 0.0,
+   "boundary": "extrapolate",
+   "period": 1.0,
+   "bell_radius": 0.15
+  }
+ },
+ "mesh_eoc": [
+  2.34622332887192,
+  1.3688391375731193
+ ],
+ "degree_ladder_48": {
+  "1": {
+   "case": "deformational_flow",
+   "relative_l2": 0.035146251402957,
+   "absolute_l2": 0.003879363426245653,
+   "max_abs_error": 0.04022760794484681,
+   "mass_initial": 0.010509482827881705,
+   "mass_final": 0.010509482827881705,
+   "mass_drift": 0.0,
+   "mesh": [
+    48,
+    48
+   ],
+   "degree": 1,
+   "dt": 0.003472222222222222,
+   "steps": 288,
+   "final_time": 1.0,
+   "cfl": 0.5,
+   "nu": 0.0,
+   "boundary": "extrapolate",
+   "period": 1.0,
+   "bell_radius": 0.15
+  },
+  "2": {
+   "case": "deformational_flow",
+   "relative_l2": 0.003429466035172095,
+   "absolute_l2": 0.0003785366738393309,
+   "max_abs_error": 0.0059195294556069235,
+   "mass_initial": 0.010509485123201469,
+   "mass_final": 0.010509485123201469,
+   "mass_drift": 0.0,
+   "mesh": [
+    48,
+    48
+   ],
+   "degree": 2,
+   "dt": 0.0020876826722338203,
+   "steps": 479,
+   "final_time": 1.0,
+   "cfl": 0.5,
+   "nu": 0.0,
+   "boundary": "extrapolate",
+   "period": 1.0,
+   "bell_radius": 0.15
+  }
+ },
+ "gate": {
+  "quantity": "relative L2 error of u(T) vs u(0) over the domain",
+  "rel_tol": 0.05,
+  "got": 0.003429466035172095,
+  "pass": true,
+  "mass_drift_ref": 0.0,
+  "mass_drift_got": 0.0,
+  "mass_pass": true
+ }
+}

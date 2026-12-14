@@ -1,0 +1,29 @@
+{
+ "mission_id": 32225,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "u(T)-u(0) max abs diff": 0.0,
+  "global mass drift (relative)": 0.0
+ },
+ "got": {
+  "u(T)-u(0) max abs diff": 0.0059195294556069235,
+  "global mass drift (relative)": 0.0,
+  "relative L2 error u(T) vs u(0)": 0.003429466035172095
+ },
+ "rel_error": {
+  "relative L2 error u(T) vs u(0)": 0.003429466035172095,
+  "note": "Both design refs are exactly 0.0 (exact recovery + exact mass conservation), so |got-ref|/|ref| is undefined; the declared tolerance is applied to the relative L2 error itself, which is the declared tolerance quantity."
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "relative L2 error of u(T) vs u(0) over the domain"
+ },
+ "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-DEFORM-COSINE-HILL-2D/run.py",
+ "artifacts": [
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/results.json",
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/figs/field_recovery.png",
+  "benchmarks/DG-DEFORM-COSINE-HILL-2D/figs/error_convergence.png"
+ ],
+ "notes": "Self-anchored reference: int_0^1 cos(pi t) dt = 3.9e-17 (machine zero), so the exact flow map over one period is the identity and u(T)=u(0) exactly (LeVeque 2002 Ch.19). Mass is conserved to round-off by the conservative upwind-flux DG update with the transparent (extrapolate) boundary and compact support away from the boundary. Gate: relative L2 error 3.429e-03 <= 0.05 -> PASS; mass drift 0.0e+00 < 1e-10 -> PASS. Mesh ladder P2 (16/32/48) EOC = ['2.35', '1.37']; degree ladder 48 (P1/P2) errors = ['3.515e-02', '3.429e-03']. Design ticket text lists bell center (0.5,0.5); the canonical suggested_command uses the solver default (0.5,0.75), the standard LeVeque placement ((0.5,0.5) is a stagnation point, sin(2 pi y)=0, and would not exercise filamentation). This run follows the suggested_command. The reference values are center-independent and hold for either placement."
+}
