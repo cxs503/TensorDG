@@ -31,8 +31,8 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 0.0,
-          "defect_hu": 0.012767363254595227,
-          "defect_hu_linf": 0.19638003121867395,
+          "defect_hu": 0.012767363254595472,
+          "defect_hu_linf": 0.1963800312186741,
           "dx": 1.0
         },
         {
@@ -42,8 +42,8 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 0.0,
-          "defect_hu": 0.00665993134708722,
-          "defect_hu_linf": 0.11660108553764444,
+          "defect_hu": 0.006659931347089008,
+          "defect_hu_linf": 0.11660108553764406,
           "dx": 0.5
         },
         {
@@ -53,8 +53,8 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 0.0,
-          "defect_hu": 0.0033631281112604778,
-          "defect_hu_linf": 0.061923741202034525,
+          "defect_hu": 0.0033631281112604158,
+          "defect_hu_linf": 0.061923741202034595,
           "dx": 0.25
         },
         {
@@ -63,9 +63,9 @@
           "well_balanced": true,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 2.972632307246462e-15,
-          "defect_hu": 0.001685684368118982,
-          "defect_hu_linf": 0.03175163795277286,
+          "defect_h": 3.676236196135622e-15,
+          "defect_hu": 0.0016856843681191222,
+          "defect_hu_linf": 0.03175163795260258,
           "dx": 0.125
         },
         {
@@ -75,16 +75,16 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 4.559858641258655e-15,
-          "defect_hu": 0.0008433564535680743,
-          "defect_hu_linf": 0.01605945568316692,
+          "defect_hu": 0.0008433564535674961,
+          "defect_hu_linf": 0.01605945568282602,
           "dx": 0.0625
         }
       ],
       "orders": [
-        0.9388813964061433,
-        0.9857035692347088,
-        0.9964693086976686,
-        0.9991199920624279
+        0.9388813964057837,
+        0.9857035692351226,
+        0.9964693086975218,
+        0.9991199920635371
       ]
     },
     {
@@ -98,8 +98,8 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 3.095528189021267e-15,
-          "defect_hu": 0.003194117925039059,
-          "defect_hu_linf": 0.03723619027491347,
+          "defect_hu": 0.0031941179250386093,
+          "defect_hu_linf": 0.03723619027487818,
           "dx": 1.0
         },
         {
@@ -109,8 +109,8 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 5.613564500706302e-15,
-          "defect_hu": 0.0007983801197073377,
-          "defect_hu_linf": 0.010718751570223888,
+          "defect_hu": 0.0007983801197060327,
+          "defect_hu_linf": 0.010718751570223919,
           "dx": 0.5
         },
         {
@@ -120,8 +120,8 @@
           "hydrostatic": true,
           "exact_slope": true,
           "defect_h": 1.1583383280485253e-14,
-          "defect_hu": 0.0001999466786220736,
-          "defect_hu_linf": 0.002805144713748067,
+          "defect_hu": 0.0001999466786246921,
+          "defect_hu_linf": 0.0028051447138191824,
           "dx": 0.25
         },
         {
@@ -130,9 +130,9 @@
           "well_balanced": true,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 2.3250857111461886e-14,
-          "defect_hu": 5.000894699499181e-05,
-          "defect_hu_linf": 0.0007069973346353174,
+          "defect_h": 2.341238135709349e-14,
+          "defect_hu": 5.000894699550247e-05,
+          "defect_hu_linf": 0.0007069973346354915,
           "dx": 0.125
         },
         {
@@ -141,17 +141,17 @@
           "well_balanced": true,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 5.050458466249188e-14,
-          "defect_hu": 1.250363392640665e-05,
-          "defect_hu_linf": 0.00017691016193257793,
+          "defect_h": 5.008860427593689e-14,
+          "defect_hu": 1.250363392878843e-05,
+          "defect_hu_linf": 0.00017691016193260652,
           "dx": 0.0625
         }
       ],
       "orders": [
-        2.0002698752283585,
-        1.9974604806011635,
-        1.9993571836688295,
-        1.9998387817558743
+        2.0002698752305133,
+        1.997460480579912,
+        1.999357183672991,
+        1.9998387814957916
       ]
     },
     {
@@ -164,9 +164,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.010928081067605197,
-          "defect_hu": 0.0637375127453602,
-          "defect_hu_linf": 0.7945868836376156,
+          "defect_h": 0.010928081067605533,
+          "defect_hu": 0.06373751274535978,
+          "defect_hu_linf": 0.7945868836376263,
           "dx": 1.0
         },
         {
@@ -175,9 +175,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.0034973200820737223,
-          "defect_hu": 0.03338464309749705,
-          "defect_hu_linf": 0.4117191857516897,
+          "defect_h": 0.0034973200820733992,
+          "defect_hu": 0.033384643097497335,
+          "defect_hu_linf": 0.4117191857516683,
           "dx": 0.5
         },
         {
@@ -186,9 +186,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.0011614844245686187,
-          "defect_hu": 0.017030684388729445,
-          "defect_hu_linf": 0.20840575284443996,
+          "defect_h": 0.0011614844245683305,
+          "defect_hu": 0.01703068438872951,
+          "defect_hu_linf": 0.2084057528443973,
           "dx": 0.25
         },
         {
@@ -197,9 +197,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.0003975412564494343,
-          "defect_hu": 0.008596033039645469,
-          "defect_hu_linf": 0.10455904315768998,
+          "defect_h": 0.00039754125644842934,
+          "defect_hu": 0.008596033039643958,
+          "defect_hu_linf": 0.10455904315777527,
           "dx": 0.125
         },
         {
@@ -208,17 +208,17 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.00013828436853066485,
-          "defect_hu": 0.004317839450083083,
-          "defect_hu_linf": 0.05232543626666379,
+          "defect_h": 0.0001382843685295183,
+          "defect_hu": 0.004317839450077055,
+          "defect_hu_linf": 0.05232543626632273,
           "dx": 0.0625
         }
       ],
       "orders": [
-        0.9329581043341968,
-        0.9710482052240963,
-        0.986393478765702,
-        0.9933614271770503
+        0.932958104334175,
+        0.9710482052241031,
+        0.9863934787659612,
+        0.9933614271788107
       ]
     },
     {
@@ -231,9 +231,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.0010679034009915662,
-          "defect_hu": 0.001910220230713029,
-          "defect_hu_linf": 0.02595940495960488,
+          "defect_h": 0.0010679034009927724,
+          "defect_hu": 0.001910220230715156,
+          "defect_hu_linf": 0.02595940495962298,
           "dx": 1.0
         },
         {
@@ -242,9 +242,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 0.00026501239698267147,
-          "defect_hu": 0.0003464203532153242,
-          "defect_hu_linf": 0.004135678549511246,
+          "defect_h": 0.0002650123969825392,
+          "defect_hu": 0.000346420353218011,
+          "defect_hu_linf": 0.0041356785494899295,
           "dx": 0.5
         },
         {
@@ -253,9 +253,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 6.465396810339917e-05,
-          "defect_hu": 7.5655464932365e-05,
-          "defect_hu_linf": 0.0010276720749342882,
+          "defect_h": 6.46539681036656e-05,
+          "defect_hu": 7.56554649301675e-05,
+          "defect_hu_linf": 0.0010276720748490231,
           "dx": 0.25
         },
         {
@@ -264,9 +264,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 1.6022250394376623e-05,
-          "defect_hu": 1.8001566770661727e-05,
-          "defect_hu_linf": 0.00025444768349264235,
+          "defect_h": 1.6022250395824897e-05,
+          "defect_hu": 1.8001566773263433e-05,
+          "defect_hu_linf": 0.00025444768374831284,
           "dx": 0.125
         },
         {
@@ -275,17 +275,17 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": true,
-          "defect_h": 3.996125888833708e-06,
-          "defect_hu": 4.418592684877815e-06,
-          "defect_hu_linf": 6.348973789741669e-05,
+          "defect_h": 3.996125887857107e-06,
+          "defect_hu": 4.4185926797383965e-06,
+          "defect_hu_linf": 6.348973806829389e-05,
           "dx": 0.0625
         }
       ],
       "orders": [
-        2.463143376988444,
-        2.1950074915050592,
-        2.071321821189913,
-        2.0264636256385913
+        2.463143376978861,
+        2.1950074915581532,
+        2.071321820939501,
+        2.0264636275251475
       ]
     },
     {
@@ -298,9 +298,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.010928081067605197,
-          "defect_hu": 0.029266626329322747,
-          "defect_hu_linf": 0.4789012249815482,
+          "defect_h": 0.010928081067605533,
+          "defect_hu": 0.029266626329323833,
+          "defect_hu_linf": 0.47890122498157994,
           "dx": 1.0
         },
         {
@@ -309,9 +309,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.0034973200820737223,
-          "defect_hu": 0.01157363129923302,
-          "defect_hu_linf": 0.25345820742646896,
+          "defect_h": 0.0034973200820733992,
+          "defect_hu": 0.01157363129923392,
+          "defect_hu_linf": 0.2534582074265541,
           "dx": 0.5
         },
         {
@@ -320,9 +320,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.0011614844245686187,
-          "defect_hu": 0.00477442942878883,
-          "defect_hu_linf": 0.12991820506727295,
+          "defect_h": 0.0011614844245683305,
+          "defect_hu": 0.0047744294287880825,
+          "defect_hu_linf": 0.129918205067188,
           "dx": 0.25
         },
         {
@@ -331,9 +331,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.0003975412564494343,
-          "defect_hu": 0.0020724606482438513,
-          "defect_hu_linf": 0.06564629211643702,
+          "defect_h": 0.00039754125644842934,
+          "defect_hu": 0.002072460648241343,
+          "defect_hu_linf": 0.06564629211609556,
           "dx": 0.125
         },
         {
@@ -342,17 +342,17 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.00013828436853066485,
-          "defect_hu": 0.000945538060140228,
-          "defect_hu_linf": 0.03297989366370068,
+          "defect_h": 0.0001382843685295183,
+          "defect_hu": 0.0009455380601456258,
+          "defect_hu_linf": 0.03297989366404191,
           "dx": 0.0625
         }
       ],
       "orders": [
-        1.33841486054856,
-        1.2774413516893837,
-        1.203983625089632,
-        1.1321372718363887
+        1.3384148605485016,
+        1.2774413516897218,
+        1.2039836250911522,
+        1.1321372718264069
       ]
     },
     {
@@ -365,9 +365,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.0010679034009915662,
-          "defect_hu": 0.0019102202307129963,
-          "defect_hu_linf": 0.025959404959604953,
+          "defect_h": 0.0010679034009927724,
+          "defect_hu": 0.0019102202307151156,
+          "defect_hu_linf": 0.025959404959622887,
           "dx": 1.0
         },
         {
@@ -376,9 +376,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 0.00026501239698267147,
-          "defect_hu": 0.0003464203532153488,
-          "defect_hu_linf": 0.00413567854951169,
+          "defect_h": 0.0002650123969825392,
+          "defect_hu": 0.0003464203532180287,
+          "defect_hu_linf": 0.004135678549490374,
           "dx": 0.5
         },
         {
@@ -387,9 +387,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 6.465396810339917e-05,
-          "defect_hu": 7.565546493232205e-05,
-          "defect_hu_linf": 0.001027672074937508,
+          "defect_h": 6.46539681036656e-05,
+          "defect_hu": 7.565546493012141e-05,
+          "defect_hu_linf": 0.0010276720748524926,
           "dx": 0.25
         },
         {
@@ -398,9 +398,9 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 1.6022250394376623e-05,
-          "defect_hu": 1.8001566770654825e-05,
-          "defect_hu_linf": 0.00025444768349483504,
+          "defect_h": 1.6022250395824897e-05,
+          "defect_hu": 1.8001566773251666e-05,
+          "defect_hu_linf": 0.0002544476837507831,
           "dx": 0.125
         },
         {
@@ -409,17 +409,17 @@
           "well_balanced": false,
           "hydrostatic": true,
           "exact_slope": false,
-          "defect_h": 3.996125888833708e-06,
-          "defect_hu": 4.418592684881792e-06,
-          "defect_hu_linf": 6.348973791493046e-05,
+          "defect_h": 3.996125887857107e-06,
+          "defect_hu": 4.418592679744156e-06,
+          "defect_hu_linf": 6.348973808589092e-05,
           "dx": 0.0625
         }
       ],
       "orders": [
-        2.463143376988317,
-        2.1950074915059807,
-        2.071321821189647,
-        2.0264636256367394
+        2.463143376978757,
+        2.195007491559106,
+        2.071321820939565,
+        2.026463627522324
       ]
     }
   ],
@@ -432,31 +432,31 @@
           "time": 1.0,
           "steps": 101,
           "dt_last": 0.0021978588214190964,
-          "rel_l2_h": 0.0008994179798001178,
-          "rel_l2_hu": 7.897581813340919e-05,
-          "hu_relative_spread": 7.97742992232456e-05,
+          "rel_l2_h": 0.0008994179798001089,
+          "rel_l2_hu": 7.897581813321713e-05,
+          "hu_relative_spread": 7.97742992230501e-05,
           "time_reached": 1.0
         },
         {
           "time": 2.0,
           "steps": 201,
-          "dt_last": 0.004382048998704091,
-          "rel_l2_h": 0.0009193942571421713,
-          "rel_l2_hu": 8.577393926120937e-05,
-          "hu_relative_spread": 8.658833308166746e-05,
+          "dt_last": 0.004382048998703647,
+          "rel_l2_h": 0.0009193942571424682,
+          "rel_l2_hu": 8.57739392614353e-05,
+          "hu_relative_spread": 8.658833308190947e-05,
           "time_reached": 2.0
         },
         {
           "time": 4.0,
           "steps": 404,
-          "dt_last": 0.001967995504875919,
-          "rel_l2_h": 0.0009460408773209356,
-          "rel_l2_hu": 0.00010979048100614902,
-          "hu_relative_spread": 0.00011086432619945426,
+          "dt_last": 0.001967995505208986,
+          "rel_l2_h": 0.0009460408773215409,
+          "rel_l2_hu": 0.00010979048100601877,
+          "hu_relative_spread": 0.0001108643261993263,
           "time_reached": 4.0
         }
       ],
-      "predicted_defect": 0.00665993134708722,
+      "predicted_defect": 0.006659931347089008,
       "defect_h": 0.0
     },
     {
@@ -466,32 +466,32 @@
         {
           "time": 1.0,
           "steps": 201,
-          "dt_last": 0.0021997859656089913,
-          "rel_l2_h": 0.00022495638886586085,
-          "rel_l2_hu": 2.1483851844811904e-05,
-          "hu_relative_spread": 2.159158594200989e-05,
+          "dt_last": 0.0021997859656091023,
+          "rel_l2_h": 0.00022495638886594276,
+          "rel_l2_hu": 2.1483851844783243e-05,
+          "hu_relative_spread": 2.15915859419816e-05,
           "time_reached": 1.0
         },
         {
           "time": 2.0,
           "steps": 401,
-          "dt_last": 0.00439573971863938,
-          "rel_l2_h": 0.00022992502886286446,
-          "rel_l2_hu": 2.4006380705039925e-05,
-          "hu_relative_spread": 2.4108978367305967e-05,
+          "dt_last": 0.004395739718639824,
+          "rel_l2_h": 0.00022992502886300337,
+          "rel_l2_hu": 2.400638070525487e-05,
+          "hu_relative_spread": 2.410897836752067e-05,
           "time_reached": 2.0
         },
         {
           "time": 4.0,
           "steps": 806,
-          "dt_last": 0.003303007311510342,
-          "rel_l2_h": 0.00024301117922186013,
-          "rel_l2_hu": 3.055591094368818e-05,
-          "hu_relative_spread": 3.069284261678245e-05,
+          "dt_last": 0.003303007312307482,
+          "rel_l2_h": 0.00024301117922366193,
+          "rel_l2_hu": 3.055591094551716e-05,
+          "hu_relative_spread": 3.069284261864352e-05,
           "time_reached": 4.0
         }
       ],
-      "predicted_defect": 0.0033631281112604778,
+      "predicted_defect": 0.0033631281112604158,
       "defect_h": 0.0
     }
   ]

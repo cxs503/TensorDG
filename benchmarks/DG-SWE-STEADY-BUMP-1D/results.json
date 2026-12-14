@@ -1,0 +1,29 @@
+{
+  "case": "DG-SWE-STEADY-BUMP-1D",
+  "params": {
+    "ncells": 100,
+    "degree": 2,
+    "well_balanced": true
+  },
+  "exact_solution": {
+    "head": 2.248934760448522,
+    "h_crest": 1.7073558198200054,
+    "froude_max": 0.6325599722876281
+  },
+  "defect": {
+    "defect_h": 1.1583383280485253e-14,
+    "defect_hu": 0.0001999466786246921
+  },
+  "reference": {
+    "head": 2.248935,
+    "h_crest": 1.707347,
+    "froude": 0.632565
+  },
+  "errors": {
+    "rel_err_head": 1.0651774184906715e-07,
+    "rel_err_h_crest": 5.1658040254533365e-06,
+    "rel_err_froude": 7.948135562330378e-06
+  },
+  "tolerance": 0.02,
+  "verdict": "PASS"
+}

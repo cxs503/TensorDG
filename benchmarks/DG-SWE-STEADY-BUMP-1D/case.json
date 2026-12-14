@@ -1,0 +1,44 @@
+{
+  "code": "DG-SWE-STEADY-BUMP-1D",
+  "title": "1D steady subcritical shallow-water flow over a parabolic bump (well-balanced moving steady state)",
+  "physics": "Steady subcritical SWE flow over a parabolic bump z_b(x)=0.2(1-((x-10)/2)^2) for 8<=x<=12 with constant discharge q=4.42 m^2/s and downstream depth h(25)=2 m; the Bernoulli head H=z_b+h+q^2/(2 g h^2) is constant and the exact water depth h(x) is the subcritical root of that cubic. Tests the well-balanced property for a MOVING steady state (q!=0), not just a rest state.",
+  "params": {
+    "bed": "z_b(x) = 0.2 (1 - ((x-10)/2)^2) for 8<=x<=12, 0 elsewhere",
+    "degree": 2,
+    "domain": "x in [0, 25] m",
+    "ncells": 100,
+    "solver": "tensordg.swe_steady_bump.bump_steady_state + steady_state_defect",
+    "gravity": "g = 9.81 m/s^2",
+    "discharge": "q = 4.42 m^2/s",
+    "downstream_depth": "h(25) = 2.0 m"
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 2.248935,
+      "source": "Goutal & Maurel 1997 (2nd Workshop on Dam-Break Wave Simulation, EDF HE-43/97/016/B) / Garcia-Navarro & Vazquez-Cendon 2000, Computers & Fluids 29, 951-979",
+      "locator": "bump case, q=4.42 m^2/s, h(25)=2 m, g=9.81 m/s^2; H = 2.0 + 4.42^2/(2*9.81*2.0^2)",
+      "quantity": "Bernoulli head H = z_b + h + q^2/(2 g h^2) (constant over domain)"
+    },
+    {
+      "unit": "m",
+      "value": 1.707347,
+      "source": "Goutal & Maurel 1997 / Garcia-Navarro & Vazquez-Cendon 2000 (subcritical root of h + q^2/(2 g h^2) = H - z_b)",
+      "locator": "x=10 (bump crest), subcritical root",
+      "quantity": "water depth h at the bump crest (x=10, z_b=0.2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.632565,
+      "source": "Goutal & Maurel 1997 / Garcia-Navarro & Vazquez-Cendon 2000 (subcritical regime check)",
+      "locator": "x=10 (bump crest), Fr = u/sqrt(g h), u = q/h",
+      "quantity": "Froude number at the bump crest (must be < 1, subcritical)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of h(x) vs the exact subcritical depth profile"
+  },
+  "suggested_command": "PYTHONPATH=. python3 -c \"import torch, tensordg.swe_steady_bump as m, json; x=torch.linspace(0,25,1000); s=m.bump_steady_state(x); i=(x-10).abs().argmin(); print(json.dumps({'head': s['head'], 'h_crest': float(s['h'][i]), 'froude_max': s['froude_max'], 'regime': s['regime']}))\"",
+  "compute_estimate": "~1 min CPU (steady-state defect on 100 cells, P2)"
+}
