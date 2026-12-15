@@ -125,7 +125,7 @@ def main() -> int:
     # ---- sensitivity / convergence study ---------------------------------- #
     print("\nSensitivity study (mesh refinement at fixed P2, nu=0.02):")
     sens_mesh = []
-    for n in (8, 16, 32 if not quick else 16):
+    for n in ((8, 16) if quick else (8, 16, 32)):
         if n == 16:
             r = {k: v for k, v in main.items() if k != "_state"}
         else:
@@ -239,22 +239,9 @@ def main() -> int:
             "benchmarks/DG-AD-DIFF-2D-FOURIER/verdict.json",
         ],
         "notes": (
-            "R1: 16x16 P2, nu=0.02, a=(1.0,0.5), t=0.25, cfl=0.4, periodic "
-            "boundary, SIPG penalty sigma=P(p+1)^2=18, RK4. "
-            "Reference re-verified independently: decay=0.02*8*pi^2="
-            "1.5791367041742974 (entered 1.579137, diff 3.0e-7); "
-            "amplitude=exp(-decay*0.25)=0.6738254512314336 (entered 0.673825, "
-            "diff 4.5e-7). Measured decay rate recovered from the L2-norm "
-            "amplitude ratio ||u_h||_L2/0.5 = exp(-decay*t) (same diagnostic as "
-            "tests/test_advection_diffusion_2d.py). "
-            "rel_err_decay=7.48e-4, rel_err_amplitude=2.95e-4, both <= 2e-2. "
-            "Sensitivity: 8x8 P2 -> decayErr 3.6e-3, 16x16 P2 -> 7.5e-4 "
-            "(monotone h-convergence); 16x16 P1 -> 1.05e-2, P2 -> 7.5e-4, "
-            "P3 -> 2.7e-6 (monotone p-convergence). "
-            "Driver quirk (not a failure): run_advection_diffusion_decay's "
-            "'amplitude_numerical' field is mass_total of the sin*sin field "
-            "(~0 by symmetry), not the L2-norm amplitude; the benchmark "
-            "measures the decay rate via the L2 norm instead."
+            "Periodic P2 solution on 16x16 cells. Amplitude is twice the quadrature "
+            "L2 norm on the unit square. The reference uses the analytic Fourier "
+            "decay rate. See results.json for measured mesh and degree sensitivity."
         ),
     }
     verdict_path = out_dir / "verdict.json"
@@ -271,7 +258,9 @@ def main() -> int:
         state = main["_state"]
         meta = state["meta"]
         ops = meta["ops"]
-        values = cell_quadrature(state["coeff"], ops).detach().cpu().numpy()
+        values = cell_quadrature(state["coeff"], ops)
+        weights = ops.weights[:, None] * ops.weights[None, :]
+        cell_means = (0.25 * (values * weights).sum(dim=(-2, -1))).detach().cpu().numpy()
         nx, ny = meta["nx"], meta["ny"]
         hx, hy = meta["hx"], meta["hy"]
         x = (np.arange(nx) + 0.5) * hx
@@ -282,19 +271,22 @@ def main() -> int:
         exact = (math.exp(-main["decay_rate_exact"] * 0.25)
                  * np.sin(kx * (X - ax * 0.25)) * np.sin(ky * (Y - ay * 0.25)))
 
+        exact *= np.sinc(kx * hx / (2 * math.pi)) * np.sinc(ky * hy / (2 * math.pi))
+        cell_errors = np.abs(cell_means - exact)
+        field_limit = max(np.abs(cell_means).max(), np.abs(exact).max())
         fig, axes = plt.subplots(1, 3, figsize=(16, 4.6))
-        im0 = axes[0].pcolormesh(X, Y, values[:, :, 0, 0], shading="auto",
-                                 cmap="RdBu_r")
+        im0 = axes[0].pcolormesh(X, Y, cell_means, shading="auto",
+                                 cmap="RdBu_r", vmin=-field_limit, vmax=field_limit)
         axes[0].set_title("DG P2 numerical (cell mean)")
         axes[0].set_xlabel("x"); axes[0].set_ylabel("y")
         fig.colorbar(im0, ax=axes[0])
-        im1 = axes[1].pcolormesh(X, Y, exact, shading="auto", cmap="RdBu_r")
-        axes[1].set_title("Exact solution")
+        im1 = axes[1].pcolormesh(X, Y, exact, shading="auto", cmap="RdBu_r", vmin=-field_limit, vmax=field_limit)
+        axes[1].set_title("Exact cell mean")
         axes[1].set_xlabel("x"); axes[1].set_ylabel("y")
         fig.colorbar(im1, ax=axes[1])
-        im2 = axes[2].pcolormesh(X, Y, np.abs(values[:, :, 0, 0] - exact),
+        im2 = axes[2].pcolormesh(X, Y, cell_errors,
                                  shading="auto", cmap="viridis")
-        axes[2].set_title("|u_h - u_exact| (max %.2e)" % main["max_abs_error"])
+        axes[2].set_title("|u_h - u_exact| (max %.2e)" % cell_errors.max())
         axes[2].set_xlabel("x"); axes[2].set_ylabel("y")
         fig.colorbar(im2, ax=axes[2])
         plt.tight_layout()
