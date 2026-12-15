@@ -1,0 +1,82 @@
+{
+ "code": "DG-EULER-1D-STRONG-SHOCK",
+ "title": "1D Euler strong-shock Riemann problem (Toro test 3, pressure ratio 1e5): exact two-state solution",
+ "physics": "1D compressible Euler (gamma=1.4) with left state (1,0,1000) and right state (1,0,0.01): a left rarefaction fan and a right strong shock (pressure ratio 1e5) pull apart from the diaphragm at x=0.5. The exact Riemann solution (star region rho=0.575, u=19.597, p=460.894) is the recognized reference; this is the strong-shock extreme of the classic Riemann test family, complementing the moderate Sod/Lax and the vacuum (Toro test 2) cases. The L1 norm is the shock-appropriate error metric (the L2 density error is dominated by the localized shock smearing).",
+ "params": {
+  "flux": "HLLC",
+  "left": [
+   1.0,
+   0.0,
+   1000.0
+  ],
+  "mesh": [
+   100,
+   200,
+   400
+  ],
+  "norm": "relative L1 (shock-appropriate; L2 reported for reference)",
+  "gamma": 1.4,
+  "right": [
+   1.0,
+   0.0,
+   0.01
+  ],
+  "degree": [
+   1,
+   2
+  ],
+  "domain": [
+   0.0,
+   1.0
+  ],
+  "diaphragm": 0.5,
+  "reference": "exact Riemann solution (benchmarks/riemann_exact.py, 8-point Gauss cell averages)",
+  "final_time": 0.012,
+  "time_stepping": "SSP-RK3",
+  "cfl": 0.5,
+  "solver": "tensordg.euler_dg_1d.solve_euler_dg_1d (modal DG + HLLC + SSP-RK3, local positivity fallback)"
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.5750622985,
+   "source": "Exact Riemann solution of the 1D Euler equations (Toro 2009, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., §4.5 test 3)",
+   "locator": "riemann_exact.py star_state/sample (exact Newton iteration on the star pressure, 1e-14 tolerance)",
+   "quantity": "star-region density (T=0.012, 0.333<x<0.782)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 19.5974513887,
+   "source": "Exact Riemann solution (Toro 2009 §4.5 test 3)",
+   "locator": "riemann_exact.py star_state (u* = 0.5*(uL+uR) + 0.5*(fR-fL))",
+   "quantity": "star-region velocity (T=0.012)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 460.8937874914,
+   "source": "Exact Riemann solution (Toro 2009 §4.5 test 3)",
+   "locator": "riemann_exact.py star_state (guarded Newton iteration, 60 iters)",
+   "quantity": "star-region pressure (T=0.012)"
+  },
+  {
+   "unit": "dimensionless (x/L)",
+   "value": 0.7822,
+   "source": "Rankine-Hugoniot shock speed S_R = a_R*sqrt((gamma+1)/(2gamma)*(p*/p_R)+(gamma-1)/(2gamma))",
+   "locator": "Toro 2009 §4.5 test 3; riemann_exact.py sample (shock branch)",
+   "quantity": "right shock front position (T=0.012)"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.0,
+   "source": "Conservation law: the DG update with single-valued HLLC flux conserves the conserved quantities exactly (up to round-off), even across the strong shock",
+   "locator": "Cockburn & Shu 1989 (RKDG conservation); tensordg.euler_dg_1d docstring",
+   "quantity": "global mass/momentum/energy drift over the strong-shock transit (relative)"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "relative L1 error of (rho,u,p) vs exact Riemann solution, finest mesh (L1 is the shock-appropriate norm; L2 density is shock-smearing-dominated)"
+ },
+ "suggested_command": "python benchmarks/DG-EULER-1D-STRONG-SHOCK/run.py --mesh 100 200 400 --degree 1 2",
+ "compute_estimate": "~2 min CPU (1D, N=100-400 cells, T=0.012, ~100-400 SSP-RK3 steps; single-threaded float64)"
+}
