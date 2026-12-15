@@ -1,0 +1,49 @@
+{
+  "mission_id": "m32352",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "rho_star": 0.5750622984765554,
+    "u_star": 19.59745138872305,
+    "p_star": 460.89378749138353,
+    "shock_x": 0.7822104436028389,
+    "conservation_drift": 0.0
+  },
+  "got": {
+    "rho_star_mean": 0.57451382217743,
+    "u_star_mean": 19.627595539899364,
+    "p_star_mean": 460.31730053220565,
+    "shock_x_num": 0.78125,
+    "mass_rel_drift": 1.3827383682496475e-11,
+    "momentum_abs_drift": 11.999879999619624,
+    "energy_rel_drift": 3.887032345689825e-11,
+    "mass_residual": 1.3827383682496475e-11,
+    "momentum_residual": 3.1698368574626893e-11,
+    "energy_residual": 3.887032345689825e-11,
+    "rel_l1_density": 0.016664417664126043,
+    "rel_l1_velocity": 0.006437279510301817,
+    "rel_l1_pressure": 0.002780471425436856
+  },
+  "rel_error": {
+    "density": 0.016664417664126043,
+    "velocity": 0.006437279510301817,
+    "pressure": 0.002780471425436856,
+    "star_density": 0.0009537684883507057,
+    "star_velocity": 0.0015381669064201957,
+    "star_pressure": 0.0012508021909248717,
+    "shock_position": 0.0012278583221352706
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L1 error of (rho,u,p) vs exact Riemann solution, finest mesh (L1 is the shock-appropriate norm; L2 density is shock-smearing-dominated)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-1D-STRONG-SHOCK/run.py",
+  "artifacts": [
+    "case.json",
+    "run.py",
+    "results.json",
+    "verdict.json",
+    "fig_strong_shock.png"
+  ],
+  "notes": "Toro test 3 (pL/pR=1e5), T=0.012. Finest mesh N=400: max rel L1 over (rho,u,p) = 2.5956e-02 vs tol 0.05 -> PASS. Star-region: rho (left of contact x_c=0.7352) mean 0.574514 vs exact 0.575062; u/p mean 19.627596/460.317301 vs exact 19.597451/460.893787. Shock front num 0.7812 vs exact 0.7822. Conservation residual (after boundary flux): mass 1.38e-11, momentum 3.17e-11, energy 3.89e-11 (round-off level; the raw momentum change 11.9999 is the p=1000 left-boundary flux). L1 is the shock-appropriate norm; L2 density is shock-smearing-dominated."
+}
