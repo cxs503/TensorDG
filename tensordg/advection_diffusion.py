@@ -638,10 +638,14 @@ def run_advection_diffusion_decay(ncells: int = 16, degree: int = 2,
                 device=device, dtype=dtype)
     metrics = _finish_metrics(out, exact, "advection_diffusion_decay",
                               {"kx": kx, "ky": ky, "decay_rate_exact": decay})
-    # measured decay rate from the numerical amplitude
-    ops = out["metadata"]["ops"]
-    num_mass = mass_total(out["coeff"], out["metadata"]["hx"], out["metadata"]["hy"])
-    metrics["amplitude_numerical"] = num_mass
+    # For this unit-square mode the amplitude is twice the field L2 norm.
+    meta = out["metadata"]
+    ops = meta["ops"]
+    values = cell_quadrature(out["coeff"], ops)
+    weights = ops.weights[:, None] * ops.weights[None, :]
+    metrics["amplitude_numerical"] = float(torch.sqrt(
+        meta["hx"] * meta["hy"] * torch.sum(weights * values.square())
+    ).item())
     if return_state:
         return out, metrics
     return metrics

@@ -126,8 +126,8 @@ def test_advection_diffusion_decay_rate_is_correct():
     """The L2 norm must follow ``exp(-nu (kx^2+ky^2) t)`` to better than 1 %."""
     nu, final_time = 0.02, 0.25
     decay = nu * 2.0 * (2.0 * math.pi) ** 2
-    out = ad.solve(8, 8, 2, final_time, ad.translation_velocity((1.0, 0.5)),
-                   ad.sine_wave(), nu=nu, boundary="periodic", cfl=CFL)
+    out, metrics = ad.run_advection_diffusion_decay(
+        ncells=8, degree=2, nu=nu, final_time=final_time, cfl=CFL, return_state=True)
     meta = out["metadata"]
     ops = meta["ops"]
     values = ad.cell_quadrature(out["coeff"], ops)
@@ -136,6 +136,7 @@ def test_advection_diffusion_decay_rate_is_correct():
                             * torch.sum(w2 * values ** 2)).item())
     # exact L2 norm of sin(2 pi x) sin(2 pi y) exp(-decay t) on the unit square
     expected = 0.5 * math.exp(-decay * final_time)
+    assert abs(metrics["amplitude_numerical"] - 2 * expected) < 0.01 * 2 * expected
     assert abs(norm - expected) / expected < 1e-2, (norm, expected)
 
 
