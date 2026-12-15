@@ -117,6 +117,26 @@ def solve_advection_diffusion_1d(
         ``"downwind"`` exists only as an implementation negative control: it is
         *not* a consistent scheme and must fail the verification gates.
     """
+    centers, system, rhs, metadata = _assemble_1d(
+        ncells, degree, peclet, speed, penalty, left_value, right_value,
+        advection_scheme, device, dtype,
+    )
+    return centers, torch.linalg.solve(system, rhs).reshape(ncells, degree + 1), metadata
+
+
+def _assemble_1d(
+    ncells: int = 32,
+    degree: int = 2,
+    peclet: float = 10.0,
+    speed: float = 1.0,
+    penalty: float = 20.0,
+    left_value: float = 0.0,
+    right_value: float = 1.0,
+    advection_scheme: str = "upwind",
+    device: str = "cpu",
+    dtype: torch.dtype = torch.float64,
+    periodic: bool = False,
+):
     if ncells < 2 or degree not in (1, 2, 3):
         raise ValueError("ncells >= 2 and degree in [1, 2, 3] are required")
     if peclet <= 0.0 or speed == 0.0:
@@ -162,8 +182,8 @@ def solve_advection_diffusion_1d(
     consistency = -torch.outer(jump, average_derivative)
     penalty_face = penalty * modes * modes / h
     diffusion_face = consistency + consistency.T + penalty_face * torch.outer(jump, jump)
-    for cell in range(ncells - 1):
-        idx = torch.cat((dofs(cell), dofs(cell + 1)))
+    for cell in range(ncells if periodic else ncells - 1):
+        idx = torch.cat((dofs(cell), dofs((cell + 1) % ncells)))
         add(idx, idx, diffusion_face)
 
     # ---- advective faces: one single-valued flux per face -------------------
@@ -171,8 +191,8 @@ def solve_advection_diffusion_1d(
     # is the element on the inflow side; the outflow boundary therefore uses the
     # interior trace while the inflow boundary uses the prescribed data.
     upwind = advection_scheme == "upwind"
-    for face in range(ncells + 1):
-        left_cell = face - 1 if face > 0 else None
+    for face in range(ncells if periodic else ncells + 1):
+        left_cell = (face - 1) % ncells if periodic or face > 0 else None
         right_cell = face if face < ncells else None
         src_is_left = (a > 0.0) == upwind
         source = left_cell if src_is_left else right_cell
@@ -190,7 +210,7 @@ def solve_advection_diffusion_1d(
             add(dofs(right_cell), dofs(source), -a * torch.outer(phi_left, trace))
 
     # ---- Dirichlet boundary terms for the diffusive operator (Nitsche) ------
-    for cell, endpoint, derivative_endpoint, outward, value in (
+    for cell, endpoint, derivative_endpoint, outward, value in () if periodic else (
         (0, phi_left, dphi_left, -1.0, left_value),
         (ncells - 1, phi_right, dphi_right, 1.0, right_value),
     ):
@@ -202,15 +222,62 @@ def solve_advection_diffusion_1d(
         # data terms of the Nitsche form: -int (D v' n) g + penalty * int g v
         rhs[idx] += (-derivative + penalty_face * endpoint) * value
 
-    state = torch.linalg.solve(system, rhs)
-    coeff = state.reshape(ncells, modes)
     metadata = {
         "ncells": ncells, "degree": degree, "peclet": peclet, "speed": a,
         "diffusivity": diffusivity, "penalty": penalty, "dofs": ndofs,
         "advection_scheme": advection_scheme, "h": h,
         "device": str(dev),
     }
-    return centers, coeff, metadata
+    return centers, system, rhs, metadata
+
+
+def solve_transient_advection_diffusion_1d(times, initial, *, theta=0.5, rannacher=False,
+                                          periodic=False, **spatial_options):
+    """Advance constant-coefficient transport on the unit interval at output times.
+
+    Use the steady solver's spatial options and positive speed. Initial data
+    are a scalar, a callable of position, or a cell-by-mode coefficient array.
+    Periodic runs couple the two end faces. Otherwise fixed end values apply.
+    """
+    if not 0.5 <= theta <= 1 or (rannacher and theta != 0.5):
+        raise ValueError("theta must be in [0.5, 1]; Rannacher startup requires theta=0.5")
+    if spatial_options.get("speed", 1.0) <= 0:
+        raise ValueError("positive speed is required by the Peclet parametrization")
+    centers, operator, load, meta = _assemble_1d(periodic=periodic, **spatial_options)
+    grid = torch.as_tensor(times, dtype=torch.float64)
+    if grid.ndim != 1 or len(grid) < 2 or not torch.isfinite(grid).all() or not (grid.diff() > 0).all():
+        raise ValueError("times must be finite and strictly increasing")
+    n, degree = meta["ncells"], meta["degree"]
+    orders = 2 * torch.arange(degree + 1, device=centers.device) + 1
+    mass = (centers.new_full((n, 1), 1/n) / orders).reshape(-1)
+    if callable(initial):
+        nodes, weights, phi, *_ = _operators(degree, centers.device, centers.dtype)
+        x = centers[:, None] + nodes / (2*n)
+        values = torch.as_tensor(initial(x), device=x.device, dtype=x.dtype).expand_as(x)
+        coeff = ((values * weights) @ phi) * (0.5 * orders)
+    else:
+        coeff = torch.as_tensor(initial, dtype=centers.dtype, device=centers.device)
+        if coeff.ndim == 0:
+            coeff = coeff * torch.eye(1, degree + 1, device=centers.device,
+                                      dtype=centers.dtype).expand(n, -1)
+    if coeff.shape != (n, degree + 1) or not torch.isfinite(coeff).all():
+        raise ValueError("expected finite initial modal data with shape (ncells, degree+1)")
+    state = coeff.reshape(-1)
+    states = [coeff]
+    factor_scale = None
+    for index, dt in enumerate(grid.diff().tolist()):
+        startup = rannacher and index == 0
+        weight = 1.0 if startup else theta
+        increment = dt/2 if startup else dt
+        scale = weight * increment
+        if scale != factor_scale:
+            lu, pivots = torch.linalg.lu_factor(torch.diag(mass) + scale * operator)
+            factor_scale = scale
+        for _ in range(2 if startup else 1):
+            rhs = mass * state + increment * (load - (1-weight) * (operator @ state))
+            state = torch.linalg.lu_solve(lu, pivots, rhs[:, None]).squeeze(1)
+        states.append(state.reshape_as(coeff))
+    return centers, torch.stack(states), dict(meta, periodic=periodic, theta=theta)
 
 
 def advection_diffusion_error(
