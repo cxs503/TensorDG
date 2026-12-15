@@ -1,0 +1,76 @@
+{
+  "code": "DG-EULER-1D-TORO-TEST-1",
+  "title": "1D Euler modified-Sod Riemann problem (Toro test 1, nonzero left velocity u_L=0.75): exact two-state solution",
+  "mission_id": 32353,
+  "round": 1,
+  "physics": "1D compressible Euler (gamma=1.4), left state (1,0.75,1), right state (0.125,0,0.1). Left rarefaction fan (stronger than classic Sod because the left state moves right at u_L=0.75), a contact discontinuity, and a right shock. Toro's test 1, a distinct member of the classic Riemann test family from the already-passed Sod (test 4).",
+  "params": {
+    "flux": "HLLC",
+    "left": [
+      1.0,
+      0.75,
+      1.0
+    ],
+    "right": [
+      0.125,
+      0.0,
+      0.1
+    ],
+    "mesh": [
+      100,
+      200,
+      400
+    ],
+    "degree": [
+      1,
+      2
+    ],
+    "gamma": 1.4,
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "diaphragm": 0.5,
+    "final_time": 0.25,
+    "time_stepping": "SSP-RK3",
+    "cfl": 0.12,
+    "limiter": null,
+    "reference": "exact Riemann solution (benchmarks/riemann_exact.py, 8-point Gauss cell averages)"
+  },
+  "ref": [
+    {
+      "quantity": "star-region pressure (T=0.25)",
+      "value": 0.466294,
+      "unit": "dimensionless",
+      "source": "Exact Riemann solution of the 1D Euler equations (Toro 2009, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Sec.4.5 test 1)",
+      "locator": "riemann_exact.py star_state (exact Newton iteration)"
+    },
+    {
+      "quantity": "star-region velocity (T=0.25)",
+      "value": 1.360906,
+      "unit": "dimensionless",
+      "source": "Exact Riemann solution (Toro 2009 Sec.4.5 test 1)",
+      "locator": "riemann_exact.py star_state"
+    },
+    {
+      "quantity": "star-region density left of contact (T=0.25)",
+      "value": 0.579867,
+      "unit": "dimensionless",
+      "source": "Exact Riemann solution (Toro 2009 Sec.4.5 test 1)",
+      "locator": "riemann_exact.py sample (rarefaction branch)"
+    },
+    {
+      "quantity": "right shock front position (T=0.25)",
+      "value": 1.038309,
+      "unit": "dimensionless (x/L)",
+      "source": "Rankine-Hugoniot shock speed (exact Riemann solution, corrected)",
+      "locator": "riemann_exact.py wave_structure (shock branch)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of (rho,u,p) vs exact Riemann solution, P1/P2 on finest mesh"
+  },
+  "suggested_command": "python benchmarks/DG-EULER-1D-TORO-TEST-1/run.py --mesh 100 200 400 --degree 1 2",
+  "compute_estimate": "~2 min CPU (1D, N=100-400 cells, T=0.25, ~100-400 SSP-RK3 steps; single-threaded float64)"
+}

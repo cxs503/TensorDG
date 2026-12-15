@@ -1,0 +1,102 @@
+{
+  "mission_id": 32353,
+  "round": 1,
+  "verdict": "PASS",
+  "criterion": "relative L2 error of (rho,u,p) vs exact Riemann solution, P1/P2 on finest mesh",
+  "ref": {
+    "star-region pressure (T=0.25)": {
+      "design": 0.466294,
+      "verified": 0.4662935668398556
+    },
+    "star-region velocity (T=0.25)": {
+      "design": 1.360906,
+      "verified": 1.3609055190925576
+    },
+    "star-region density left of contact (T=0.25)": {
+      "design": 0.579867,
+      "verified": 0.5798666874803241
+    },
+    "right shock front position (T=0.25)": {
+      "design": 0.9,
+      "verified": 1.038308591891225
+    }
+  },
+  "got": {
+    "star_region_point": {
+      "density": 0.5759668578123985,
+      "velocity": 1.3681096714406886,
+      "pressure": 0.4618892990081588
+    },
+    "shock_position": null,
+    "shock_position_note": "exact shock front at x=1.038309 > 1.0 (outside domain at T=0.25)"
+  },
+  "rel_error": {
+    "per_quantity": {
+      "star-region pressure (T=0.25)": {
+        "ref_design": 0.466294,
+        "ref_verified": 0.4662935668398556,
+        "got": 0.4618892990081588,
+        "rel_error": 0.009445268270684606,
+        "pass": true
+      },
+      "star-region velocity (T=0.25)": {
+        "ref_design": 1.360906,
+        "ref_verified": 1.3609055190925576,
+        "got": 1.3681096714406886,
+        "rel_error": 0.0052936462135407215,
+        "pass": true
+      },
+      "star-region density left of contact (T=0.25)": {
+        "ref_design": 0.579867,
+        "ref_verified": 0.5798666874803241,
+        "got": 0.5759668578123985,
+        "rel_error": 0.006725390080384463,
+        "pass": true
+      },
+      "right shock front position (T=0.25)": {
+        "ref_design": 0.9,
+        "ref_verified": 1.038308591891225,
+        "got": null,
+        "rel_error": null,
+        "note": "shock front exited domain [0,1] by T=0.25; not measurable in-domain"
+      }
+    },
+    "l2_finest_mesh": {
+      "P1_N400_density": {
+        "rel_l2": 0.00891595157799651,
+        "pass": true
+      },
+      "P1_N400_velocity": {
+        "rel_l2": 0.005500739320600826,
+        "pass": true
+      },
+      "P1_N400_pressure": {
+        "rel_l2": 0.004031889324855075,
+        "pass": true
+      },
+      "P2_N400_density": {
+        "rel_l2": 0.005139625870518382,
+        "pass": true
+      },
+      "P2_N400_velocity": {
+        "rel_l2": 0.0014476031973711392,
+        "pass": true
+      },
+      "P2_N400_pressure": {
+        "rel_l2": 0.0011849978666516735,
+        "pass": true
+      }
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of (rho,u,p) vs exact Riemann solution, P1/P2 on finest mesh"
+  },
+  "repro_cmd": "python benchmarks/DG-EULER-1D-TORO-TEST-1/run.py --mesh 100 200 400 --degree 1 2",
+  "artifacts": [
+    "results.json",
+    "toro1_profiles.png",
+    "toro1_convergence.png"
+  ],
+  "notes": "Reference verification: in-repo Newton (riemann_exact.py) vs independent bisection agree to 2.22e-16. Design ref 'right shock front position (T=0.25)=0.9' is WRONG: Rankine-Hugoniot shock speed S=2.153234 puts the front at x=1.038309, outside the domain [0,1] (contact at x=0.840226). Corrected value recorded; the quantity is not measurable in-domain, so the predeclared L2 criterion on (rho,u,p) governs the verdict. Solver: tensordg.euler_dg_1d.solve_euler_dg_1d (modal DG x HLLC x SSP-RK3, positivity filter, limiter=None, cfl=0.12)."
+}
