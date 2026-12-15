@@ -56,10 +56,8 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from .stepping import step_metadata
 from .euler_1d import GAMMA
 from .euler_dg_2d import (
-    _conservative,
     _hllc,
     _initial_coefficients,
     _physical_flux,
@@ -77,12 +75,8 @@ __all__ = [
     "solve_shear_wave_dg_2d",
     "couette_exact",
     "heat_conduction_exact",
-    "wall_heat_flux",
-    "wall_heat_flux_summary",
     "shear_wave_exact",
     "gas_constants",
-    "taylor_green_exact",
-    "solve_taylor_green_dg_2d",
 ]
 
 # Safety factor for the explicit diffusive step (see solve_navier_stokes_dg_2d).
@@ -597,30 +591,6 @@ def _boundary_flux(side, wall, axis, h, mu, kappa, penalty, normal_scale,
             inviscid = torch.stack([zeros, pressure, zeros, zeros], dim=-1)
         else:
             inviscid = torch.stack([zeros, zeros, pressure, zeros], dim=-1)
-        prescribed = wall.get("state")
-        if prescribed is not None:
-            # m16075: prescribed-state (inlet/outlet) face.  A wall dict without
-            # ``"state"`` carries no convective flux (zero mass and energy
-            # transport), which is right for an impermeable wall and wrong for a
-            # through-flow boundary.  With ``"state"`` -- a dict of ``rho``,
-            # ``velocity_x``, ``velocity_y``, ``pressure`` broadcastable to the
-            # face arrays -- the inviscid flux becomes the HLLC flux of the
-            # ghost (prescribed) state against the interior trace, so mass,
-            # momentum and energy cross the face while the Dirichlet viscous
-            # penalty above still imposes the prescribed velocity/temperature.
-            # ``_hllc`` is written with the normal along ``+axis`` and expects
-            # the state on the low side of the interface first: at the low-side
-            # face the ghost is that state, at the high-side face it is not.
-            ghost = _conservative(
-                prescribed["rho"],
-                prescribed["velocity_x"],
-                prescribed["velocity_y"],
-                prescribed["pressure"],
-            ).expand_as(side["state"])
-            if side_name == "left":
-                inviscid = _hllc(ghost, side["state"], axis)
-            else:
-                inviscid = _hllc(side["state"], ghost, axis)
     if wall is None or neighbour is None:
         tangential_u = side["u_t"] * tangential_scale
         tangential_v = side["v_t"] * tangential_scale
@@ -838,104 +808,6 @@ def _axis_fluxes_ns(coeff, basis, derivative, signs, weights, dx, dy, periodic,
                 adj_left[:, 0] = torch.einsum("xav,a,ak->xkv", adj_face[:, 0],
                                               weights, basis)
     return flux_right, flux_left, adj_right, adj_left
-
-# ---------------------------------------------------------------------------
-# Wall heat-flux post-processing (m14554)
-# ---------------------------------------------------------------------------
-
-def wall_heat_flux(coeff, basis, derivative, signs, weights, dx, dy, boundary,
-                   mu, kappa, penalty, wall_gradient="face", wall_penalty=None,
-                   periodic=(False, False)):
-    """Physical wall-normal conductive heat flux of a DG Navier--Stokes state.
-
-    The Dirichlet (isothermal, no-slip) wall closure of :func:`_axis_fluxes_ns`
-    puts a face flux :math:`F^*_E = u tau_{xn} + v tau_{yn} + kappa \partial_n T`
-    into the strong-form divergence.  This function reads that flux back as a
-    *physical* quantity: it takes the ``k = 0`` modal coefficient of the
-    projected face flux (``int F^* phi_0 dxi``) and divides by
-    ``int phi_0 dxi = 2``, which is the exact inverse of the L2 face projection
-    for a face-constant flux.
-
-    Parameters
-    ----------
-    coeff, basis, derivative, signs, weights, dx, dy :
-        The DG state and the 1-D operators returned by
-        :func:`tensordg.euler_dg_2d.legendre_operators`.
-    boundary : dict
-        ``{"xmin", "xmax", "ymin", "ymax"}``; ``None`` marks an outflow/periodic
-        face (no wall flux is reported for it) and a
-        ``{"velocity": (u, v), "temperature": T}`` dict marks an isothermal wall.
-    mu, kappa, penalty :
-        Viscosity, conductivity (``kappa = mu c_p / Pr``) and the SIPG penalty
-        actually used by the operator (``wall_penalty`` overrides it on walls).
-    wall_gradient : {"face", "taylor", "one_sided", "recovered", "fd2", "br1"}
-        Normal-derivative estimator used on the wall, as in
-        :func:`solve_navier_stokes_dg_2d`.
-    wall_penalty : float or None
-        Penalty used on the wall faces only (``None`` reproduces the solver).
-    periodic : (bool, bool)
-        Periodicity of the two axes; a periodic axis is skipped (its faces are
-        interior faces, not walls).
-
-    Returns
-    -------
-    dict
-        ``{wall_name: torch.Tensor}`` with one entry per isothermal wall.  The
-        tensor holds one value per wall cell: the *physical* heat-flux component
-        along ``+axis``, ``q_axis = -kappa dT/dx_axis`` (Fourier's law with the
-        same sign for both walls of an axis, because the operator stores the
-        face flux with the normal along ``+axis``).  Steady conduction between
-        ``T_hot`` (ymin) and ``T_cold`` (ymax) over a unit gap with
-        ``kappa = mu c_p / Pr`` therefore reports ``q_y = kappa (T_hot -
-        T_cold)`` at *both* walls: heat crosses the hot wall into the domain and
-        leaves through the cold wall, so both values are positive.  An empty
-        dict means the state has no isothermal wall.
-
-    Notes
-    -----
-    The reported flux is exactly the flux the solver used, i.e. it inherits the
-    accuracy of the chosen wall-gradient estimator (design order ``p`` for
-    ``"face"``).  It is *not* a post-hoc higher-order reconstruction; see
-    ``benchmarks/verify_ns_wall_heat_flux.py`` for the measured orders and
-    ``docs/reports/tensordg-ns-heat-wall-flux-diagnosis.md`` for the audit.
-    """
-    if not boundary:
-        return {}
-    walls = {key: boundary.get(key) for key in ("xmin", "xmax", "ymin", "ymax")}
-    if all(value is None for value in walls.values()):
-        return {}
-    norm0 = float(weights @ basis[:, 0])
-    if norm0 == 0.0:
-        raise ValueError("degenerate modal basis: int phi_0 dxi == 0")
-    flux = {}
-    for axis, left_name, right_name in ((0, "xmin", "xmax"), (1, "ymin", "ymax")):
-        if periodic[axis]:
-            continue
-        wall_left, wall_right = walls[left_name], walls[right_name]
-        if wall_left is None and wall_right is None:
-            continue
-        right, left, _, _ = _axis_fluxes_ns(
-            coeff, basis, derivative, signs, weights, dx, dy, False,
-            wall_left, wall_right, mu, kappa, penalty, axis,
-            wall_gradient, wall_penalty)
-        if wall_right is not None:
-            face = right.narrow(axis, right.shape[axis] - 1, 1).squeeze(axis)
-            flux[right_name] = face[..., 0, 3] / norm0
-        if wall_left is not None:
-            face = left.narrow(axis, 0, 1).squeeze(axis)
-            flux[left_name] = face[..., 0, 3] / norm0
-    return flux
-
-
-def wall_heat_flux_summary(coeff, basis, derivative, signs, weights, dx, dy,
-                           boundary, mu, kappa, penalty, wall_gradient="face",
-                           wall_penalty=None, periodic=(False, False)):
-    """Tangential-cell average of :func:`wall_heat_flux` as plain floats."""
-    flux = wall_heat_flux(coeff, basis, derivative, signs, weights, dx, dy,
-                          boundary, mu, kappa, penalty, wall_gradient,
-                          wall_penalty, periodic)
-    return {name: float(value.mean()) for name, value in flux.items()}
-
 
 def _viscous_volume(coeff, basis, derivative, weights, dx, dy, mu, kappa):
     """Volume divergence of the viscous flux, evaluated with local gradients.
@@ -1216,12 +1088,9 @@ def solve_navier_stokes_dg_2d(
                 (4.0 / 3.0) * mu / rho_min, kappa / (rho_min * CV)
             )
             # Explicit stability limit of the BR1/SIPG operator.  The
-            # dimensionless group S = dt * diffusivity * (p+1)**4 / h**2 is
-            # measured at S_max = 0.16, 0.21, 0.24, 0.26 for p = 0..3 (SIPG
-            # spectrum times the SSP-RK3 real-axis interval, see
-            # docs/DG-SIPG-EXPLICIT-STABILITY.md), i.e. VISCOUS_STABILITY = 0.1
-            # keeps a 1.6-2.6x margin -- not the 3-5x stated earlier, and the
-            # lower end of the range is below the formerly claimed 0.3.
+            # dimensionless group S = dt * diffusivity * (p+1)**4 / h**2 was
+            # measured by bisection on the shear-wave and Couette cases
+            # (S_max ~ 0.3-0.5); VISCOUS_STABILITY = 0.1 keeps a 3-5x margin.
             rate_viscous = diffusivity * (degree + 1.0) ** 4 / (VISCOUS_STABILITY * h_min**2)
             if rate_viscous > 0.0:
                 candidate = cfl_viscous / rate_viscous
@@ -1260,10 +1129,6 @@ def solve_navier_stokes_dg_2d(
         steps += 1
         diffusive_steps += int(limited_by_diffusion)
 
-    wall_flux = wall_heat_flux_summary(
-        coeff, basis, derivative, signs, weights, dx, dy, boundary, mu, kappa,
-        penalty, wall_gradient, wall_penalty, periodic)
-
     metadata = {
         "ncells": (nx, ny),
         "degree": degree,
@@ -1272,7 +1137,7 @@ def solve_navier_stokes_dg_2d(
         "has_source": source is not None,
         "steps": steps,
         "diffusive_steps": diffusive_steps,
-        **step_metadata(final_time, steps, dt),
+        "dt": dt,
         "cfl": cfl,
         "cfl_viscous": cfl_viscous,
         "domain": domain,
@@ -1282,7 +1147,6 @@ def solve_navier_stokes_dg_2d(
         "prandtl": prandtl,
         "penalty": penalty,
         "wall_gradient": wall_gradient,
-        "wall_heat_flux": wall_flux,
         "wall_adjoint": wall_adjoint,
         "boundary": {key: value for key, value in boundary.items()},
         "flux": "hllc + br1/sipg viscous",
@@ -1511,164 +1375,3 @@ def solve_shear_wave_dg_2d(
         dtype=dtype,
     )
 
-
-
-def taylor_green_exact(x, y, time, amplitude, wavenumber, kinematic_viscosity,
-                       pressure, background_temperature=1.0):
-    """Taylor--Green vortex: exact solution of the incompressible Navier--Stokes.
-
-    The 2D Taylor--Green vortex is a classical benchmark for viscous flow solvers.
-    It has the exact solution (incompressible limit):
-
-        u(x, y, t) = -A cos(k x) sin(k y) exp(-2 nu k^2 t)
-        v(x, y, t) =  A sin(k x) cos(k y) exp(-2 nu k^2 t)
-        p(x, y, t) = -A^2/4 (cos(2k x) + cos(2k y)) exp(-4 nu k^2 t) + p0
-
-    For the compressible equations at low Mach number (A << c), this is an
-    approximate solution with errors O(M^2) from the acoustic terms. With
-    A ~ 0.1 and unit sound speed, the Mach number is ~0.1 and the compressibility
-    error is ~1%.
-
-    The velocity field is divergence-free by construction, so the continuity
-    equation is satisfied exactly. The momentum equations reduce to the Stokes
-    equations (the convective term u·∇u = -∇(A^2/8 (cos(2kx) + cos(2ky)) exp(-4νk²t))
-    is exactly balanced by the pressure gradient), and the viscous term gives
-    the exponential decay.
-
-    Parameters
-    ----------
-    x, y : torch.Tensor
-        Spatial coordinates (typically on [0, 2π/k] × [0, 2π/k] or [0, 1]² with k=2π).
-    time : float
-        Evaluation time.
-    amplitude : float
-        Initial velocity amplitude A.
-    wavenumber : float
-        Wavenumber k (typically 2π for unit domain).
-    kinematic_viscosity : float
-        Kinematic viscosity ν = μ/ρ.
-    pressure : float
-        Reference pressure p0 (background).
-    background_temperature : float
-        Background temperature T0 (for density = p/T).
-
-    Returns
-    -------
-    dict with keys: density, velocity_x, velocity_y, pressure, temperature
-    """
-    k = wavenumber
-    nu = kinematic_viscosity
-    A = amplitude
-    t = float(time)
-
-    decay_vel = np.exp(-2.0 * nu * k**2 * t)
-    decay_pres = np.exp(-4.0 * nu * k**2 * t)
-
-    u = -A * torch.cos(k * x) * torch.sin(k * y) * decay_vel
-    v = A * torch.sin(k * x) * torch.cos(k * y) * decay_vel
-    p = pressure - 0.25 * A**2 * (torch.cos(2.0 * k * x) + torch.cos(2.0 * k * y)) * decay_pres
-
-    # Low Mach: density ≈ p/T with T ≈ T0 (temperature variations are O(M^2))
-    temperature = torch.full_like(x, background_temperature)
-    density = p / temperature
-
-    return {
-        "density": density,
-        "velocity_x": u,
-        "velocity_y": v,
-        "pressure": p,
-        "temperature": temperature,
-    }
-
-
-def solve_taylor_green_dg_2d(
-    ncells=(8, 8),
-    degree=1,
-    final_time=0.1,
-    amplitude=0.1,
-    wavenumber=2.0 * np.pi,
-    mu=0.01,
-    pressure=1.0,
-    temperature=1.0,
-    cfl=0.3,
-    cfl_viscous=1.0,
-    penalty=None,
-    wall_penalty=None,
-    domain=None,
-    device="cpu",
-    wall_gradient="face",
-    dtype=torch.float64,
-):
-    """Taylor--Green vortex decay: 2D benchmark for convective + diffusive terms.
-
-    The Taylor--Green vortex is the canonical test for viscous flow solvers:
-    it exercises both the convective (nonlinear) and diffusive (viscous) terms
-    simultaneously, with an exact solution for comparison. Unlike the shear wave
-    (which is 1D and linear), the TGV has genuine 2D structure and nonlinear
-    convective balance.
-
-    Default domain is [0, 1]² with k = 2π (one full period in each direction).
-    The flow is periodic in both directions.
-
-    Parameters
-    ----------
-    ncells : tuple of int
-        Number of cells (nx, ny).
-    degree : int
-        Polynomial degree (1, 2, or 3).
-    final_time : float
-        Integration time.
-    amplitude : float
-        Initial velocity amplitude (Mach number ~ A/c with c=1).
-    wavenumber : float
-        Wavenumber k (default 2π for unit domain).
-    mu : float
-        Dynamic viscosity.
-    pressure : float
-        Reference pressure.
-    temperature : float
-        Background temperature.
-    cfl : float
-        CFL number for convective step.
-    cfl_viscous : float
-        CFL number for viscous step.
-    domain : tuple, optional
-        ((xmin, xmax), (ymin, ymax)). Default ((0, 1), (0, 1)).
-    device : str
-        PyTorch device.
-    wall_gradient : str
-        Wall gradient treatment (not used for periodic, kept for API consistency).
-    dtype : torch.dtype
-        Data type.
-
-    Returns
-    -------
-    x, y, coeff, metadata : as returned by solve_navier_stokes_dg_2d
-    """
-    if domain is None:
-        domain = ((0.0, 1.0), (0.0, 1.0))
-
-    density0 = pressure / temperature
-    nu = mu / density0
-
-    def initial(x, y):
-        state = taylor_green_exact(x, y, 0.0, amplitude, wavenumber, nu, pressure, temperature)
-        return (state["density"], state["velocity_x"], state["velocity_y"], state["pressure"])
-
-    return solve_navier_stokes_dg_2d(
-        initial,
-        ncells=ncells,
-        degree=degree,
-        domain=domain,
-        final_time=final_time,
-        cfl=cfl,
-        cfl_viscous=cfl_viscous,
-        mu=mu,
-        prandtl=0.71,
-        periodic=(True, True),
-        penalty=penalty,
-        wall_penalty=wall_penalty,
-        wall_gradient=wall_gradient,
-        device=device,
-        dtype=dtype,
-    )

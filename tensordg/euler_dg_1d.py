@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from .euler_1d import _riemann_cell_averages, GAMMA, hllc_flux, physical_flux, primitive_to_conservative, sound_speed
+from .euler_1d import GAMMA, hllc_flux, physical_flux, primitive_to_conservative, sound_speed
 from .limiters import apply_limiter
 
 
@@ -44,71 +44,6 @@ def _positivity_filter(coeff, check_points):
     return torch.where(valid_cell[:, None, None], coeff, average_only)
 
 
-def _scaling_factors(coeff, check_points, eta=1e-10):
-    """Zhang-Shu admissible scaling factors ``theta`` for one modal cell block.
-
-    For every cell the state is written as ``u_theta = ubar + theta (u - ubar)``
-    with ``theta in [0, 1]``.  Because the density is *linear* in the
-    conservative variables and the pressure is *concave*, the point values of
-    the scaled state satisfy
-
-        rho(u_theta) = rho_bar + theta (rho_i - rho_bar)
-        p(u_theta)   >= p_bar + theta (p_i - p_bar)          (concavity)
-
-    so a per-point bound ``theta_i`` derived from the linear interpolation of
-    the density and of the pressure guarantees admissibility of the whole cell
-    at every check point (interior quadrature nodes *and* both traces), while
-    keeping the cell average ``ubar`` unchanged.  Taking the minimum over the
-    check points gives the largest admissible ``theta`` (Zhang & Shu, JCP 2010;
-    Zhang, Xia & Shu, JCP 2012).  ``eta`` is the relative floor on the cell
-    average (never a hard zero, so the bound stays finite).
-    """
-    values = torch.einsum("cmv,qm->cqv", coeff, check_points)
-    average = coeff[:, 0]
-    rho_avg = average[:, 0]
-    pressure_avg = (GAMMA - 1.0) * (
-        average[:, 2] - 0.5 * average[:, 1] ** 2 / rho_avg.clamp_min(1e-300)
-    )
-    # Non-admissible cell averages cannot be repaired by scaling: collapse.
-    admissible_avg = (rho_avg > 0.0) & (pressure_avg > 0.0)
-    rho = values[..., 0]
-    pressure = (GAMMA - 1.0) * (
-        values[..., 2] - 0.5 * values[..., 1] ** 2 / rho.clamp_min(1e-300)
-    )
-    finite = torch.isfinite(values).all(dim=-1) & torch.isfinite(pressure)
-    rho_floor = (eta * rho_avg).clamp_min(0.0)
-    pressure_floor = (eta * pressure_avg).clamp_min(0.0)
-
-    def _bound(point_value, point_floor, cell_average):
-        # theta such that average + theta (point - average) >= floor
-        deficit = cell_average[:, None] - point_value
-        safe = deficit.clamp_min(1e-300)
-        bound = (cell_average[:, None] - point_floor[:, None]) / safe
-        bound = torch.where(point_value >= point_floor[:, None], torch.ones_like(bound), bound)
-        return torch.where(deficit <= 0.0, torch.ones_like(bound), bound)
-
-    theta = torch.minimum(
-        _bound(rho, rho_floor, rho_avg), _bound(pressure, pressure_floor, pressure_avg)
-    )
-    theta = torch.where(finite, theta, torch.zeros_like(theta))
-    theta = theta.clamp(0.0, 1.0).min(dim=1).values
-    return torch.where(admissible_avg, theta, torch.zeros_like(theta))
-
-
-def _positivity_scale(coeff, check_points, eta=1e-10):
-    """Zhang-Shu scaling limiter: admissible cell, maximum retained high order.
-
-    Unlike :func:`_positivity_filter` (which throws the whole cell back to its
-    first-order average), this only rescales the higher modes, so an admissible
-    cell is left *bitwise* untouched and a nearly-admissible cell keeps the
-    fraction of its high-order content that the positivity bound allows.
-    """
-    theta = _scaling_factors(coeff, check_points, eta=eta)
-    out = coeff.clone()
-    out[:, 1:] = coeff[:, 1:] * theta[:, None, None]
-    return out
-
-
 def _rhs(coeff, dx, weights, phi, dphi, phi_left, phi_right, periodic=False):
     at_quadrature = torch.einsum("cmv,qm->cqv", coeff, phi)
     flux_quadrature = physical_flux(at_quadrature)
@@ -128,15 +63,6 @@ def _rhs(coeff, dx, weights, phi, dphi, phi_left, phi_right, periodic=False):
     return out
 
 
-from .registry import capability
-@capability(
-    name="euler-dg-1d",
-    category="solver",
-    maturity="planned",
-    evidence={"feature_ledger": "CASE-SOD-DG"},
-    description="1D Euler DG (Sod shock tube, shock-entropy check)",
-    tags=['euler', '1d', 'shock']
-)
 def solve_euler_dg_1d(
     left_state,
     right_state,
@@ -151,8 +77,6 @@ def solve_euler_dg_1d(
     limiter=None,
     tvb_constant=1.0,
     limiter_stage="every",
-    positivity="scale",
-    limiter_kwargs=None,
 ):
     """Solve a Riemann problem with modal DG/HLLC/SSP-RK3.
 
@@ -176,57 +100,27 @@ def solve_euler_dg_1d(
         destroys high-order accuracy there (see
         ``docs/limiter_verification.md``).  ``"final"`` limits only the
         updated state at the end of the time step.
-    limiter_kwargs : dict, optional
-        Extra keyword arguments forwarded to :func:`tensordg.limiters.apply_limiter`,
-        i.e. to the selected limiter.  Used for the sensor parameters of the
-        ``"av"`` (modal artificial viscosity) kind, e.g.
-        ``limiter_kwargs={"s0": -4.5, "kappa": 1.0, "alpha_max": 20.0}``.
-    positivity : {"scale", "collapse", "none"}
-        Admissibility treatment applied to every sub-step.  ``"scale"``
-        (default) is the Zhang-Shu scaling limiter (:func:`_positivity_scale`):
-        the higher modes of a cell are scaled by ``theta <= 1`` so that the
-        density and the pressure stay positive at the quadrature nodes and at
-        both traces, and the cell average is preserved exactly.  ``"collapse"``
-        is the historic first-order fallback (:func:`_positivity_filter`) that
-        resets a whole offending cell to its average.  ``"none"`` disables the
-        treatment, which is only safe for well-resolved smooth data.
     """
     if ncells < 20 or degree not in (1, 2, 3) or final_time < 0.0 or not 0 < cfl <= 0.5:
         raise ValueError("invalid cells, degree, final_time, or CFL")
     if limiter_stage not in ("every", "final"):
         raise ValueError("limiter_stage must be 'every' or 'final'")
-    if positivity not in ("scale", "collapse", "none"):
-        raise ValueError("positivity must be 'scale', 'collapse' or 'none'")
     lower, upper = domain
     if not upper > lower or not lower < diaphragm < upper:
         raise ValueError("domain must be increasing and contain the diaphragm")
     dev = torch.device(device)
     dx = (upper - lower) / ncells
-    x, averages = _riemann_cell_averages(left_state, right_state, ncells, lower, dx, diaphragm, dev, dtype)
+    x = lower + (torch.arange(ncells, device=dev, dtype=dtype) + 0.5) * dx
+    mask = x < diaphragm
+    rho = torch.where(mask, torch.full_like(x, left_state[0]), torch.full_like(x, right_state[0]))
+    velocity = torch.where(mask, torch.full_like(x, left_state[1]), torch.full_like(x, right_state[1]))
+    pressure = torch.where(mask, torch.full_like(x, left_state[2]), torch.full_like(x, right_state[2]))
+    average = primitive_to_conservative(rho, velocity, pressure)
     coeff = torch.zeros((ncells, degree + 1, 3), device=dev, dtype=dtype)
-    coeff[:, 0] = averages
+    coeff[:, 0] = average
     nodes, weights, phi, dphi, phi_left, phi_right = _operators(degree, dev, dtype)
     check_points = torch.cat((phi, phi_left[None, :], phi_right[None, :]), dim=0)
 
-    stats = {"limited_cells": 0, "cell_stages": 0, "min_theta": 1.0}
-
-    def _admissible_fix(state):
-        if positivity == "scale":
-            theta = _scaling_factors(state, check_points)
-            stats["limited_cells"] += int((theta < 1.0).sum().item())
-            stats["cell_stages"] += int(theta.numel())
-            stats["min_theta"] = min(stats["min_theta"], float(theta.min().item()))
-            out = state.clone()
-            out[:, 1:] = state[:, 1:] * theta[:, None, None]
-            return out
-        if positivity == "collapse":
-            fixed = _positivity_filter(state, check_points)
-            changed = (fixed != state).any(dim=-1).any(dim=-1)
-            stats["limited_cells"] += int(changed.sum().item())
-            stats["cell_stages"] += int(changed.numel())
-            return fixed
-        return state
-    limiter_kwargs = dict(limiter_kwargs or {})
     limit_each_stage = limiter_stage == "every"
     time, steps, dt = 0.0, 0, 0.0
     while time < final_time:
@@ -237,19 +131,19 @@ def solve_euler_dg_1d(
         k1 = _rhs(coeff, dx, weights, phi, dphi, phi_left, phi_right)
         u1 = coeff + dt * k1
         if limit_each_stage:
-            u1 = apply_limiter(u1, dx, kind=limiter, tvb_constant=tvb_constant, **limiter_kwargs)
-        u1 = _admissible_fix(u1)
+            u1 = apply_limiter(u1, dx, kind=limiter, tvb_constant=tvb_constant)
+        u1 = _positivity_filter(u1, check_points)
         k2 = _rhs(u1, dx, weights, phi, dphi, phi_left, phi_right)
         u2 = 0.75 * coeff + 0.25 * (u1 + dt * k2)
         if limit_each_stage:
-            u2 = apply_limiter(u2, dx, kind=limiter, tvb_constant=tvb_constant, **limiter_kwargs)
-        u2 = _admissible_fix(u2)
+            u2 = apply_limiter(u2, dx, kind=limiter, tvb_constant=tvb_constant)
+        u2 = _positivity_filter(u2, check_points)
         k3 = _rhs(u2, dx, weights, phi, dphi, phi_left, phi_right)
         coeff = apply_limiter(
             (1.0 / 3.0) * coeff + (2.0 / 3.0) * (u2 + dt * k3),
-            dx, kind=limiter, tvb_constant=tvb_constant, **limiter_kwargs,
+            dx, kind=limiter, tvb_constant=tvb_constant,
         )
-        coeff = _admissible_fix(coeff)
+        coeff = _positivity_filter(coeff, check_points)
         average = coeff[:, 0]
         rho_now = average[:, 0]
         pressure_now = (GAMMA - 1.0) * (average[:, 2] - 0.5 * average[:, 1] ** 2 / rho_now.clamp_min(1e-12))
@@ -260,19 +154,10 @@ def solve_euler_dg_1d(
     limiter_name = limiter if limiter else "local positivity fallback"
     metadata = {
         "ncells": ncells, "degree": degree, "final_time": final_time, "steps": steps,
-        # ``dt`` is the *last* (time-truncated) step; it is not representative of
-        # the run and must not be read as "the" step size.  ``dt_last`` repeats it
-        # under an honest name and ``dt_mean`` is the actual mean step
-        # (final_time / steps), which is the quantity a CFL study can trust.
-        "dt": dt, "dt_last": dt,
-        "dt_mean": (final_time / steps) if steps else 0.0,
-        "diaphragm": diaphragm, "domain": (lower, upper), "cfl": cfl,
+        "dt": dt, "diaphragm": diaphragm, "domain": (lower, upper), "cfl": cfl,
         "left_state": tuple(left_state), "right_state": tuple(right_state),
         "flux": "hllc", "limiter": limiter_name, "device": str(dev),
         "limiter_stage": limiter_stage,
-        "positivity": positivity,
-        "limiter_kwargs": dict(limiter_kwargs),
-        "positivity_stats": dict(stats),
     }
     return x, coeff, metadata
 
@@ -290,7 +175,6 @@ def solve_periodic_euler_dg_1d(
     tvb_constant=1.0,
     limiter_stage="every",
     boundary="periodic",
-    limiter_kwargs=None,
 ):
     """Advance smooth Euler data with the same modal DG/HLLC kernels.
 
@@ -304,8 +188,6 @@ def solve_periodic_euler_dg_1d(
         start at the full design order (a cell-average-only projection would
         cap the scheme at first order).
     limiter, tvb_constant, limiter_stage
-        As in :func:`solve_euler_dg_1d`.
-    limiter_kwargs : dict, optional
         As in :func:`solve_euler_dg_1d`.
     boundary : {"periodic", "transmissive"}
         Face closure at the two ends of the domain.  ``"transmissive"``
@@ -348,7 +230,6 @@ def solve_periodic_euler_dg_1d(
         return (c[:, 0].sum(dim=0) * dx).clone()
 
     totals_initial = _totals(coeff)
-    limiter_kwargs = dict(limiter_kwargs or {})
     limit_each_stage = limiter_stage == "every"
     time, steps, dt = 0.0, 0, 0.0
     while time < final_time:
@@ -359,17 +240,17 @@ def solve_periodic_euler_dg_1d(
         k1 = _rhs(coeff, dx, weights, phi, dphi, phi_left, phi_right, periodic=is_periodic)
         u1 = coeff + dt * k1
         if limit_each_stage:
-            u1 = apply_limiter(u1, dx, kind=limiter, tvb_constant=tvb_constant, **limiter_kwargs)
+            u1 = apply_limiter(u1, dx, kind=limiter, tvb_constant=tvb_constant)
         u1 = _positivity_filter(u1, check_points)
         k2 = _rhs(u1, dx, weights, phi, dphi, phi_left, phi_right, periodic=is_periodic)
         u2 = 0.75 * coeff + 0.25 * (u1 + dt * k2)
         if limit_each_stage:
-            u2 = apply_limiter(u2, dx, kind=limiter, tvb_constant=tvb_constant, **limiter_kwargs)
+            u2 = apply_limiter(u2, dx, kind=limiter, tvb_constant=tvb_constant)
         u2 = _positivity_filter(u2, check_points)
         k3 = _rhs(u2, dx, weights, phi, dphi, phi_left, phi_right, periodic=is_periodic)
         coeff = apply_limiter(
             (1.0 / 3.0) * coeff + (2.0 / 3.0) * (u2 + dt * k3),
-            dx, kind=limiter, tvb_constant=tvb_constant, **limiter_kwargs,
+            dx, kind=limiter, tvb_constant=tvb_constant,
         )
         coeff = _positivity_filter(coeff, check_points)
         if not torch.isfinite(coeff).all():
@@ -388,33 +269,10 @@ def solve_periodic_euler_dg_1d(
     }
     metadata = {
         "ncells": ncells, "degree": degree, "final_time": final_time, "steps": steps,
-        "dt": dt, "dt_last": dt,
-        "dt_mean": (final_time / steps) if steps else 0.0,
-        "domain": (lower, upper), "cfl": cfl,
+        "dt": dt, "domain": (lower, upper), "cfl": cfl,
         "flux": "hllc", "limiter": limiter if limiter else "local positivity fallback",
         "limiter_stage": limiter_stage, "device": str(dev),
         "boundary": boundary, "initial_projection": "l2-all-modes",
         "conservation_drift": drift,
     }
     return x, coeff, metadata
-
-
-def verify_shock_entropy(ncells: int = 200, degree: int = 1, limiter: str = "weno",
-                         cfl: float = 0.4) -> dict:
-    """Self-check of this solver on the Shu--Osher (1988) shock/entropy-wave case.
-
-    The case data, the closed-form anchors and the acceptance report live in
-    :mod:`tensordg.cases.shock_entropy`; this hook exists so that the Euler DG
-    solver can validate itself without importing the benchmark scripts.  It is
-    imported lazily to keep the module graph acyclic (the case module imports
-    this solver at import time).
-
-    Returns the acceptance report (density extrema, plateau/unshocked-sine/mass
-    residuals, shock position vs the Rankine--Hugoniot value).  ``rho_positive``
-    and ``mass_error_percent_of_initial`` are the two hard invariants: a negative
-    density or a mass leak means the run is not admissible regardless of how
-    small the profile error looks.
-    """
-    from .cases.shock_entropy import gate_report
-
-    return gate_report(ncells, degree=degree, limiter=limiter, cfl=cfl)

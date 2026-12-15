@@ -9,7 +9,6 @@ import math
 
 import numpy as np
 import torch
-from .stepping import step_metadata
 
 MEAN = 0.2
 AMPLITUDE = 0.8
@@ -99,15 +98,6 @@ def _rhs(
     return out
 
 
-from .registry import capability
-@capability(
-    name="burgers-1d",
-    category="solver",
-    maturity="planned",
-    evidence={"feature_ledger": "CASE-BURGERS-SIN"},
-    description="1D Burgers DG (sin initial, steepening)",
-    tags=['burgers', '1d', 'shock']
-)
 def solve_burgers(
     ncells: int = 64,
     degree: int = 2,
@@ -150,8 +140,7 @@ def solve_burgers(
         steps += 1
     metadata = {
         "ncells": ncells, "degree": degree, "final_time": final_time,
-        "steps": steps, **step_metadata(final_time, steps, dt),
-        "cfl": cfl, "device": str(dev),
+        "steps": steps, "dt": dt, "cfl": cfl, "device": str(dev),
     }
     return centers, coeff, metadata
 

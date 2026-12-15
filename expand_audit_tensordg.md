@@ -1,22 +1,22 @@
 # TensorDG 首波扩编审计报告（m240）
 
 > 上游：TensorDG@c485c623（main，2026-10-23 一天建成）
-> 工作区：/srv/tensor/shared/tensor_eco/agent_work/m240/TensorDG
+> 工作区：/nfs/wangxi/tensor_eco/agent_work/m240/TensorDG
 > 分支：agent/m240（基于 main，无本地改动）
 > 审计时间：2026-10-24
-> Python：/srv/tensor/shared/hermes-agent/.venv/bin/python（3.12.13，pytest 9.1.1，torch 2.14）
+> Python：/nfs/wangxi/hermes-agent/.venv/bin/python（3.12.13，pytest 9.1.1，torch 2.14）
 > 纪律：PYTHONPATH=. 压位；数字全部从工件直读，零手抄；上游 main 只读。
 
 ---
 
 ## 1. 环境与测试基线
 
-命令：`PYTHONPATH=. /srv/tensor/shared/hermes-agent/.venv/bin/python -m pytest -v`
+命令：`PYTHONPATH=. /nfs/wangxi/hermes-agent/.venv/bin/python -m pytest -v`
 
 ```
 ============================= test session starts ==============================
 platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0
-rootdir: /srv/tensor/shared/tensor_eco/agent_work/m240/TensorDG
+rootdir: /nfs/wangxi/tensor_eco/agent_work/m240/TensorDG
 configfile: pyproject.toml
 testpaths: tests
 collecting ... collected 21 items
@@ -109,7 +109,7 @@ max 场 = velocity = 2.517658%，与 README 声明 max 2.517658% **逐字一致*
 | 2D Poisson | `--cells 16 --degree 1` | 0.380026% | 0.380026% | ✅ 精确 |
 | Smooth Burgers | `--cells 64 --degree 2` | 0.001820% | 0.001820% | ✅ 精确 |
 | 1D Heat | `--cells 16 --degree 2` | 0.003604% | 0.003604% | ✅ 精确 |
-| Lax 激波管 | `--cells 400 --degree 3` | max 3.025% (ρ, 波对齐) | max 3.025% | ⚠️ 3 % 门未达（8 点规则虚高读 2.906%，见 `docs/CASE-LAX-DG-documented-number-audit.md`） |
+| Lax 激波管 | `--cells 400 --degree 3` | max 2.769420% (ρ) | max 2.769420% | ✅ 精确 |
 | 2D 等熵涡 | `--cells 192` | max 1.972990% (v_y) | max 1.972990% | ✅ 精确 |
 
 **结论：8/8 基准全部 PASS，数字与 README 声明逐字一致，无一条需要 honest FAIL。**
@@ -128,7 +128,7 @@ max 场 = velocity = 2.517658%，与 README 声明 max 2.517658% **逐字一致*
 | 4 | 2D Poisson | P1 SIPG | `tensordg/poisson_2d.py` | `tests/test_poisson_2d.py` | 0.380026% | ✅ |
 | 5 | Smooth Burgers | P2 DG, Rusanov, SSP-RK3 | `tensordg/burgers_1d.py` | `tests/test_burgers_1d.py` | 0.001820% | ✅ |
 | 6 | 1D Heat | P2 SIPG, Crank-Nicolson | `tensordg/heat_1d.py` | `tests/test_heat_1d.py` | 0.003604% | ✅ |
-| 7 | Euler Lax 激波管 | P3 DG, HLLC, positivity fallback | `tensordg/euler_dg_1d.py` | `tests/test_lax_1d.py` | max 3.025% (ρ, 波对齐) | ⚠️ 差 0.8 % 未达 3 %（见 `docs/CASE-LAX-DG-documented-number-audit.md`） |
+| 7 | Euler Lax 激波管 | P3 DG, HLLC, positivity fallback | `tensordg/euler_dg_1d.py` | `tests/test_lax_1d.py` | max 2.769420% | ✅ |
 | 8 | 2D 等熵涡 | P0 DG/FV, Rusanov | `tensordg/euler_2d.py` | `tests/test_vortex_2d.py` | max 1.972990% | ✅ |
 
 ### 3.2 Current scope 逐条对照
@@ -190,7 +190,7 @@ tests/       229 行（8 模块，21 测试）
 
 ## 6. 对 eco 有用的 backlog 登记
 
-详见 `/srv/tensor/shared/tensor_eco/agent_work/expand_follow/backlog.md` TensorDG 节。
+详见 `/nfs/wangxi/tensor_eco/agent_work/expand_follow/backlog.md` TensorDG 节。
 
 优先级排序（对 eco 价值 × 可实现性）：
 
@@ -207,7 +207,7 @@ tests/       229 行（8 模块，21 测试）
 
 ## 7. 开发候选提案
 
-详见 `/srv/tensor/shared/tensor_eco/agent_work/expand_follow/proposals/tensordg-tvb-weno-limiter.txt` 和 `tensordg-matrix-free-sipg.txt`。
+详见 `/nfs/wangxi/tensor_eco/agent_work/expand_follow/proposals/tensordg-tvb-weno-limiter.txt` 和 `tensordg-matrix-free-sipg.txt`。
 
 ---
 

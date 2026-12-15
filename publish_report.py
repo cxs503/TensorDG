@@ -24,7 +24,7 @@ status, body = post("auth/login", {"username": USER, "password": PASSWORD})
 token = json.loads(body).get("access_token") or json.loads(body).get("token")
 print("login", status, "token_len", len(token or ""))
 
-report = json.load(open("/srv/tensor/agent/work/m3506/.report.json"))
+report = json.load(open("/root/tp-agent/work/m3506/.report.json"))
 status, body = post("tensor/reports", report, token)
 print("report", status, body[:400])
 status, body = post(f"tensor/reports?mission_id=3506", {}, token) if False else (None, "")

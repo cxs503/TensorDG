@@ -4,7 +4,7 @@
 > 评审时间：2026-10-25
 > 评审分支：agent/m282（基于 606ede16）
 > 测试套件：34/34 PASS（59.63s）
-> Python：/srv/tensor/shared/hermes-agent/.venv/bin/python（3.12.13，pytest 9.1.1，torch 2.14）
+> Python：/nfs/wangxi/hermes-agent/.venv/bin/python（3.12.13，pytest 9.1.1，torch 2.14）
 
 ---
 
@@ -112,12 +112,12 @@
 
 ## 3. 测试套件门禁
 
-命令：`PYTHONPATH=. /srv/tensor/shared/hermes-agent/.venv/bin/python -m pytest -v`
+命令：`PYTHONPATH=. /nfs/wangxi/hermes-agent/.venv/bin/python -m pytest -v`
 
 ```
 ============================= test session starts ==============================
 platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.7.0
-rootdir: /srv/tensor/shared/tensor_eco/TensorDG
+rootdir: /nfs/wangxi/tensor_eco/TensorDG
 configfile: pyproject.toml
 testpaths: tests
 collecting ... collected 34 items
