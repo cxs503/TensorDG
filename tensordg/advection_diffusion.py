@@ -172,7 +172,7 @@ def cell_quadrature(coeff: torch.Tensor, ops: Operators) -> torch.Tensor:
 
 def mass_total(coeff: torch.Tensor, hx: float, hy: float) -> float:
     """Total integral of the DG field (exact for the modal representation)."""
-    return float((coeff[:, :, 0, 0].sum() * 0.5 * hx * hy).item())
+    return float((coeff[:, :, 0, 0].sum() * hx * hy).item())
 
 
 def l2_error(coeff: torch.Tensor, exact: ScalarField, ops: Operators,

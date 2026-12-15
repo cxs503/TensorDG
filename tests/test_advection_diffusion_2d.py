@@ -175,6 +175,7 @@ def test_mass_is_conserved_exactly_for_periodic_data():
                    lambda x, y: 1.0 + 0.5 * torch.sin(2 * math.pi * x) * torch.cos(2 * math.pi * y),
                    boundary="periodic", cfl=CFL)
     meta = out["metadata"]
+    assert abs(meta["mass_initial"] - 1.0) < 1e-12
     drift = abs(meta["mass_final"] - meta["mass_initial"]) / abs(meta["mass_initial"])
     assert drift < 1e-12, drift
 
