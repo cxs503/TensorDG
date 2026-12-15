@@ -71,6 +71,10 @@ class AderBurgers:
                 or not math.isfinite(dt) or dt <= 0):
             raise ValueError('invalid modal state or time step')
         jets = time_jet(torch.einsum('cm,qmj->cqj', u, self.jet_basis), backend)
+        return self._correct(u, dt, jets, 2)
+
+    def _correct(self, u, dt, jets, power):
+        """Shared conservative corrector for f(u)=u**power/power."""
         t = dt*self.times
         powers = torch.stack((torch.ones_like(t), t, t*t/2, t**3/6), -1)
         pred = torch.einsum('cqj,tj->tcq', jets, powers)
@@ -78,10 +82,16 @@ class AderBurgers:
         left, right = pred[..., -2], pred[..., -1]
         other = right.roll(1, dims=1)
         # flux at the LEFT face of each cell, using the neighbour predictor.
-        flux_l = .25*(other.square()+left.square())-.5*torch.maximum(
-            other.abs(), left.abs())*(left-other)
+        if power == 2:
+            flux_l = .25*(other.square()+left.square())-.5*torch.maximum(
+                other.abs(), left.abs())*(left-other)
+            flux_q = .5*uq.square()
+        else:
+            speed = torch.maximum(other.abs(), left.abs()).pow(power-1)
+            flux_l = .5*((other.pow(power)+left.pow(power))/power-speed*(left-other))
+            flux_q = uq.pow(power)/power
         flux_r = flux_l.roll(-1, dims=1)
-        volume = torch.einsum('tcq,q,qm->tcm', .5*uq.square(), self.weights, self.dphi)
+        volume = torch.einsum('tcq,q,qm->tcm', flux_q, self.weights, self.dphi)
         rhs = self.scale*(volume-flux_r[..., None]*self.right+flux_l[..., None]*self.left)
         out = u+dt*torch.einsum('t,tcm->cm', self.tw, rhs)
         if not bool(torch.isfinite(out).all()):
