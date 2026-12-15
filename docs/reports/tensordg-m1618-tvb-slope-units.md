@@ -1,6 +1,6 @@
 # TensorDG 健康盘点与首吸收：TVB 限幅器 mode-1 单位换算缺陷
 
-> 单号 m1618 · 分支 `agent/m1618` · 仓库 `/srv/tensor/workspace/TensorDG`（工作树 `/srv/tensor/agent/work/m1618`）
+> 单号 m1618 · 分支 `agent/m1618` · 仓库 `/root/tensor-ecosystem/TensorDG`（工作树 `/root/tp-agent/work/m1618`）
 > 全部数字由 `artifacts/m1618/collect_inventory.py`、`artifacts/m1618/eval_tvb_effect.py`、
 > `artifacts/m1618/dump_sod_profiles.py`、`artifacts/m1618/make_report.py` 程序化产出后回读，
 > 无手抄。证据文件：`artifacts/m1618/`。

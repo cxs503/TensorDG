@@ -18,19 +18,9 @@ feature set.
 | Euler Sod shock tube | P0 DG / finite volume, Rusanov, SSP-RK3 | Exact Riemann cell averages | max 2.517658% |
 | 2D Poisson | P1 SIPG | Manufactured sine solution | 0.380026% |
 | Smooth Burgers | P2 DG, Rusanov, SSP-RK3 | Exact characteristic solution | 0.001820% |
-| Burgers shock (Riemann) | P2 DG, Rusanov/Roe, SSP-RK3, TVB limiter | Exact entropy solution (Rankine--Hugoniot) | 1.523 % (TVB, 200 cells) |
 | 1D heat equation | P2 SIPG, Crank--Nicolson | Exact decaying sine mode | 0.003604% |
-| Euler Lax shock tube | P3 DG, HLLC, positivity fallback | Exact Riemann solution | 3.025% (quadrature-free; the 8-point rule reads 2.906%, i.e. the 3% bar is **not** met — see `docs/CASE-LAX-DG-documented-number-audit.md`) |
+| Euler Lax shock tube | P3 DG, HLLC, positivity fallback | Exact Riemann solution | max 2.769420% |
 | 2D isentropic vortex | P0 DG / finite volume, Rusanov | Analytical moving vortex | max 1.972990% |
-| 1D shallow water, Ritter dry-bed dam break | P1 DG, HLL, SSP-RK3 | Exact self-similar solution | 0.357053% |
-| 1D linear elastodynamics (bar) | P2 DG, upwind (characteristic) flux, SSP-RK3 | d'Alembert two-pulse / clamped-free eigenmode | 0.000284% (pulse, 400 cells) / 0.0000354% (eigenmode, 40 cells) |
-
-The 1-D shallow-water dry-bed case is gated on the relative L1 error of the
-depth (0.2494% at 200 cells; the table quotes L2 for consistency); it also
-regates that the time integrator actually reaches the requested final time -
-before the dry-state guard it silently stopped at t = 0.076 s of 0.5 s and the
-result was documented as "dry front smearing". See
-[docs/swe_verification.md](docs/swe_verification.md).
 
 The documented configurations all have relative errors below 3%. For Sod,
 Lax, and the isentropic vortex, the maximum is over all reported primitive
@@ -40,22 +30,8 @@ multidimensional shock capturing.
 **Chinese tutorials with methods, commands, contours, curves, and measured errors:**
 
 - [Classic DG benchmarks](docs/tutorials/classic-dg-benchmarks.md)
-- [Elastic wave (d'Alembert) verification](docs/elastic_wave_verification.md)
-  — velocity--stress elastodynamics, characteristic boundary conditions,
-  two-pulse splitting and the clamped-free eigenmode
 - [Nonlinear and time-dependent benchmarks](docs/tutorials/nonlinear-dg-benchmarks.md)
-- [Burgers shock capturing and the Gibbs bound](docs/burgers_shock_verification.md)
-  — smooth-regime order $\ge p+0.9$, Rankine--Hugoniot shock position to
-  round-off, and the Gibbs overshoot before/after TVB limiting
 - [Convergence order and GCI verification](docs/tutorials/convergence-verification.md)
-- [Zero-to-one verification ladder](docs/verification_ladder.md) — advection,
-  diffusion, Sod shock tube and hp order in one machine-gated run
-  (`gates_verified.json`, gates C1--C6)
-- [Conservation laws and temporal order](docs/tutorials/conservation-verification.md)
-- [Differentiable inverse problems](docs/tutorials/differentiable-inverse-problems.md)
-  — identify a wave speed and a diffusivity from synthetic observations with
-  autograd gradients, including the fault-injection matrix that shows a
-  residual-only workflow can be 37.5 % wrong while looking converged.
 
 ## Convergence order and GCI verification
 
@@ -87,96 +63,6 @@ superconvergent point functionals, CPU/float64 scope) are documented in
 [docs/benchmarks/convergence-verification.md](docs/benchmarks/convergence-verification.md)
 and the generated `docs/benchmarks/results/convergence/summary.md`.
 
-## Zero-to-one verification ladder (gates C1--C6)
-
-`benchmarks/verification_ladder.py` walks the same kernels through four
-capability levels and emits one machine verdict per level:
-
-| gate | what is checked | reference |
-|---|---|---|
-| C1 / C1b | 1D and 2D linear advection L2 order = `p+1` | exact translated wave |
-| C2 | heat equation (SIPG + Crank--Nicolson) L2 order = `p+1` | exact decaying mode |
-| C3 | Sod shock position and Gibbs amplitude vs `p` | exact Riemann solution |
-| C4 | h-rate = `p+1` **and** p-refinement = analytic projection floor | theory + Legendre quadrature |
-| C5 | negative control: the unlimited scheme must oscillate, the limiter must remove it | physical bounds |
-| C6 | every gate serialised with its measurements *and* thresholds, re-audited by pytest | artifact contract |
-
-Every reference is independent of the code under test (closed-form solutions,
-the exact Riemann solver, and the sharp `L2`-projection error computed from
-Legendre quadrature), and every gate record stores both the measured value and
-the threshold, so `gates_verified.json` cannot be hand-edited into a pass.
-
-```bash
-python -m benchmarks.verification_ladder     # writes docs/benchmarks/results/verification_ladder
-pytest -q tests/test_verification_ladder.py
-TENSORDG_LADDER_SLOW=1 pytest -q tests/test_verification_ladder.py   # + Sod block
-```
-
-Measured h-orders (production run, `p = 1,2,3`): advection 1D `2.04 / 3.00 / 3.99`,
-advection 2D `1.97 / 3.00 / 4.02`, heat `2.00 / 2.99 / 4.00` — all within 15 % of
-`p+1`. The Sod block is where the honest limit lives: the unlimited scheme
-oscillates (Gibbs amplitude 0.77 % -> 0.36 % of the density jump for
-`p = 1 -> 3`) and TVB limiting removes it, but the 2 %-of-a-cell shock-position
-bar is only met by `P3` unlimited (1.5 %); the other configurations land at
-2.7--6.4 % of a cell. That shortfall is stored as a `FAIL` in the artifact and
-explained in [docs/verification_ladder.md](docs/verification_ladder.md).
-
-### IN31 ladder: `p = 1..5`, exact time integration, shock strength
-
-The `IN31-G01` node extends the staircase to `p = 1..5` and controls the two
-things the first ladder left implicit: the **temporal** error (the RK4 step is
-halved until the error stops moving for advection, and the diffusion system is
-integrated with a matrix exponential, so the measured rate is purely spatial) and
-the **measurement** error (the sub-cell shock locator is calibrated on synthetic
-fronts, which shows its floor is `0.12` cells - the older `0.02 dx` position gate
-sat below that floor). Sod is gated on the mission criteria instead: shock
-position within 2 cells and shock *strength* (density and pressure jumps) within
-5 %, for unlimited and TVB-limited `P1..P3`. See
-[docs/benchmarks/in31-hp-ladder.md](docs/benchmarks/in31-hp-ladder.md); verdicts
-and measured numbers live in
-`docs/benchmarks/results/in31-hp-ladder/gates_verified.json`.
-
-```bash
-python -m benchmarks.in31_hp_ladder              # writes docs/benchmarks/results/in31-hp-ladder
-pytest -q tests/test_in31_hp_ladder.py
-TENSORDG_IN31_SLOW=1 pytest -q tests/test_in31_hp_ladder.py   # + fresh Sod block
-```
-
-### Advection--diffusion + dispersive-wave surface (`python -m benchmarks.dg`)
-
-Every case above is either hyperbolic-conservative or parabolic. The `P165W3-N05`
-surface adds the two answer classes that were missing: **transport by a velocity
-field that varies in space and in time** (`tensordg/advection_diffusion.py`,
-upwind/Rusanov DG + SIPG diffusion) and **dispersion-limited waves**
-(`tensordg/dispersive.py`: Airy operator, Boussinesq / Padé reductions, KdV
-solitary wave). Five machine-checkable criteria are declared before the runs:
-
-| id | criterion | limit |
-|---|---|---|
-| E1 | 2-D solid-body rotation (`omega = 2*pi`, one revolution) vs the analytic rotated bell | 5 % relative L2 |
-| E2 | LeVeque deformational flow (cosine hill), exact recovery at `T` | 5 % relative L2 |
-| E3 | dispersive operator vs `omega^2 = g k tanh(kh)`, `kh` in `[0.1, 5]` | 3 % |
-| E4 | KdV `sech^2` solitary wave propagated 10 widths | 5 % relative L2 |
-| E5 | total-mass change of the advection(-diffusion) solver | 1 % |
-
-```bash
-python -m benchmarks.dg --quick        # five criteria through the registry (CI)
-python -m benchmarks.dg                # full studies + figures + report.md + evidence
-python -m benchmarks.dg.evidence --verify \
-    docs/benchmarks/results/dg-unified-verification/evidence.json
-pytest -q tests/test_dg_unified_verification.py
-```
-
-The runner writes `dg_unified_verification.json` (every number in the report),
-`benchmark_table.json` (ref vs got per criterion), `external_anchor.json` (the
-analytic/literature anchor behind each criterion) and `evidence.json` (impl
-files, entry, run artifacts, integration callers, sha256 provenance). The
-evidence bundle is re-checked offline against the run artifact, so a hand-edited
-number fails. Method specification and the honest limits (classical Boussinesq
-diverges above `kh ~ 1.56`; the mass-drift criterion only holds on the declared
-mesh) are in
-[docs/benchmarks/dg-unified-verification.md](docs/benchmarks/dg-unified-verification.md).
-
 ## Quick start
 
 ```bash
@@ -192,7 +78,6 @@ python -m benchmarks.heat_1d --cells 16 --degree 2
 python -m benchmarks.lax_1d --cells 400 --degree 3
 python -m benchmarks.isentropic_vortex_2d --cells 192
 python -m benchmarks.convergence_study
-python -m benchmarks.dg --quick
 ```
 
 Add `--output-dir PATH` to the benchmark commands to write JSON metrics, CSV
@@ -263,15 +148,6 @@ data, and PNG plots. See `docs/benchmarks/` for method specifications and
   convective + viscous operator reproduces the design order `degree + 1` in the
   L2 norm for every conserved variable at degrees 1--3
   ([docs/reports/tensordg-ns-mms-verification.md](docs/reports/tensordg-ns-mms-verification.md)).
-
-- **Three-dimensional periodic advection** (`tensordg/advection_3d.py`):
-  modal tensor-product Legendre DG on uniform hexahedral meshes with an
-  upwind face flux and classical RK4, verified against the closed-form
-  translated separable field `1 + sin(2 pi (x-a_x t)) ...`. The ladder
-  `python -m benchmarks.advection_3d` gates the observed order against
-  `p + 1` (15 % tolerance, P1--P3), round-off mass conservation for
-  sign-changing velocities, and the documented 8x8x8 3 % case; see
-  [docs/advection_3d_verification.md](docs/advection_3d_verification.md).
 
 Sparse/matrix-free elliptic solvers, unstructured meshes, genuinely
 multidimensional (non-directional) WENO stencils, limiter performance

@@ -1,6 +1,6 @@
 """Tiny helper to talk to the TensorPlatform REST API from mission scripts.
 
-Reads credentials from /srv/tensor/agent/agent.env (local, never committed) and
+Reads credentials from /root/tp-agent/agent.env (local, never committed) and
 exposes `token()`, `get(path)`, `post(path, body)` for the :8010 API.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import os
 import urllib.request
 
 
-ENV_PATH = "/srv/tensor/agent/agent.env"
+ENV_PATH = "/root/tp-agent/agent.env"
 
 
 def _env():

@@ -2270,7 +2270,7 @@
       ]
     }
   },
-  "cwd": "/srv/tensor/agent/work/m2546",
+  "cwd": "/root/tp-agent/work/m2546",
   "quick": false,
   "figure": "docs/figures/limiter_2d_verification.png"
 }
