@@ -528,7 +528,16 @@ def solve_poisson_2d_bc(
         solution = torch.from_numpy(u)
         residual = float(np.max(np.abs(matrix @ u - b)))
     else:
-        solution = torch.linalg.solve(matrix, rhs)
+        if all(kind == "dirichlet" for kind in metadata["bc"].values()):
+            solution = torch.linalg.solve(matrix, rhs)
+        else:
+            # Reuse the factorization for a residual correction. Face powers
+            # amplify small errors in the modal coefficients through the penalty.
+            factors, pivots = torch.linalg.lu_factor(matrix)
+            solution = torch.linalg.lu_solve(factors, pivots, rhs[:, None]).squeeze(1)
+            defect = torch.addmv(rhs, matrix, solution, alpha=-1)
+            correction = torch.linalg.lu_solve(factors, pivots, defect[:, None])
+            solution = solution + correction.squeeze(1)
         residual = float((matrix @ solution - rhs).abs().max())
     metadata["linear_residual"] = residual / max(float(torch.max(torch.abs(rhs)).item()), 1e-300)
     coeff = solution.reshape(nx, ny, degree + 1, degree + 1)
