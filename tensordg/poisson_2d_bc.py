@@ -535,7 +535,16 @@ def solve_poisson_2d_bc(
             # amplify small errors in the modal coefficients through the penalty.
             factors, pivots = torch.linalg.lu_factor(matrix)
             solution = torch.linalg.lu_solve(factors, pivots, rhs[:, None]).squeeze(1)
-            defect = torch.addmv(rhs, matrix, solution, alpha=-1)
+            if (matrix.device.type == "cpu" and matrix.dtype == torch.float64
+                    and not (matrix.requires_grad or rhs.requires_grad)
+                    and np.finfo(np.longdouble).eps < np.finfo(np.float64).eps):
+                # Widen the accumulation before subtracting nearly equal loads.
+                # einsum casts during contraction without a full extended matrix copy.
+                product = np.einsum("ij,j->i", matrix.numpy(), solution.numpy(),
+                                    dtype=np.longdouble)
+                defect = torch.from_numpy((rhs.numpy() - product).astype(np.float64))
+            else:
+                defect = torch.addmv(rhs, matrix, solution, alpha=-1)
             correction = torch.linalg.lu_solve(factors, pivots, defect[:, None])
             solution = solution + correction.squeeze(1)
         residual = float((matrix @ solution - rhs).abs().max())
