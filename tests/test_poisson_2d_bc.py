@@ -181,6 +181,28 @@ def test_numerical_face_power_local_source_and_boundary_signs():
                                atol=1e-12, rtol=0)
 
 
+@pytest.mark.parametrize("sparse", [False, True], ids=["dense", "sparse"])
+def test_transposed_rectangle_face_power_and_local_balance(sparse):
+    from tensordg import poisson_face_powers_2d
+
+    # Transpose the quadratic and swap the 3-by-5 mesh axes. The Neumann
+    # boundary now lies on the left, where the outward derivative is -y.
+    def exact(x, y):
+        return 0.4 + y*y + 0.5*x*x + x*y
+
+    data = dict(bc={"left": "neumann"}, neumann_flux={"left": lambda x, y: -y},
+                dirichlet_values={side: exact for side in ("bottom", "top", "right")})
+    x, y, coeff, _ = solve_poisson_2d_bc(
+        (5, 3), 2, forcing=lambda x, y: -3 + 0*x + 0*y, sparse=sparse, **data)
+    qx, qy = poisson_face_powers_2d(coeff, **data)
+    xf = torch.arange(6, dtype=x.dtype) / 5
+    yf = torch.arange(4, dtype=y.dtype) / 3
+    torch.testing.assert_close(qx, -(xf[:, None] + y) / 3, atol=3e-13, rtol=0)
+    torch.testing.assert_close(qy, -(x[:, None] + 2*yf) / 5, atol=3e-13, rtol=0)
+    balance = qx.diff(dim=0) + qy.diff(dim=1)
+    torch.testing.assert_close(balance, torch.full_like(balance, -0.2), atol=1e-12, rtol=0)
+
+
 def test_pure_neumann_heat_balance_and_reference_offset():
     from tensordg import poisson_face_powers_2d
 
