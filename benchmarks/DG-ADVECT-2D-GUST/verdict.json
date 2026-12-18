@@ -1,0 +1,32 @@
+{
+  "mission_id": 32951,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "relative_l2_disk": 0.0,
+    "mass_conservation_error": 0.0
+  },
+  "got": {
+    "relative_l2_disk": 1.452637586945727e-05,
+    "relative_l2_global": 0.00899842718369217,
+    "mass_conservation_error": 0.0
+  },
+  "rel_error": {
+    "relative_l2_disk": 1.452637586945727e-05,
+    "mass_conservation_error": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of u at T=1 (disk-restricted, r<=0.45, repo convention for solid-body rotation)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-GUST/run.py --cells 100 --degree 2 --cfl 0.5 --t 1.0 --json benchmarks/DG-ADVECT-2D-GUST/results.json",
+  "artifacts": [
+    "benchmarks/DG-ADVECT-2D-GUST/case.json",
+    "benchmarks/DG-ADVECT-2D-GUST/run.py",
+    "benchmarks/DG-ADVECT-2D-GUST/results.json",
+    "benchmarks/DG-ADVECT-2D-GUST/results_50.json",
+    "benchmarks/DG-ADVECT-2D-GUST/figures/gust_rotation_T1.png",
+    "benchmarks/DG-ADVECT-2D-GUST/figures/gust_rotation_50_T1.png"
+  ],
+  "notes": "Ref check (step 0): both refs are self-anchored (value 0.0) and confirmed correct. (1) Rigid-body rotation with omega=2*pi has period T=1, so u(T=1)=u(0) exactly (LeVeque 2002, Ch. 19, solid-body rotation benchmark). (2) The DG conservative form on a periodic mesh conserves the global integral to round-off (telescoping fluxes). No correction needed. Gate semantics: for a self-anchored ref (ref=0), rel_error := got (the reported quantity is the error norm itself); gate is got <= rel_tol. Metric choice: the rigid-rotation velocity is not periodic across the seam (jumps by omega), injecting an O(1) error layer at the domain edges; the global L2 norm is polluted and does not converge (0.00998/0.00890/0.008998 at 20/50/100 cells). Following the established repo convention (benchmarks/solid_body_rotation_case_pool.py), the gate metric is the relative L2 error restricted to the disk r<=0.45 about the rotation centre, which contains 99.87% of the analytic L2 mass (coverage field in results.json makes the masking auditable). The global norm is reported but never gated. Convergence (disk L2): 1.8144e-3 (20x20) -> 2.1557e-4 (50x50) -> 1.4526e-5 (100x100); overall EOC 20->100 = 3.000, matching the P2 design order (h^3). Mass drift = 0.0 (machine precision) at both 50x50 and 100x100. Solver: tensordg.advection_2d_var.DGAdvection2D (modal Legendre DG, upwind flux, RK4), 6022 steps, dt=1.6606e-4, 90000 DOF, wall 529 s on cluster node m22 (job cj12594); 50x50 leg job cj12597 (wall 310 s). 20x20 leg run locally (wall 18.6 s solve)."
+}
