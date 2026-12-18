@@ -1,0 +1,38 @@
+{
+  "case": "DG-ADVECT-2D-FLOWER",
+  "params": {
+    "cells": 32,
+    "degree": 2,
+    "cfl": 0.5,
+    "t_end": 1.0
+  },
+  "results": {
+    "relative_l2_error": 0.0880303879215643,
+    "absolute_l2_error": 0.034352708572189986,
+    "reference_l2_error": 0.3902369327600657,
+    "mass_drift_abs": 5.551115123125783e-17,
+    "mass_drift_rel": 2.376901938837062e-16
+  },
+  "meta": {
+    "ncells": [
+      32,
+      32
+    ],
+    "degree": 2,
+    "start_time": 0.0,
+    "final_time": 1.0,
+    "dt": 0.0005189413596263622,
+    "steps": 1927,
+    "cfl": 0.5,
+    "max_speed": [
+      3.0106929596902186,
+      3.0106929596902186
+    ],
+    "dofs": 9216,
+    "mass_initial": 0.23354413711496053,
+    "mass_final": 0.23354413711496047,
+    "mass_drift_abs": 5.551115123125783e-17,
+    "mass_drift_rel": 2.376901938837062e-16,
+    "mass_drift_max_rel_history": 4.753803877674124e-16
+  }
+}
