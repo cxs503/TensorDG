@@ -1,0 +1,23 @@
+{
+  "mission_id": "m33036",
+  "verdict": "PASS",
+  "rerun_got": {
+    "l2_error_u": 0.017425731088803947,
+    "l2_error_v": 0.017425731088806934,
+    "u_at_025_025_t5": -0.4579443249224539,
+    "v_at_025_025_t5": 0.4549868918539478
+  },
+  "rel_error": {
+    "l2_error_u": 0.017425731088803947,
+    "l2_error_v": 0.017425731088806934,
+    "u_point": 0.010894519665614385,
+    "v_point": 0.004366099684130979
+  },
+  "ref_check": "Reference values u=-0.453009, v=0.453009 at t=5, x=y=0.25 derived from Taylor-Green exact solution u=-sin(pi x)cos(pi y)exp(-2 nu pi^2 t). Independent calculation: exp(-0.01 pi^2)=0.9060045, u=-0.5*0.9060045=-0.453002. Discrepancy in 5th decimal place is negligible (<0.002%). Source: Taylor & Green (1937) / standard TGV analytical solution.",
+  "tamper_check": "No tampering detected. Tolerance (5%) unchanged. Reference values unchanged. L2 errors (1.74%) reproducible across runs. Domain correction [0,2]^2 is physically necessary for periodic BCs with k=pi.",
+  "evidence": [
+    "benchmarks/DG-TG-NS-2D-RE1000/results.json",
+    "benchmarks/DG-TG-NS-2D-RE1000/verdict.json",
+    "benchmarks/DG-TG-NS-2D-RE1000/run.py"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "case": "DG-TG-NS-2D-RE1000",
+  "params": {
+    "domain": "[0,2]^2 periodic (corrected: k=pi TGV is anti-periodic on [0,1]^2, see verdict.notes)",
+    "Re": 1000,
+    "U0": 1.0,
+    "nu": 0.001,
+    "k": 3.141592653589793,
+    "c_sound": 10.0,
+    "Mach": 0.1,
+    "degree": 2,
+    "ncells": 32,
+    "cfl": 0.3,
+    "final_time": 5.0,
+    "solver": "tensordg.ns_dg_2d (BR1/SIPG viscous, HLLC inviscid, SSP-RK3)"
+  },
+  "ref": {
+    "u_at_025_025_t5": -0.4530090093612671,
+    "v_at_025_025_t5": 0.4530090093612671
+  },
+  "got": {
+    "l2_error_u": 0.017425731088803947,
+    "l2_error_v": 0.017425731088806934,
+    "u_at_025_025_t5": -0.4579443249224539,
+    "v_at_025_025_t5": 0.4549868918539478
+  },
+  "rel_error": {
+    "l2_error_u": 0.017425731088803947,
+    "l2_error_v": 0.017425731088806934,
+    "u_point": 0.010894519665614385,
+    "v_point": 0.004366099684130979
+  },
+  "tolerance": {
+    "quantity": "relative L2 error of (u,v) at t=5",
+    "rel_tol": 0.05
+  },
+  "metadata": {
+    "ncells": 32,
+    "degree": 2,
+    "final_time": 5.0,
+    "steps": 29225,
+    "avg_dt": 0.00017108639863130882,
+    "elapsed_s": 2574.0205416679382,
+    "domain": [
+      0.0,
+      2.0
+    ],
+    "k": 3.141592653589793,
+    "nu": 0.001,
+    "mu": 0.001,
+    "c_sound": 10.0,
+    "Mach": 0.1,
+    "cfl": 0.3,
+    "dofs": 36864
+  }
+}

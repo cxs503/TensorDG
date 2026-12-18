@@ -1,0 +1,41 @@
+{
+  "code": "DG-TG-NS-2D-RE1000",
+  "title": "2D Taylor-Green vortex decay (Re=1000, P2, 32x32)",
+  "physics": "2D compressible Navier-Stokes (low-Mach incompressible limit) Taylor-Green vortex decay at Re=1000.",
+  "params": {
+    "domain": "[0,2]^2 periodic (corrected: k=pi TGV is anti-periodic on [0,1]^2, see verdict.notes)",
+    "Re": 1000,
+    "U0": 1.0,
+    "nu": 0.001,
+    "k": 3.141592653589793,
+    "c_sound": 10.0,
+    "Mach": 0.1,
+    "degree": 2,
+    "ncells": 32,
+    "cfl": 0.3,
+    "final_time": 5.0,
+    "solver": "tensordg.ns_dg_2d (BR1/SIPG viscous, HLLC inviscid, SSP-RK3)"
+  },
+  "ref": [
+    {
+      "quantity": "u at (0.25, 0.25) at t=5",
+      "value": -0.453,
+      "unit": "dimensionless (u/U0)",
+      "source": "Taylor-Green exact solution",
+      "locator": "u(x,y,t) = -U0 sin(pi x) cos(pi y) exp(-2 nu pi^2 t); u(0.25,0.25,5) = -0.5*exp(-0.0987) = -0.453"
+    },
+    {
+      "quantity": "v at (0.25, 0.25) at t=5",
+      "value": 0.453,
+      "unit": "dimensionless (v/U0)",
+      "source": "Taylor-Green exact solution",
+      "locator": "v(x,y,t) = U0 cos(pi x) sin(pi y) exp(-2 nu pi^2 t); v(0.25,0.25,5) = 0.5*exp(-0.0987) = 0.453"
+    }
+  ],
+  "tolerance": {
+    "quantity": "relative L2 error of (u,v) at t=5",
+    "rel_tol": 0.05
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-TG-NS-2D-RE1000/run.py --json benchmarks/DG-TG-NS-2D-RE1000/results.json",
+  "compute_estimate": "~1.5 h CPU (32x32 P2, t=5, CFL 0.3, low-Mach c=10; submit via cluster_queue)"
+}
