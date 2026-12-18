@@ -1,0 +1,51 @@
+{
+  "code": "DG-ADVECT-2D-CONE",
+  "title": "2D advection of a LeVeque C0 cone (rigid-body rotation, one full revolution)",
+  "mission_id": 32901,
+  "round": 1,
+  "physics": "2D linear advection of a C0 (peaked, derivative-discontinuous) cone profile under rigid-body rotation on a periodic unit square. The cone is axisymmetric about the rotation centre (0.5, 0.5), so under solid-body rotation with omega=2*pi every characteristic is a closed circle and the exact solution is stationary: u(T=1) = u(0) identically (self-anchored reference).",
+  "params": {
+    "ic": "LeVeque Ch.19 cone: u = 1 - r/0.15 for r<=0.15 else 0, centered at (0.5,0.5), r=sqrt((x-0.5)^2+(y-0.5)^2)",
+    "cfl": 0.5,
+    "cells": 100,
+    "t_end": 1.0,
+    "degree": 2,
+    "domain": "periodic unit square [0,1]^2",
+    "solver": "tensordg.advection_2d_var.DGAdvection2D (upwind, RK4, cone_profile already implemented)",
+    "velocity": "solid-body rotation a = 2pi*(-(y-0.5), (x-0.5)), omega=2pi -> period T=1",
+    "cone_center": [0.5, 0.5],
+    "cone_radius": 0.15,
+    "rotation_center": [0.5, 0.5],
+    "time_stepping": "classical RK4, dt=T/steps (exact endpoint alignment)"
+  },
+  "ref": [
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Self-anchored exact solution (u(T=1) = u(0))",
+      "locator": "Rigid-body rotation has closed circular characteristics; LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch.19",
+      "quantity": "relative L2 error of u at T=1"
+    },
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Self-anchored (conservation law)",
+      "locator": "DG conservative form, global integral invariant",
+      "quantity": "mass conservation error"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of u at T=1"
+  },
+  "ref_verification": {
+    "date": "2026-12-17",
+    "method": "self-anchored exact solution: the cone is a function of r=|x-(0.5,0.5)| only and the rigid-rotation velocity a=2*pi*(-(y-0.5),(x-0.5)) preserves r, so u(x,y,t)=u(x,y,0) for all t and u(T=1)=u(0) identically. Both reference values (relative L2 error = 0, mass drift = 0) follow from the PDE itself; no third-party solver needed. Cross-checked against the pre-registered sibling case benchmarks/DG-SOLID-ROT-COSBELL-100-P2 (same solver, same velocity, same norm conventions).",
+    "corrections": "none (design values confirmed)"
+  },
+  "norm_convention": "Primary gate is the global relative L2 error (no mask) because the cone support (r<=0.15) is well inside the domain and the exact field is zero outside it; the disk-masked L2 (r<=0.45, same convention as the COSBELL sibling) is reported for cross-comparison. The rigid-rotation velocity is discontinuous across the periodic seam but the cone never reaches it, so the seam layer contributes only round-off-level noise to the global norm.",
+  "zero_ref_convention": "For the two quantities with ref=0 (relative L2 error, mass drift) the ratio |got-ref|/|ref| is undefined; per the pre-registered convention the error quantity itself is bounded: relative_l2 <= 0.02 (declared tolerance) and mass_drift_rel <= 1e-12 (float64 machine-precision line).",
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-CONE/run.py --cells 100 --degree 2 --cfl 0.5 --t 1.0 --json benchmarks/DG-ADVECT-2D-CONE/results.json",
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-CONE/run.py",
+  "compute_estimate": "~2 min CPU (100x100 P2, T=1, CFL 0.5)"
+}
