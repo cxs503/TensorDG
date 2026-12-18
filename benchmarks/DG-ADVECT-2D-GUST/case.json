@@ -1,0 +1,40 @@
+{
+  "code": "DG-ADVECT-2D-GUST",
+  "title": "2D advection of a LeVeque gust (smooth anisotropic profile, rigid-body rotation, one full revolution)",
+  "mission_id": 32951,
+  "round": 1,
+  "physics": "2D linear advection of a smooth anisotropic (elliptical) gust profile under rigid-body rotation on a periodic unit square. The gust is centred at the rotation centre (0.5, 0.5), so it rotates in place; after one full revolution (omega=2*pi, T=1) the exact solution equals the initial condition (self-anchored reference, LeVeque 2002).",
+  "params": {
+    "ic": "gust: u = exp(-((x-0.5)^2/(2*0.1^2) + (y-0.5)^2/(2*0.2^2)))*(1+0.5*sin(2*pi*x))",
+    "cfl": 0.5,
+    "cells": 100,
+    "t_end": 1.0,
+    "degree": 2,
+    "domain": "periodic unit square [0,1]^2",
+    "solver": "tensordg.advection_2d_var.DGAdvection2D (upwind, RK4)",
+    "velocity": "solid-body rotation a = 2pi*(-(y-0.5), (x-0.5)), omega=2pi -> period T=1",
+    "disk_radius": 0.45
+  },
+  "ref": [
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Self-anchored exact solution (u(T=1) = u(0))",
+      "locator": "Rigid-body rotation has closed circular characteristics; LeVeque 2002",
+      "quantity": "relative L2 error of u at T=1 (disk-restricted, r<=0.45, per repo convention for solid-body rotation)"
+    },
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Self-anchored (conservation law)",
+      "locator": "DG conservative form, global integral invariant",
+      "quantity": "mass conservation error (relative drift)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of u at T=1 (disk-restricted, r<=0.45)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-GUST/run.py --cells 100 --degree 2 --cfl 0.5 --t 1.0 --json benchmarks/DG-ADVECT-2D-GUST/results.json",
+  "compute_estimate": "~2 min CPU (100x100 P2, T=1, CFL 0.5)"
+}

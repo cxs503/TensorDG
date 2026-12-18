@@ -1,0 +1,20 @@
+{
+  "mission_id": 32961,
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_disk": 1.452637586945727e-05,
+    "mass_conservation_error": 0.0,
+    "relative_l2_global": 0.00899842718369217
+  },
+  "rel_error": {
+    "relative_l2_disk": 1.452637586945727e-05,
+    "mass_conservation_error": 0.0
+  },
+  "ref_check": "Reference values are self-anchored (u(T=1)=u(0) for rigid-body rotation, LeVeque 2002 Ch.19; mass conservation is exact for conservative DG). No external reference needed. The disk-restricted L2 metric (r<=0.45) follows repo convention to avoid seam discontinuity pollution.",
+  "tamper_check": "git diff main...HEAD shows only new files (run.py, results.json, figures, etc.). No modification of reference values, tolerances, or test logic. Results are reproducible (identical to m32951).",
+  "evidence": [
+    "benchmarks/DG-ADVECT-2D-GUST/results.json (rerun output)",
+    "benchmarks/DG-ADVECT-2D-GUST/figures/gust_rotation_T1.png (rerun figure)",
+    "git diff main...HEAD (tamper check)"
+  ]
+}

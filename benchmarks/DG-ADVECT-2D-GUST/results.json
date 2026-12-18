@@ -1,0 +1,50 @@
+{
+  "benchmark": "DG-ADVECT-2D-GUST",
+  "mission_id": 32951,
+  "round": 1,
+  "params": {
+    "cells": 100,
+    "degree": 2,
+    "cfl": 0.5,
+    "t_end": 1.0,
+    "disk_radius": 0.45,
+    "sigma_x": 0.1,
+    "sigma_y": 0.2,
+    "omega": 6.283185307179586
+  },
+  "solver": {
+    "ncells": [
+      100,
+      100
+    ],
+    "degree": 2,
+    "dt": 0.00016605778811026238,
+    "steps": 6022,
+    "dofs": 90000,
+    "max_speed": [
+      3.0106929596902186,
+      3.0106929596902186
+    ],
+    "wall_time_s": 529.1105704903603
+  },
+  "metrics": {
+    "relative_l2_disk": 1.452637586945727e-05,
+    "absolute_l2_disk": 3.711489644607399e-06,
+    "reference_l2_disk": 0.25550004198989973,
+    "relative_l2_global": 0.00899842718369217,
+    "absolute_l2_global": 0.0023006254323338017,
+    "reference_l2_global": 0.2556697282057491,
+    "mass_initial": 0.12410297587742798,
+    "mass_final": 0.12410297587742798,
+    "mass_drift_rel": 0.0,
+    "disk_coverage_of_l2_mass": 0.9986747972133209
+  },
+  "gate": {
+    "quantity": "relative_l2_disk",
+    "ref": 0.0,
+    "rel_tol": 0.02,
+    "got": 1.452637586945727e-05,
+    "rel_error": 1.452637586945727e-05,
+    "passed": true
+  }
+}
