@@ -1,0 +1,37 @@
+{
+  "code": "DG-ADVECT-2D-FLOWER",
+  "title": "2D advection of a LeVeque 6-petal flower (rigid-body rotation, one full revolution)",
+  "physics": "2D linear advection of a C1 multi-lobed (6-petal flower) profile under rigid-body rotation on a periodic unit square.",
+  "params": {
+    "ic": "6-petal flower: u = 0.5*(1+cos(pi*r/0.5))*(1+0.5*cos(6*theta)) for r<=0.5 else 0; r=sqrt((x-0.5)^2+(y-0.5)^2), theta=atan2(y-0.5,x-0.5)",
+    "cfl": 0.5,
+    "cells": 100,
+    "t_end": 1.0,
+    "degree": 2,
+    "domain": "periodic unit square [0,1]^2",
+    "solver": "tensordg.advection_2d_var.DGAdvection2D (upwind, RK4)",
+    "velocity": "solid-body rotation a = 2pi*(-(y-0.5), (x-0.5)), omega=2pi -> period T=1"
+  },
+  "ref": [
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Self-anchored exact solution (u(T=1) = u(0))",
+      "locator": "Rigid-body rotation has closed circular characteristics; LeVeque 2002",
+      "quantity": "relative L2 error of u at T=1"
+    },
+    {
+      "unit": "relative",
+      "value": 0.0,
+      "source": "Self-anchored (conservation law)",
+      "locator": "DG conservative form, global integral invariant",
+      "quantity": "mass conservation error"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L2 error of u at T=1"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-FLOWER/run.py --cells 100 --degree 2 --cfl 0.5 --t 1.0 --json benchmarks/DG-ADVECT-2D-FLOWER/results.json",
+  "compute_estimate": "~2 min CPU (100x100 P2, T=1, CFL 0.5)"
+}
