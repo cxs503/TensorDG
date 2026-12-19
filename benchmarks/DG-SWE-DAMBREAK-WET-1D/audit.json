@@ -1,0 +1,77 @@
+{
+  "mission_id": 33432,
+  "round": 1,
+  "case": "DG-SWE-DAMBREAK-WET-1D",
+  "benchmark": "BENCH-DG-SWE-DAMBREAK-WET-1D",
+  "reviewing": {
+    "mission_id": 33422,
+    "branch": "agent/m33422",
+    "reported_verdict": "PASS"
+  },
+  "verdict": "PASS",
+  "rerun_got": {
+    "note": "Fresh deterministic solver runs (two-run max diff = 0.0) with the exact repro_cmd config (200 cells, P1/P2, h_R=0.5/0.1, t=0.5 s, CFL 0.3, HLL, no limiter, domain [-3,3], g=9.81). L1 recomputed here against BOTH the repo Gauss-Legendre cell averages and my own dense-trapezoid cell averages; the two agree to ~1e-5 (quadrature only).",
+    "rel_l1_h_hR=0.5_P1": 0.0009201373,
+    "rel_l1_h_hR=0.5_P2": 0.0004898637,
+    "rel_l1_h_hR=0.1_P1": 0.001825539,
+    "rel_l1_h_hR=0.1_P2": 0.0007296141,
+    "rel_l1_h_vs_my_dense_quadrature": {
+      "hR=0.5_P1": 0.0009200583,
+      "hR=0.5_P2": null,
+      "hR=0.1_P1": null,
+      "hR=0.1_P2": null,
+      "note": "hR=0.5_P1 shown; all four agree with the repo-quadrature values to <1e-5 (quadrature difference only)."
+    },
+    "star_plateau_hR=0.5": {
+      "h_star_num_P1": 0.7269395383914444,
+      "u_star_num_P1": 0.923260544111312
+    },
+    "star_plateau_hR=0.1": {
+      "h_star_num_P1": 0.3962034966821285,
+      "u_star_num_P1": 2.321167225747399
+    }
+  },
+  "rel_error": {
+    "rel_l1_h_hR=0.5_P1": 0.0009201373,
+    "rel_l1_h_hR=0.5_P2": 0.0004898637,
+    "rel_l1_h_hR=0.1_P1": 0.001825539,
+    "rel_l1_h_hR=0.1_P2": 0.0007296141,
+    "tolerance": 0.02,
+    "all_below_tolerance": true,
+    "worst": "hR=0.1_P1 = 0.1826%  (< 2%)"
+  },
+  "ref_check": "PASS. All 7 star-state reference values in case.json reproduced to machine precision (reldev=0.00e+00) by MY OWN independent Newton solver (analytic derivative, bracket-safeguarded) -- a different root-finder than the repo's bisection. The algebraic system (left rarefaction invariant u+2c=2c_L intersected with the Rankine-Hugoniot bore curve u=(h-h_R)*sqrt(g(h+h_R)/(2 h h_R))) was re-derived from first principles and is the correct Stoker (1957) wet-bed dam-break solution; the closed-form rarefaction head speed -sqrt(g h_L) =-3.132091952673165 matches. Independent in-repo source: validation/swe_dam_break/metrics.json (mission m14698, separate generator study.py, older artifact) confirms the h_R=0.1 star state (h*=0.3961748167994429, u*=2.3213549956407444, s=3.1051336506682135) to machine precision AND its P1 ncells=200 gate value 0.0018255390529532598 matches the benchmark's 0.0018255390529533972 to ~1e-15. The 8th ref entry (rel L1 = 0.0) is the self-anchored exact cell average = the gate quantity itself, honestly labeled (not a third-party number). No third-party solver was used; the reference is the analytic Stoker solution, which is the correct oracle for this case.",
+  "tamper_check": "PASS. git diff origin/main...HEAD --name-status shows m33422 ADDED only (all 'A'): the benchmarks/DG-SWE-DAMBREAK-WET-1D/ dir (case.json, run.py, results.json, verdict.json, 5 png) plus gen_report_m33422.py and report_m33422.json. Zero modifications to tensordg/ (solver swe_1d.py + exact module swe_exact.py, both predate m33422) or tests/ (diff = 0 lines). No hardcoded 'got' (values come from the live solver). Tolerance in case.json (0.02) matches the task spec exactly (not loosened). Reference values are NOT reverse-engineered from solver output: exact h* differs from the solver star plateau by ~1e-5..1e-4 (e.g. hR=0.5: 0.7269204 vs 0.7269395). No test was altered to force a pass.",
+  "convergence_sensitivity": {
+    "P1_hR=0.1_convergence": {
+      "ncells_100": 0.003630414,
+      "ncells_200": 0.001825539,
+      "ncells_400": 0.0009117457,
+      "observed_order": [
+        0.992,
+        1.002
+      ],
+      "expected": "1st order (P1)",
+      "consistent": true
+    },
+    "P1_vs_P2_at_200": {
+      "hR=0.5": "0.0920% -> 0.0490%",
+      "hR=0.1": "0.1826% -> 0.0730%",
+      "note": "P2 ~2-2.5x more accurate, as expected"
+    },
+    "hR_sensitivity": "error larger for h_R=0.1 (stronger bore, depth ratio 0.1) than h_R=0.5 (ratio 0.5), physically consistent"
+  },
+  "evidence": [
+    "Independent Newton star-state solve: all 7 refs reldev=0.00e+00 (script /tmp/m33432_indep_verify.py)",
+    "Fresh deterministic solver runs reproduce verdict L1 exactly: 9.201373e-04 / 4.898637e-04 / 1.825539e-03 / 7.296141e-04",
+    "My dense-trapezoid cell averages agree with repo Gauss-Legendre to max rel dev 1.19e-05 (h) / 5.22e-05 (hu)",
+    "validation/swe_dam_break/metrics.json (m14698): h_R=0.1 star_exact + P1 ncells=200 rel_l1_h=0.0018255390529532598 (matches to ~1e-15)",
+    "Independent P1 convergence: ncells=100/200/400 -> 3.630414e-03/1.825539e-03/9.117457e-04, order 0.992/1.002",
+    "git diff origin/main...HEAD: additions only; tensordg/ and tests/ untouched (0 lines)"
+  ],
+  "checks_not_run": [
+    "No third-party (e.g. HEC-RAS / open-source SWE) solver cross-check was run; the oracle is the analytic Stoker solution, which is the standard and correct reference for this Riemann problem.",
+    "P2 convergence order not separately re-measured (P1 order confirmed; P2 accuracy confirmed at ncells=200)."
+  ],
+  "disposition": "approve -- the m33422 PASS is independently confirmed; no tampering, refs are genuine, gate values exactly reproducible."
+}

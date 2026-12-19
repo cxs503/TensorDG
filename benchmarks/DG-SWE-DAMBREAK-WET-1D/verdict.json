@@ -1,0 +1,60 @@
+{
+  "mission_id": 33422,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "star-region depth h* for h_R = 0.5 m": 0.7269204461872865,
+    "star-region velocity u* for h_R = 0.5 m": 0.9233639019770798,
+    "bore (shock) speed for h_R = 0.5 m": 2.957918120187525,
+    "rarefaction head speed for h_R = 0.5 m": -3.132091952673165,
+    "star-region depth h* for h_R = 0.1 m": 0.3961748167994429,
+    "star-region velocity u* for h_R = 0.1 m": 2.3213549956407444,
+    "bore (shock) speed for h_R = 0.1 m": 3.1051336506682135,
+    "relative L1 error of depth h vs exact cell averages (h_R = 0.5, 200 cells, P1)": 0.0
+  },
+  "got": {
+    "rel_l1_h_hR=0.5_P1": 0.0009201372910610587,
+    "rel_l1_h_hR=0.5_P2": 0.0004898637325357961,
+    "rel_l1_h_hR=0.1_P1": 0.0018255390529533972,
+    "rel_l1_h_hR=0.1_P2": 0.0007296140515428792,
+    "h_star_num_hR=0.5_P1": 0.7269395383914444,
+    "h_star_num_hR=0.5_P2": 0.7269195190815982,
+    "h_star_num_hR=0.1_P1": 0.3962034966821285,
+    "h_star_num_hR=0.1_P2": 0.39616642230978344,
+    "u_star_num_hR=0.5_P1": 0.923260544111312,
+    "u_star_num_hR=0.5_P2": 0.9233635806270684,
+    "u_star_num_hR=0.1_P1": 2.321167225747399,
+    "u_star_num_hR=0.1_P2": 2.321380199561535
+  },
+  "rel_error": {
+    "rel_l1_h_hR=0.5_P1": 0.0009201372910610587,
+    "rel_l1_h_hR=0.5_P2": 0.0004898637325357961,
+    "rel_l1_h_hR=0.1_P1": 0.0018255390529533972,
+    "rel_l1_h_hR=0.1_P2": 0.0007296140515428792,
+    "h_star_rel_hR=0.5_P1": 2.6264502887634632e-05,
+    "h_star_rel_hR=0.5_P2": 1.2753881020716134e-06,
+    "h_star_rel_hR=0.1_P1": 7.239198825739963e-05,
+    "h_star_rel_hR=0.1_P2": 2.118885225280827e-05,
+    "u_star_rel_hR=0.5_P1": 0.00011193622097048149,
+    "u_star_rel_hR=0.5_P2": 3.4802098154532556e-07,
+    "u_star_rel_hR=0.1_P1": 8.088805619910318e-05,
+    "u_star_rel_hR=0.1_P2": 1.0857417688267333e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L1 error of depth h vs exact cell averages (h_R = 0.5 and 0.1, 200 cells, P1/P2)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SWE-DAMBREAK-WET-1D/run.py --ncells 200 --degree 1 2 --h-right 0.5 0.1 --final-time 0.5",
+  "artifacts": [
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/case.json",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/run.py",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/results.json",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/verdict.json",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.5_P1.png",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.5_P2.png",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.1_P1.png",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.1_P2.png",
+    "benchmarks/DG-SWE-DAMBREAK-WET-1D/combined_profiles.png"
+  ],
+  "notes": "Reference values verified two ways: (1) tensordg.swe_exact.stoker_star_state (repo bisection) reproduces every case.json digit exactly; (2) an independent scipy-free bisection on the same two-curve residual agrees to ~1e-12. All four configurations (h_R=0.5/0.1 x P1/P2, 200 cells, t=0.5 s) have rel L1(h) <= 2%: hR=0.5_P1=0.0920%, hR=0.5_P2=0.0490%, hR=0.1_P1=0.1826%, hR=0.1_P2=0.0730%. The numerical star plateau (h*, u*) and the bore speed match the exact Stoker values to <1% (band between wave tail and shock, 3-dx margin). Mass is conserved to round-off (transmissive walls, flat bed) and the depth is positive everywhere. The last case.json ref entry (rel L1 = 0.0, self-anchored exact cell averages) is the gate quantity itself: the measured value is the solver error against the exact solution, not a third-party number."
+}

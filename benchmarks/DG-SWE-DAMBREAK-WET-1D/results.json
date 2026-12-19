@@ -1,0 +1,243 @@
+{
+  "mission_id": 33422,
+  "round": 1,
+  "case": "DG-SWE-DAMBREAK-WET-1D",
+  "config": {
+    "ncells": 200,
+    "degrees": [
+      1,
+      2
+    ],
+    "h_right": [
+      0.5,
+      0.1
+    ],
+    "cfl": 0.3,
+    "flux": "hll",
+    "limiter": null,
+    "final_time": 0.5,
+    "domain": [
+      -3.0,
+      3.0
+    ],
+    "g": 9.81
+  },
+  "reference_cross_check": {
+    "max_rel_dev_repo_vs_case": 5.72070976403217e-16,
+    "details": {
+      "hR=0.5 h_star": {
+        "ref": 0.7269204461872865,
+        "repo": 0.7269204461872865,
+        "independent": 0.7269204461872865
+      },
+      "hR=0.5 u_star": {
+        "ref": 0.9233639019770798,
+        "repo": 0.9233639019770798,
+        "independent": 0.9233639019770798
+      },
+      "hR=0.5 shock_speed": {
+        "ref": 2.957918120187525,
+        "repo": 2.957918120187525,
+        "independent": 2.957918120187525
+      },
+      "hR=0.5 wave_head": {
+        "ref": -3.132091952673165,
+        "repo": -3.132091952673165,
+        "independent": -3.132091952673165
+      },
+      "hR=0.1 h_star": {
+        "ref": 0.3961748167994429,
+        "repo": 0.3961748167994429,
+        "independent": 0.3961748167994431
+      },
+      "hR=0.1 u_star": {
+        "ref": 2.3213549956407444,
+        "repo": 2.3213549956407444,
+        "independent": 2.3213549956407435
+      },
+      "hR=0.1 shock_speed": {
+        "ref": 3.1051336506682135,
+        "repo": 3.1051336506682135,
+        "independent": 3.1051336506682117
+      },
+      "hR=0.1 wave_head": {
+        "ref": -3.132091952673165,
+        "repo": -3.132091952673165,
+        "independent": -3.132091952673165
+      }
+    }
+  },
+  "runs": [
+    {
+      "config": {
+        "h_right": 0.5,
+        "degree": 1,
+        "ncells": 200,
+        "cfl": 0.3,
+        "flux": "hll",
+        "limiter": null,
+        "final_time": 0.5,
+        "domain": [
+          -3.0,
+          3.0
+        ]
+      },
+      "wall_seconds": 6.361675629392266,
+      "steps": 629,
+      "time_reached": 0.5,
+      "rel_l1_h": 0.0009201372910610587,
+      "h_star_num": 0.7269395383914444,
+      "u_star_num": 0.923260544111312,
+      "h_star_ref": 0.7269204461872865,
+      "u_star_ref": 0.9233639019770798,
+      "h_star_rel": 2.6264502887634632e-05,
+      "u_star_rel": 0.00011193622097048149,
+      "band_cells": 72,
+      "mass": 4.4999999999999085,
+      "mass0": 4.5,
+      "mass_rel": 2.032941716202509e-14,
+      "h_min": 0.47910984329631495
+    },
+    {
+      "config": {
+        "h_right": 0.5,
+        "degree": 2,
+        "ncells": 200,
+        "cfl": 0.3,
+        "flux": "hll",
+        "limiter": null,
+        "final_time": 0.5,
+        "domain": [
+          -3.0,
+          3.0
+        ]
+      },
+      "wall_seconds": 11.597834259271622,
+      "steps": 1049,
+      "time_reached": 0.5,
+      "rel_l1_h": 0.0004898637325357961,
+      "h_star_num": 0.7269195190815982,
+      "u_star_num": 0.9233635806270684,
+      "h_star_ref": 0.7269204461872865,
+      "u_star_ref": 0.9233639019770798,
+      "h_star_rel": 1.2753881020716134e-06,
+      "u_star_rel": 3.4802098154532556e-07,
+      "band_cells": 72,
+      "mass": 4.500000000002016,
+      "mass0": 4.5,
+      "mass_rel": 4.480366694931743e-13,
+      "h_min": 0.4996176067684931
+    },
+    {
+      "config": {
+        "h_right": 0.1,
+        "degree": 1,
+        "ncells": 200,
+        "cfl": 0.3,
+        "flux": "hll",
+        "limiter": null,
+        "final_time": 0.5,
+        "domain": [
+          -3.0,
+          3.0
+        ]
+      },
+      "wall_seconds": 7.917739789932966,
+      "steps": 773,
+      "time_reached": 0.5,
+      "rel_l1_h": 0.0018255390529533972,
+      "h_star_num": 0.3962034966821285,
+      "u_star_num": 2.321167225747399,
+      "h_star_ref": 0.3961748167994429,
+      "u_star_ref": 2.3213549956407444,
+      "h_star_rel": 7.239198825739963e-05,
+      "u_star_rel": 8.088805619910318e-05,
+      "band_cells": 40,
+      "mass": 3.299999999999907,
+      "mass0": 3.3,
+      "mass_rel": 2.8125649957170633e-14,
+      "h_min": 0.08827951781757537
+    },
+    {
+      "config": {
+        "h_right": 0.1,
+        "degree": 2,
+        "ncells": 200,
+        "cfl": 0.3,
+        "flux": "hll",
+        "limiter": null,
+        "final_time": 0.5,
+        "domain": [
+          -3.0,
+          3.0
+        ]
+      },
+      "wall_seconds": 13.59359478019178,
+      "steps": 1262,
+      "time_reached": 0.5,
+      "rel_l1_h": 0.0007296140515428792,
+      "h_star_num": 0.39616642230978344,
+      "u_star_num": 2.321380199561535,
+      "h_star_ref": 0.3961748167994429,
+      "u_star_ref": 2.3213549956407444,
+      "h_star_rel": 2.118885225280827e-05,
+      "u_star_rel": 1.0857417688267333e-05,
+      "band_cells": 40,
+      "mass": 3.2999999999976017,
+      "mass0": 3.3,
+      "mass_rel": 7.266914343001025e-13,
+      "h_min": 0.09992833777985294
+    }
+  ],
+  "rel_l1_h": {
+    "hR=0.5_P1": 0.0009201372910610587,
+    "hR=0.5_P2": 0.0004898637325357961,
+    "hR=0.1_P1": 0.0018255390529533972,
+    "hR=0.1_P2": 0.0007296140515428792
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L1 error of depth h vs exact cell averages (h_R = 0.5 and 0.1, 200 cells, P1/P2)"
+  },
+  "star_state_checks": {
+    "hR=0.5_P1": {
+      "h_star_rel": 2.6264502887634632e-05,
+      "u_star_rel": 0.00011193622097048149,
+      "band_cells": 72
+    },
+    "hR=0.5_P2": {
+      "h_star_rel": 1.2753881020716134e-06,
+      "u_star_rel": 3.4802098154532556e-07,
+      "band_cells": 72
+    },
+    "hR=0.1_P1": {
+      "h_star_rel": 7.239198825739963e-05,
+      "u_star_rel": 8.088805619910318e-05,
+      "band_cells": 40
+    },
+    "hR=0.1_P2": {
+      "h_star_rel": 2.118885225280827e-05,
+      "u_star_rel": 1.0857417688267333e-05,
+      "band_cells": 40
+    }
+  },
+  "mass_conservation": {
+    "hR=0.5_P1": 2.032941716202509e-14,
+    "hR=0.5_P2": 4.480366694931743e-13,
+    "hR=0.1_P1": 2.8125649957170633e-14,
+    "hR=0.1_P2": 7.266914343001025e-13
+  },
+  "positivity": {
+    "hR=0.5_P1": 0.47910984329631495,
+    "hR=0.5_P2": 0.4996176067684931,
+    "hR=0.1_P1": 0.08827951781757537,
+    "hR=0.1_P2": 0.09992833777985294
+  },
+  "figures": [
+    "/root/tp-agent/work/m33422/benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.5_P1.png",
+    "/root/tp-agent/work/m33422/benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.5_P2.png",
+    "/root/tp-agent/work/m33422/benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.1_P1.png",
+    "/root/tp-agent/work/m33422/benchmarks/DG-SWE-DAMBREAK-WET-1D/profile_hR0.1_P2.png",
+    "/root/tp-agent/work/m33422/benchmarks/DG-SWE-DAMBREAK-WET-1D/combined_profiles.png"
+  ]
+}
