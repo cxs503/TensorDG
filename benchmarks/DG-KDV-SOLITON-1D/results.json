@@ -1,0 +1,89 @@
+{
+  "scalars": {
+    "g": 9.80665,
+    "h": 1.0,
+    "amplitude": 0.1,
+    "c0": 3.1315571206669692,
+    "c_exact": 3.288134976700318,
+    "width": 3.651483716701107,
+    "wavelength_scale_spec": 6.324555,
+    "domain": [
+      -20.0,
+      20.0
+    ],
+    "length": 40.0,
+    "ncells": 256,
+    "dx": 0.15625,
+    "dt": 0.0002582844745202366,
+    "steps": 38717,
+    "cfl": 0.4,
+    "final_time": 10.0,
+    "x0": 0.0,
+    "peak_numerical": 0.09996380130858928,
+    "peak_exact": 0.1,
+    "peak_retention": 0.9996380130858928,
+    "x_peak_final": -7.118723470806218,
+    "x_peak_unwrapped": 32.881276529193784,
+    "speed_measured": 3.2881276529193784,
+    "speed_rel_err": 2.2273358579801283e-06,
+    "mass_initial": 0.7302711969802972,
+    "mass_final": 0.7302711969802975,
+    "mass_drift": 4.56086600108005e-16,
+    "l2_rel": 0.0014252334525814122,
+    "l2_abs": 0.00031447752748887416
+  },
+  "ref": {
+    "peak_height_retention": {
+      "value": 1.0,
+      "source": "Exact KdV solitary wave: eta_max(t) = a = 0.1 for all t (shape preservation is an exact property of the KdV equation)"
+    },
+    "wave_speed_error": {
+      "value": 0.0,
+      "source": "Exact KdV wave speed c = c0*(1 + a/(2h)) = 3.131556*(1 + 0.1/2) = 3.288134"
+    },
+    "mass_conservation_drift": {
+      "value": 0.0,
+      "source": "KdV equation conserves the integral of eta exactly (mass conservation)"
+    }
+  },
+  "got": {
+    "peak_height_retention": 0.9996380130858928,
+    "wave_speed_error": 2.2273358579801283e-06,
+    "mass_conservation_drift": 4.56086600108005e-16
+  },
+  "rel_error": {
+    "peak_height_retention": 0.00036198691410715966,
+    "wave_speed_error": 2.2273358579801283e-06,
+    "mass_conservation_drift": 4.56086600108005e-16
+  },
+  "checks": {
+    "peak_height_retention": {
+      "value": 0.9996380130858928,
+      "tolerance": 0.02,
+      "pass": true,
+      "note": "PASS: rel_err=3.620e-04 <= 0.02 (retention 0.999638)"
+    },
+    "wave_speed_error": {
+      "value": 2.2273358579801283e-06,
+      "tolerance": 0.02,
+      "pass": true,
+      "note": "PASS: rel_err=2.227e-06 <= 0.02 (speed 3.288128 vs 3.288135)"
+    },
+    "mass_conservation_drift": {
+      "value": 4.56086600108005e-16,
+      "tolerance": 0.02,
+      "pass": true,
+      "note": "PASS: rel_err=4.561e-16 <= 0.02 (drift 4.561e-16)"
+    }
+  },
+  "independent_pde_residual": {
+    "pde_residual_max_core": 1.0698885354043508e-11,
+    "pde_residual_rms_core": 1.4329933561948597e-12,
+    "domain": [
+      -100.0,
+      100.0
+    ],
+    "N": 4000
+  },
+  "all_pass": true
+}
