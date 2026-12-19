@@ -1,0 +1,59 @@
+{
+  "mission_id": "m33426",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "phase_speed_P2_nx16": 1.0,
+    "amp_max_P2_nx16": 1.0,
+    "rel_l2_P2_nx16": 0.0,
+    "rel_l2_P3_nx16": 0.0,
+    "order_P2": 3.0,
+    "order_P3": 4.0
+  },
+  "got": {
+    "phase_speed_P2_nx16": 1.0000000858030798,
+    "amp_max_P2_nx16": 0.9990834771773657,
+    "amp_fourier_P2_nx16": 0.9999909612003149,
+    "rel_l2_P2_nx8": 0.0018356751396212,
+    "rel_l2_P2_nx16": 0.00022636397940790622,
+    "rel_l2_P3_nx8": 8.476512922911826e-05,
+    "rel_l2_P3_nx16": 5.370416089039346e-06,
+    "order_P1": 2.407714169135693,
+    "order_P2": 3.0195944568569875,
+    "order_P3": 3.980365114615362
+  },
+  "rel_error": {
+    "phase_speed_P2_nx16": 8.580307975236678e-08,
+    "amp_max_P2_nx16": 0.0009165228226343247,
+    "rel_l2_P2_nx16": 0.00022636397940790622,
+    "rel_l2_P3_nx16": 5.370416089039346e-06,
+    "order_P2": 0.006531485618995821,
+    "order_P3": 0.004908721346159495
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "relative L2 error of pressure after one period (nx=16, P2)",
+    "order_tol": 0.05,
+    "note": "spec tolerance block scopes rel_tol=0.001 to the L2-error quantity (ref=0 -> absolute comparison). Phase speed and amplitude refs (=1.0) are gated with the same rel_tol. Convergence orders are single-step (nx 8->16) pre-asymptotic estimators of the asymptotic design order p+1, gated at 5%."
+  },
+  "gates": {
+    "G1_rel_l2_P2_nx16": true,
+    "G2_phase_speed": true,
+    "G3_amp_max": true,
+    "G4_rel_l2_P3_nx16": true,
+    "G5_order_P2": true,
+    "G6_order_P3": true
+  },
+  "repro_cmd": "python benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/run.py --nx 8 16 --degree 1 2 3 --final-time 1.0",
+  "artifacts": [
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/case.json",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/run.py",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/results.json",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/reference_check.py",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/reference_check.json",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/figs/field_t0_t1.png",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/figs/convergence.png",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/figs/profiles_t1.png"
+  ],
+  "notes": "PASS. All six predeclared gates pass. Reference values independently re-verified (reference_check.py/json): PDE residual <=3.4e-7 (FD discretisation floor at h=1/4096), amplitude and energy drift 0.0, self-anchoring |state(T)-state(0)| <= 6.7e-16 (round-off); design orders p+1 per Cockburn-Shu 1998. No design value needed correction. Measured numbers reproduce the m33417 smoke run to all reported digits (deterministic float64). Phase speed error 8.6e-8 (P2 nx16); physical (Fourier) amplitude retention 0.9999910 (dissipation ~9e-6); the spec's max|p| amplitude 0.9990834 is 0.0917% below 1 purely from quadrature-grid peak undersampling (48 pts/wavelength), not dissipation. Orders: P2 3.0196 (design 3), P3 3.9804 (design 4), P1 2.4077 (design 2, pre-asymptotic at cpw=8, informational only). Knowledge-base three-check: knowledge_base.db empty of TensorDG entries, negative_knowledge_ledger and oss_solutions not reachable from this worktree/API (404) - recorded as a review limitation, no conflicting negative knowledge found."
+}
