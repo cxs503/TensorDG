@@ -1,0 +1,40 @@
+{
+  "mission_id": 33435,
+  "anchor": "BENCH-DG-EULER-1D-TORO-TEST4",
+  "audited_mission": "m33425",
+  "verdict": "PASS",
+  "rerun_got": {
+    "p_star_plateau_mean": 45.97384365663444,
+    "u_star_plateau_mean": -6.217847021059706,
+    "rho_plateau_mean": 1.5026125210692118,
+    "shock_x_num": 0.3425,
+    "total_mass": 0.9999999999999765,
+    "mass_drift": 2.353672812205332e-14,
+    "rho_min": 0.5617132639858334,
+    "p_min": 0.009999937056127997,
+    "steps": 1015,
+    "note": "rerun via repro_cmd 'PYTHONPATH=. python3 benchmarks/DG-EULER-1D-TORO-TEST4/run.py' (config unchanged); results.json bit-identical to m33425 original except wall_time_s (22.68s -> 23.91s)"
+  },
+  "rel_error": {
+    "p_star_plateau": 2.6293627484e-03,
+    "u_star_plateau": 3.4728262295e-03,
+    "shock_position": 2.4912350170e-02,
+    "mass_drift": 2.3536728122e-14,
+    "tolerance": 0.02,
+    "tolerance_quantity": "relative error of the star-state pressure plateau p* over 0.36 < x < 0.44 (ncells=200, P1)",
+    "pass": true
+  },
+  "ref_check": "PASS. All 5 reference values independently recomputed with a Brent root-finder (scipy.optimize.brentq) on the standard Toro (2009) eq. 4.116/4.117 p* equation -- a different algorithm from the Newton iteration in benchmarks/riemann_exact.py. Agreement: p* rel_diff=3.1e-16, u* rel_diff=2.9e-16, rho*_L rel_diff=0.0, rho*_R rel_diff=1.9e-16, shock_x rel_diff=1.4e-6 (case.json uses the rounded 0.35125). Cross-check against Toro (2009) Table 4.1 test 4 printed values p*=46.0950, u*=-6.196328: rel_diff 9.6e-7 and 4.0e-8 respectively. rho*_L=5.992416863515227 from Rankine-Hugoniot jump (beta=1/6); rho*_R=0.5751127897824124 from isentropic rarefaction; shock speed s=-7.437476, x_s=0.5+s*0.02=0.3512505. Independent script: benchmarks/DG-EULER-1D-TORO-TEST4/audit_independent_check.py, output audit_independent.json.",
+  "tamper_check": "PASS. (1) git diff origin/main...HEAD touches ONLY the 5 new files under benchmarks/DG-EULER-1D-TORO-TEST4/ (case.json, run.py, results.json, verdict.json, fig_toro_test4.png); no solver code (tensordg/*), no tolerance, no test file modified. (2) run.py computes all reference values at runtime from benchmarks/riemann_exact.star_state + closed-form RH/isentropic relations -- no hardcoded refs, no hardcoded got values, verdict computed from the live run. (3) Rerun reproduces results.json bit-identically (all fields except wall_time_s), so the reported numbers are reproducible, not pasted. (4) Tolerance 0.02 on the p* plateau is the quantity declared in the task spec, unchanged. Non-blocking observation: run.py's rel_rho_R metric compares the star-PLATEAU density mean (~1.50, a shock-smearing artifact of the P1 cell average) against rho*_R=0.5751, a physically mismatched pair (rho*_R lives at the rarefaction edge, not the plateau center); this yields rel_rho_R=1.61 but is NOT the judged quantity and does not affect the verdict.",
+  "evidence": [
+    "benchmarks/DG-EULER-1D-TORO-TEST4/audit_independent_check.py (independent Brent ref solver + raw-output got recompute)",
+    "benchmarks/DG-EULER-1D-TORO-TEST4/audit_independent.json (machine-readable independent numbers)",
+    "benchmarks/DG-EULER-1D-TORO-TEST4/results.json (rerun, bit-identical to m33425 original)",
+    "benchmarks/DG-EULER-1D-TORO-TEST4/verdict.json (rerun, PASS)",
+    "git diff origin/main...HEAD --stat: 5 files, 515 insertions, 0 deletions, all inside the benchmark dir"
+  ],
+  "checks_not_run": [
+    "knowledge_base / negative_knowledge_ledger / oss_solutions pre-flight queries: tables not present in any reachable postgres DB (searched all 24 databases) and no matching API route on :8010 (404); recorded as ecosystem friction, does not affect this audit's verdict",
+    "convergence study (ncells sweep) not part of this audit scope; m33425's L1 errors (rho 7.3e-2, u 4.1e-2, p 1.0e-2) are consistent with first-order DG on a 10^4 pressure-ratio problem"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+ "code": "DG-EULER-1D-TORO-TEST4",
+ "title": "1D Euler extreme pressure-ratio Riemann problem (Toro 2009 Table 4.1 test 4: pL=0.01, pR=100)",
+ "physics": "1-D Euler Riemann problem with a 10^4 pressure ratio (left (1,0,0.01), right (1,0,100), gamma=1.4): a left-going strong shock (density compression 5.99) driving a fast star flow u*=-6.2 and a right-going strong rarefaction; tests HLLC wave speeds, TVB limiting, positivity, star-state accuracy and conservative mass balance.",
+ "params": {
+  "cfl": 0.2,
+  "flux": "hllc",
+  "gamma": 1.4,
+  "degree": 1,
+  "domain": [0.0, 1.0],
+  "ncells": 200,
+  "limiter": "tvb",
+  "diaphragm": 0.5,
+  "final_time": 0.02,
+  "left_state": [1.0, 0.0, 0.01],
+  "right_state": [1.0, 0.0, 100.0],
+  "tvb_constant": 1.0,
+  "limiter_stage": "every",
+  "star_plateau_window": [0.36, 0.44]
+ },
+ "ref": [
+  {
+   "unit": "nondimensional pressure",
+   "value": 46.09504424886798,
+   "source": "Toro (2009) Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Table 4.1 test 4 prints p* = 46.0950",
+   "locator": "Table 4.1, test 4 initial data (1,0,0.01)|(1,0,100); reproduced by benchmarks/riemann_exact.star_state",
+   "quantity": "star-state pressure p*"
+  },
+  {
+   "unit": "nondimensional velocity",
+   "value": -6.196328249787035,
+   "source": "Toro (2009) Table 4.1 test 4 prints u* = -6.196328",
+   "locator": "Table 4.1, test 4; benchmarks/riemann_exact.star_state",
+   "quantity": "star-state velocity u*"
+  },
+  {
+   "unit": "nondimensional density",
+   "value": 5.992416863515227,
+   "source": "Exact Rankine-Hugoniot jump of the left shock: rho*_L = rho_L (p*/p_L + beta)/(1 + beta p*/p_L), beta = (gamma-1)/(gamma+1) = 1/6",
+   "locator": "benchmarks/riemann_exact.sample exact profile maximum at t = 0.02",
+   "quantity": "left star density rho*_L"
+  },
+  {
+   "unit": "nondimensional density",
+   "value": 0.5751127897824124,
+   "source": "Isentropic right rarefaction: rho*_R = rho_R (p*/p_R)^(1/gamma)",
+   "locator": "benchmarks/riemann_exact.sample exact profile minimum at t = 0.02",
+   "quantity": "right star density rho*_R"
+  },
+  {
+   "unit": "x (nondimensional)",
+   "value": 0.35125,
+   "source": "Exact left shock speed s = (rho*_L u* - rho_L u_L)/(rho*_L - rho_L) = -7.4375, so x_s = 0.5 + s t",
+   "locator": "benchmarks/riemann_exact.sample density jump at t = 0.02",
+   "quantity": "left shock position at t = 0.02"
+  },
+  {
+   "unit": "nondimensional",
+   "value": 1.0,
+   "source": "Conservative DG mass balance (outflow boundaries carry no mass while the waves stay inside the domain)",
+   "locator": "m33417 smoke run measured 0.9999999999999765 (drift 2.35e-14), ncells=200 P1",
+   "quantity": "total mass integral_0^1 rho dx at t = 0.02 (initial value 1.0)"
+  },
+  {
+   "unit": "nondimensional pressure",
+   "value": 46.09504424886798,
+   "source": "Exact star plateau",
+   "locator": "m33417 smoke run measured 45.97384 (relative deviation 2.63e-3); star velocity plateau -6.21785 vs -6.196328 (3.47e-3)",
+   "quantity": "star-state pressure plateau mean over 0.36 < x < 0.44 (ncells=200, P1)"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "relative error of the star-state pressure plateau p* over 0.36 < x < 0.44 (ncells=200, P1)"
+ }
+}
