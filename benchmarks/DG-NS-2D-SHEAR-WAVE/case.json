@@ -1,0 +1,85 @@
+{
+  "code": "DG-NS-2D-SHEAR-WAVE",
+  "title": "2D compressible Navier-Stokes decaying shear wave (exact exp(-nu k^2 t) decay and design-order viscous convergence)",
+  "physics": "A single Fourier shear mode u = A sin(k y) exp(-nu k^2 t), v = 0, p = const in a fully periodic 2D box is an exact solution of the compressible Navier-Stokes equations up to O(A^2) viscous heating; it isolates the SIPG viscous operator: analytic decay rate nu k^2 plus design-order spatial accuracy.",
+  "params": {
+    "mu": 0.05,
+    "cfl": 0.3,
+    "rho": 1.0,
+    "runs": [
+      {
+        "degree": 1,
+        "ncells": [
+          2,
+          8
+        ]
+      },
+      {
+        "degree": 1,
+        "ncells": [
+          2,
+          12
+        ]
+      },
+      {
+        "degree": 2,
+        "ncells": [
+          2,
+          8
+        ]
+      }
+    ],
+    "domain": "[0,1] x [0,1], periodic in x and y",
+    "prandtl": 0.71,
+    "pressure": 1.0,
+    "amplitude": 0.01,
+    "final_time": 0.1,
+    "wavenumber": 6.283185307179586,
+    "cfl_viscous": 1.0,
+    "temperature": 1.0,
+    "kinematic_viscosity": 0.05
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.8208687174155399,
+      "source": "Exact solution of the 1-D diffusion / Navier-Stokes shear problem u = A sin(k y) exp(-nu k^2 t) (heat equation similarity; Schlichting 1979 Boundary-Layer Theory, shear-wave decay)",
+      "locator": "tensordg.ns_dg_2d.shear_wave_exact with nu = mu/rho = 0.05, k = 2*pi, t = 0.1",
+      "quantity": "exact amplitude decay factor exp(-nu k^2 t) at t = 0.1"
+    },
+    {
+      "unit": "velocity (dimensionless)",
+      "value": 0.0082086871741554,
+      "source": "Exact decaying shear wave",
+      "locator": "0.01 * exp(-0.05 * (2*pi)^2 * 0.1)",
+      "quantity": "peak velocity amplitude at t = 0.1 (A exp(-nu k^2 t))"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact shear_wave_exact solution (self-anchored)",
+      "locator": "m33417 smoke run measured 2.2522e-2",
+      "quantity": "relative L2 error of velocity_x at t = 0.1 (ncells=(2,8), P1)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact shear_wave_exact solution",
+      "locator": "m33417 smoke run measured 2.1500e-3",
+      "quantity": "relative L2 error of velocity_x at t = 0.1 (ncells=(2,8), P2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "Design order p+1 of the SIPG diffusion operator",
+      "locator": "m33417 smoke run measured 2.04 from errors 2.2522e-2 and 9.8672e-3 over y-cells 8 -> 12",
+      "quantity": "viscous spatial convergence order for P1 ((2,8) -> (2,12))"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of velocity_x after the decay interval (ncells=(2,8), P1)"
+  },
+  "suggested_command": "python benchmarks/DG-NS-2D-SHEAR-WAVE/run.py --runs 2x8xP1 2x12xP1 2x8xP2 --final-time 0.1",
+  "compute_estimate": "~1.0 min CPU (P1 (2,8) 7 s, P1 (2,12) 16 s, P2 (2,8) 36 s)"
+}

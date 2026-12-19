@@ -1,0 +1,39 @@
+{
+  "mission_id": 33424,
+  "round": 1,
+  "benchmark": "DG-NS-2D-SHEAR-WAVE",
+  "verdict": "PASS",
+  "ref": {
+    "decay_factor_exp_nu_k2_t": 0.8208687174155399,
+    "peak_velocity_amplitude": 0.0082086871741554,
+    "rel_l2_velocity_x_2x8_P1": 0.0,
+    "rel_l2_velocity_x_2x8_P2": 0.0,
+    "viscous_order_P1_2x8_to_2x12": 2.0
+  },
+  "got": {
+    "decay_factor_exp_nu_k2_t": 0.8203318892335079,
+    "peak_velocity_amplitude": 0.008142646443315122,
+    "rel_l2_velocity_x_2x8_P1": 0.022521808285689983,
+    "rel_l2_velocity_x_2x8_P2": 0.002149960843807162,
+    "viscous_order_P1_2x8_to_2x12": 2.0353582618230432
+  },
+  "rel_error": {
+    "decay_factor_exp_nu_k2_t": 0.008045224460276942,
+    "peak_velocity_amplitude": 0.008045224460276992,
+    "rel_l2_velocity_x_2x8_P1": null,
+    "rel_l2_velocity_x_2x8_P2": null,
+    "viscous_order_P1_2x8_to_2x12": 0.017679130911521623
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of velocity_x after the decay interval (ncells=(2,8), P1)",
+    "self_anchored_rule": "for ref==0 entries the measured relative L2 error itself must be <= rel_tol"
+  },
+  "repro_cmd": "python benchmarks/DG-NS-2D-SHEAR-WAVE/run.py --runs 2x8xP1 2x12xP1 2x8xP2 --final-time 0.1",
+  "artifacts": [
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/case.json",
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/results.json",
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/run.py"
+  ],
+  "notes": "Reference values verified before the run: exp(-0.05*(2*pi)^2*0.1) recomputed = 0.8208687174155399 (machine-precision match); self-anchored error locators match validation/ns_dg_2d/summary.json (P1 (2,8) 2.252181e-2, P1 (2,12) 9.867212e-3, order 2.035; P2 (2,8) 2.15e-3 consistent with (2,6) P2 4.97e-3 under design-order-3 scaling). Decay/amplitude gated on the worst run. Reproducibility vs smoke run (rel deviation): rel_l2_2x8_P1 -8.51e-06, rel_l2_2x12_P1 +1.21e-06, rel_l2_2x8_P2 -1.82e-05, order_P1 -2.28e-03"
+}
