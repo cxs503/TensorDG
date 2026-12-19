@@ -1,0 +1,21 @@
+{
+  "mission_id": 33308,
+  "verdict": "PASS",
+  "rerun_got": {
+    "velocity_l2_error": 1.6787289175063235e-07,
+    "temperature_l2_error": 1.01524423699417e-07,
+    "mass_drift": 1.859607638838764e-14
+  },
+  "rel_error": {
+    "velocity_l2_error": 1.6787289175063235e-07,
+    "temperature_l2_error": 1.01524423699417e-07,
+    "mass_drift": 1.859607638838764e-14
+  },
+  "ref_check": "Reference values (u_max=0.25, exact polynomial solution) are mathematically correct and implemented in tensordg/ns_poiseuille.py. u_max = S*H^2/(8*mu) = 0.2*1/(8*0.1) = 0.25.",
+  "tamper_check": "No tampering detected. case.json and run.py are new files added by m33297. Tolerance (0.03) matches specification. No relaxation of tolerances or hardcoding of results found.",
+  "evidence": [
+    "benchmarks/DG-NS-POISEUILLE-2D/results.json",
+    "benchmarks/DG-NS-POISEUILLE-2D/verdict.json",
+    "benchmarks/DG-NS-POISEUILLE-2D/figures/poiseuille_profiles.png"
+  ]
+}

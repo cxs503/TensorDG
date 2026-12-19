@@ -1,0 +1,31 @@
+{
+  "mission_id": 33297,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "velocity_l2_error": 0.0,
+    "temperature_l2_error": 0.0,
+    "mass_drift": 0.0
+  },
+  "got": {
+    "velocity_l2_error": 1.6787289175063235e-07,
+    "temperature_l2_error": 1.01524423699417e-07,
+    "mass_drift": 1.859607638838764e-14
+  },
+  "rel_error": {
+    "velocity_l2_error": 1.6787289175063235e-07,
+    "temperature_l2_error": 1.01524423699417e-07,
+    "mass_drift": 1.859607638838764e-14
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity L2 error at steady state"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-NS-POISEUILLE-2D/run.py",
+  "artifacts": [
+    "benchmarks/DG-NS-POISEUILLE-2D/results.json",
+    "benchmarks/DG-NS-POISEUILLE-2D/verdict.json",
+    "benchmarks/DG-NS-POISEUILLE-2D/figures/poiseuille_profiles.png"
+  ],
+  "notes": "ref values are the exact closed-form solution (error=0 by construction); got = relative L2 error of the DG solution vs the exact profile, so rel_error=got (ref=0). March from the exact state with SSP-RK3 (solver's own _rhs_ns) to the steady-state criterion max||U^{n+1}-U^n||/||U^n||<1e-10, reached at t=0.0112 in 609 steps (t_max=1.0 not needed). u_max numeric=0.249995 vs exact 0.250000."
+}
