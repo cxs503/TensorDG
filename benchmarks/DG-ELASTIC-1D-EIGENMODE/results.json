@@ -1,0 +1,110 @@
+{
+  "schema": "tensordg-benchmark-results/1",
+  "case_code": "DG-ELASTIC-1D-EIGENMODE",
+  "mission_id": 33423,
+  "round": 1,
+  "git_commit": "e2de1491e407720258129638e3a8c9c17f29065b",
+  "environment": {
+    "python": "3.11.6",
+    "torch": "2.7.1",
+    "platform": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38"
+  },
+  "parameters": {
+    "bc": "fixed-free",
+    "cfl": 0.3,
+    "degree": 2,
+    "length": 1.0,
+    "rho": 1.0,
+    "young": 1.0,
+    "amplitude": 1.0,
+    "wave_speed": 1.0,
+    "omega_exact": 1.5707963267948966,
+    "f1": 0.25,
+    "E0_exact": 0.6168502750680849,
+    "period": 4.0,
+    "integrator": "ssp_rk3",
+    "ncells_list": [
+      32,
+      64
+    ],
+    "probe_times": [
+      1.0,
+      4.0
+    ]
+  },
+  "cases": {
+    "32": {
+      "ncells": 32,
+      "degree": 2,
+      "cfl": 0.3,
+      "steps": 2134,
+      "dt": 0.0018744142455482662,
+      "v_l2": 5.051941026906721e-07,
+      "sigma_l2": 5.051765593561907e-07,
+      "E0": 0.6168502750679996,
+      "ET": 0.616850266517502,
+      "energy_drift": 1.3861544671133388e-08,
+      "time_s": 9.51672649383545
+    },
+    "64": {
+      "ncells": 64,
+      "degree": 2,
+      "cfl": 0.3,
+      "steps": 4267,
+      "dt": 0.0009374267635340989,
+      "v_l2": 6.315211555252383e-08,
+      "sigma_l2": 6.315362187342374e-08,
+      "E0": 0.6168502750680838,
+      "ET": 0.6168502740269826,
+      "energy_drift": 1.68776970251152e-09,
+      "time_s": 19.353682279586792
+    }
+  },
+  "got": {
+    "v_l2_ncells64": 6.315211555252383e-08,
+    "sigma_l2_ncells64": 6.315362187342374e-08,
+    "energy_drift_ncells64": 1.68776970251152e-09,
+    "v_l2_ncells32": 5.051941026906721e-07,
+    "sigma_l2_ncells32": 5.051765593561907e-07,
+    "energy_drift_ncells32": 1.3861544671133388e-08,
+    "omega_1": 1.5707963267948966,
+    "f1": 0.25,
+    "E0_ncells64": 0.6168502750680838,
+    "E0_ncells32": 0.6168502750679996
+  },
+  "ref": {
+    "v_l2_ncells64": 0.0,
+    "sigma_l2_ncells64": 0.0,
+    "energy_drift_ncells64": 0.0,
+    "v_l2_ncells32": 0.0,
+    "sigma_l2_ncells32": 0.0,
+    "energy_drift_ncells32": 0.0,
+    "omega_1": 1.5707963267948966,
+    "f1": 0.25,
+    "E0": 0.6168502750680849,
+    "source": "Exact eigenmode: standing_wave(x,t) from tensordg.elastic_1d; E0 = pi^2/16; self-anchored L2 errors (ref=0)"
+  },
+  "rel_error": {
+    "v_l2_ncells64": 6.315211555252383e-08,
+    "sigma_l2_ncells64": 6.315362187342374e-08,
+    "energy_drift_ncells64": 1.68776970251152e-09,
+    "v_l2_ncells32": 5.051941026906721e-07,
+    "sigma_l2_ncells32": 5.051765593561907e-07,
+    "energy_drift_ncells32": 1.3861544671133388e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.0001
+  },
+  "gates": {
+    "v_l2_ncells64": true,
+    "sigma_l2_ncells64": true,
+    "energy_drift_ncells64": true,
+    "v_l2_ncells32": true,
+    "sigma_l2_ncells32": true,
+    "energy_drift_ncells32": true
+  },
+  "verdict": "PASS",
+  "timing": {
+    "total_s": 28.87040877342224
+  }
+}
