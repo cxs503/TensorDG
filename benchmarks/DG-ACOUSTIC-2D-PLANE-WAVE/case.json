@@ -1,0 +1,70 @@
+{
+  "code": "DG-ACOUSTIC-2D-PLANE-WAVE",
+  "title": "2D linear acoustics periodic plane sine wave: dispersion/dissipation over one period and design-order convergence (P1-P3)",
+  "physics": "Right-going plane acoustic wave p = sin(2*pi*(x - c t)), u = p/(rho c), v = 0 in a periodic box: exact dispersion omega = c k and zero dissipation; measures numerical phase error (dispersion), amplitude retention and P1-P3 design-order convergence of the linear acoustic DG system.",
+  "params": {
+    "c": 1.0,
+    "bc": "periodic",
+    "nx": [8, 16],
+    "ny": 2,
+    "cfl": 0.2,
+    "rho": 1.0,
+    "degree": [1, 2, 3],
+    "domain": "x in [0,1] periodic, y in [0,1] periodic",
+    "length_x": 1.0,
+    "length_y": 1.0,
+    "final_time": 1.0,
+    "wavelength": 1.0,
+    "wavenumber": 6.283185307179586
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Linear acoustics p_t + rho c^2 div(u) = 0, u_t + grad(p)/rho = 0: a right-going plane wave has omega = c k",
+      "locator": "exact solution p = sin(2*pi*(x - c t)), u = p/(rho c), v = 0; PDE residual in docs/m33417/reference_check.json",
+      "quantity": "exact phase speed (dispersion relation omega/k = c)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Undamped plane wave: amplitude is conserved",
+      "locator": "m33417 smoke run measured 0.999083 (P2 nx=16), 0.999632 (P3 nx=16), 0.998547 (P1 nx=16)",
+      "quantity": "pressure amplitude retention after one period max|p| (nx=16, P2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact periodic plane wave (self-anchored)",
+      "locator": "m33417 smoke run measured 2.264e-4",
+      "quantity": "relative L2 error of pressure after one period (nx=16, P2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact periodic plane wave",
+      "locator": "m33417 smoke run measured 5.370e-6",
+      "quantity": "relative L2 error of pressure after one period (nx=16, P3)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 3.0,
+      "source": "Design order p+1 of DG for a smooth wave (P2 -> 3)",
+      "locator": "m33417 smoke run measured 3.02 (errors 1.836e-3 -> 2.264e-4)",
+      "quantity": "convergence order nx = 8 -> 16 (P2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 4.0,
+      "source": "Design order p+1 of DG for a smooth wave (P3 -> 4)",
+      "locator": "m33417 smoke run measured 3.98 (errors 8.477e-5 -> 5.370e-6)",
+      "quantity": "convergence order nx = 8 -> 16 (P3)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "relative L2 error of pressure after one period (nx=16, P2)"
+  },
+  "suggested_command": "python benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/run.py --nx 8 16 --degree 1 2 3 --final-time 1.0",
+  "compute_estimate": "~0.1 min CPU (6 runs, 1.7-8.2 s each)"
+}

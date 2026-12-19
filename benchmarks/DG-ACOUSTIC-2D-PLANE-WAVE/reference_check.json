@@ -1,0 +1,63 @@
+{
+  "case": "DG-ACOUSTIC-2D-PLANE-WAVE",
+  "mission_id": "m33426",
+  "round": 1,
+  "exact_solution": "p = sin(2*pi*(x - c t)), u = p/(rho c), v = 0",
+  "params": {
+    "c": 1.0,
+    "rho": 1.0,
+    "k": 6.283185307179586,
+    "omega": 6.283185307179586,
+    "T_period": 1.0
+  },
+  "pde_residual": {
+    "pde_residual_r1_max": 3.3835637795646257e-07,
+    "pde_residual_r2_max": 1.961037340174516e-07,
+    "pde_residual_r3_max": 0.0
+  },
+  "amplitude": {
+    "t=0.0": {
+      "max_abs_p": 1.0,
+      "energy_mean": 0.5
+    },
+    "t=0.25": {
+      "max_abs_p": 1.0,
+      "energy_mean": 0.5
+    },
+    "t=0.5": {
+      "max_abs_p": 1.0,
+      "energy_mean": 0.5
+    },
+    "t=0.75": {
+      "max_abs_p": 1.0,
+      "energy_mean": 0.5
+    },
+    "t=1.0": {
+      "max_abs_p": 1.0,
+      "energy_mean": 0.5
+    }
+  },
+  "amplitude_max_abs_p_drift": 0.0,
+  "energy_mean_drift": 0.0,
+  "self_anchoring": {
+    "T_period": 1.0,
+    "max_abs_p_T_minus_p_0": 6.661338147750939e-16,
+    "max_abs_u_T_minus_u_0": 6.661338147750939e-16,
+    "max_abs_v_T_minus_v_0": 0.0
+  },
+  "design_order": {
+    "P1": 2.0,
+    "P2": 3.0,
+    "P3": 4.0,
+    "source": "DG design order p+1 for smooth solutions (Cockburn & Shu 1998, JCP 141, 199)"
+  },
+  "ref_values": {
+    "phase_speed": 1.0,
+    "amplitude_retention_max_abs_p": 1.0,
+    "rel_l2_error_P2_nx16": 0.0,
+    "rel_l2_error_P3_nx16": 0.0,
+    "convergence_order_P2": 3.0,
+    "convergence_order_P3": 4.0
+  },
+  "conclusion": "all reference values confirmed analytically/numerically"
+}

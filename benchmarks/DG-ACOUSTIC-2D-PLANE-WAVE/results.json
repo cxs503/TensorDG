@@ -1,0 +1,155 @@
+{
+  "case": "DG-ACOUSTIC-2D-PLANE-WAVE",
+  "mission_id": "m33426",
+  "round": 1,
+  "solver": "tensordg.acoustics.solve_acoustic_2d (committed)",
+  "params": {
+    "c": 1.0,
+    "bc": "periodic",
+    "nx": [
+      8,
+      16
+    ],
+    "ny": 2,
+    "cfl": 0.2,
+    "rho": 1.0,
+    "degree": [
+      1,
+      2,
+      3
+    ],
+    "domain": "x in [0,1] periodic, y in [0,1] periodic",
+    "length_x": 1.0,
+    "length_y": 1.0,
+    "final_time": 1.0,
+    "wavelength": 1.0,
+    "wavenumber": 6.283185307179586
+  },
+  "runs": {
+    "P1_nx8": {
+      "nx": 8,
+      "ny": 2,
+      "degree": 1,
+      "n_steps": 120,
+      "dt": 0.008333333333333333,
+      "wall_s": 1.6002538204193115,
+      "phase_speed": 1.0011045216057197,
+      "phase_speed_spread": 0.00016861563248582456,
+      "amp_max_tT": 0.9736917173501595,
+      "amp_fourier_tT": 0.9615628815308164,
+      "rel_l2_pressure_tT": 0.04713633067831069
+    },
+    "P1_nx16": {
+      "nx": 16,
+      "ny": 2,
+      "degree": 1,
+      "n_steps": 240,
+      "dt": 0.004166666666666667,
+      "wall_s": 3.263674259185791,
+      "phase_speed": 1.0000803931946134,
+      "phase_speed_spread": 6.412650837894773e-06,
+      "amp_max_tT": 0.9985474496868778,
+      "amp_fourier_tT": 0.994861527019822,
+      "rel_l2_pressure_tT": 0.008883039351299636
+    },
+    "P2_nx8": {
+      "nx": 8,
+      "ny": 2,
+      "degree": 2,
+      "n_steps": 200,
+      "dt": 0.005,
+      "wall_s": 2.868276357650757,
+      "phase_speed": 1.0000051008112139,
+      "phase_speed_spread": 5.13904285126543e-07,
+      "amp_max_tT": 0.9969268942295431,
+      "amp_fourier_tT": 0.999743754773822,
+      "rel_l2_pressure_tT": 0.0018356751396212
+    },
+    "P2_nx16": {
+      "nx": 16,
+      "ny": 2,
+      "degree": 2,
+      "n_steps": 400,
+      "dt": 0.0025,
+      "wall_s": 5.820352554321289,
+      "phase_speed": 1.0000000858030798,
+      "phase_speed_spread": 4.2889167772841574e-09,
+      "amp_max_tT": 0.9990834771773657,
+      "amp_fourier_tT": 0.9999909612003149,
+      "rel_l2_pressure_tT": 0.00022636397940790622
+    },
+    "P3_nx8": {
+      "nx": 8,
+      "ny": 2,
+      "degree": 3,
+      "n_steps": 280,
+      "dt": 0.0035714285714285713,
+      "wall_s": 3.998615026473999,
+      "phase_speed": 1.000000020544688,
+      "phase_speed_spread": 1.0825411678183627e-09,
+      "amp_max_tT": 0.9985782045929981,
+      "amp_fourier_tT": 0.9999962489529372,
+      "rel_l2_pressure_tT": 8.476512922911826e-05
+    },
+    "P3_nx16": {
+      "nx": 16,
+      "ny": 2,
+      "degree": 3,
+      "n_steps": 560,
+      "dt": 0.0017857142857142857,
+      "wall_s": 8.107117891311646,
+      "phase_speed": 1.000000000577607,
+      "phase_speed_spread": 1.979527652906654e-12,
+      "amp_max_tT": 0.9996321510039414,
+      "amp_fourier_tT": 0.9999996238913713,
+      "rel_l2_pressure_tT": 5.370416089039346e-06
+    }
+  },
+  "orders": {
+    "P1": 2.407714169135693,
+    "P2": 3.0195944568569875,
+    "P3": 3.980365114615362
+  },
+  "got": {
+    "phase_speed_P2_nx16": 1.0000000858030798,
+    "amp_max_P2_nx16": 0.9990834771773657,
+    "amp_fourier_P2_nx16": 0.9999909612003149,
+    "rel_l2_P2_nx8": 0.0018356751396212,
+    "rel_l2_P2_nx16": 0.00022636397940790622,
+    "rel_l2_P3_nx8": 8.476512922911826e-05,
+    "rel_l2_P3_nx16": 5.370416089039346e-06,
+    "order_P2": 3.0195944568569875,
+    "order_P3": 3.980365114615362,
+    "order_P1": 2.407714169135693
+  },
+  "ref": {
+    "phase_speed_P2_nx16": 1.0,
+    "amp_max_P2_nx16": 1.0,
+    "rel_l2_P2_nx16": 0.0,
+    "rel_l2_P3_nx16": 0.0,
+    "order_P2": 3.0,
+    "order_P3": 4.0
+  },
+  "rel_error": {
+    "phase_speed_P2_nx16": 8.580307975236678e-08,
+    "amp_max_P2_nx16": 0.0009165228226343247,
+    "rel_l2_P2_nx16": 0.00022636397940790622,
+    "rel_l2_P3_nx16": 5.370416089039346e-06,
+    "order_P2": 0.006531485618995821,
+    "order_P3": 0.004908721346159495
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "order_tol": 0.05,
+    "quantity": "relative L2 error of pressure after one period (nx=16, P2)"
+  },
+  "gates": {
+    "G1_rel_l2_P2_nx16": true,
+    "G2_phase_speed": true,
+    "G3_amp_max": true,
+    "G4_rel_l2_P3_nx16": true,
+    "G5_order_P2": true,
+    "G6_order_P3": true
+  },
+  "verdict": "PASS"
+}

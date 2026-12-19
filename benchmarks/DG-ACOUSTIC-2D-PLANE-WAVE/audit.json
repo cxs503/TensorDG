@@ -1,0 +1,31 @@
+{
+  "mission_id": "m33464",
+  "verdict": "PASS",
+  "rerun_got": {
+    "phase_speed_P2_nx16": 1.000000,
+    "amp_max_P2_nx16": 0.999083,
+    "amp_fourier_P2_nx16": 0.999991,
+    "rel_l2_P2_nx8": 0.001836,
+    "rel_l2_P2_nx16": 0.000226,
+    "rel_l2_P3_nx8": 0.000085,
+    "rel_l2_P3_nx16": 0.000005,
+    "order_P2": 3.02,
+    "order_P3": 3.98,
+    "order_P1": 2.41
+  },
+  "rel_error": {
+    "phase_speed_P2_nx16": 0.0,
+    "amp_max_P2_nx16": 0.000917,
+    "rel_l2_P2_nx16": 0.000226,
+    "rel_l2_P3_nx16": 0.000005,
+    "order_P2": 0.0065,
+    "order_P3": 0.0049
+  },
+  "ref_check": "PDE residual <= 3.4e-7 (FD discretisation floor at h=1/4096); amplitude/energy drift 0.0; self-anchoring |state(T)-state(0)| <= 6.7e-16 (round-off); design orders p+1 per Cockburn-Shu 1998.",
+  "tamper_check": "No tampering detected. Files added by merge (agent/m33426). run.py, case.json, verdict.json unchanged from upstream. Tolerances and reference values match spec. Results are deterministic float64 and reproduce m33417 smoke run to all reported digits.",
+  "evidence": [
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/results.json",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/verdict.json",
+    "benchmarks/DG-ACOUSTIC-2D-PLANE-WAVE/reference_check.json"
+  ]
+}
