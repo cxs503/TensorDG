@@ -1,0 +1,58 @@
+{
+  "mission_id": 33423,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "v_l2_ncells64": 0.0,
+    "sigma_l2_ncells64": 0.0,
+    "energy_drift_ncells64": 0.0,
+    "v_l2_ncells32": 0.0,
+    "sigma_l2_ncells32": 0.0,
+    "energy_drift_ncells32": 0.0,
+    "omega_1": 1.5707963267948966,
+    "f1": 0.25,
+    "E0": 0.6168502750680849,
+    "source": "Exact eigenmode: standing_wave(x,t) from tensordg.elastic_1d; E0 = pi^2/16; self-anchored L2 errors (ref=0); omega_1 = pi*c/(2L) = pi/2; f1 = c/(4L) = 0.25"
+  },
+  "got": {
+    "v_l2_ncells64": 6.315211555252383e-08,
+    "sigma_l2_ncells64": 6.315362187342374e-08,
+    "energy_drift_ncells64": 1.68776970251152e-09,
+    "v_l2_ncells32": 5.051941026906721e-07,
+    "sigma_l2_ncells32": 5.051765593561907e-07,
+    "energy_drift_ncells32": 1.3861544671133388e-08,
+    "omega_1": 1.5707963267948966,
+    "f1": 0.25,
+    "E0_ncells64": 0.6168502750680838,
+    "E0_ncells32": 0.6168502750679996
+  },
+  "rel_error": {
+    "v_l2_ncells64": 6.315211555252383e-08,
+    "sigma_l2_ncells64": 6.315362187342374e-08,
+    "energy_drift_ncells64": 1.68776970251152e-09,
+    "v_l2_ncells32": 5.051941026906721e-07,
+    "sigma_l2_ncells32": 5.051765593561907e-07,
+    "energy_drift_ncells32": 1.3861544671133388e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.0001,
+    "note": "rel_tol applied as absolute gate for self-anchored quantities (ref=0)"
+  },
+  "gates": {
+    "v_l2_ncells64": true,
+    "sigma_l2_ncells64": true,
+    "energy_drift_ncells64": true,
+    "v_l2_ncells32": true,
+    "sigma_l2_ncells32": true,
+    "energy_drift_ncells32": true
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ELASTIC-1D-EIGENMODE/run.py",
+  "artifacts": [
+    "benchmarks/DG-ELASTIC-1D-EIGENMODE/case.json",
+    "benchmarks/DG-ELASTIC-1D-EIGENMODE/results.json",
+    "benchmarks/DG-ELASTIC-1D-EIGENMODE/profiles.npz",
+    "benchmarks/DG-ELASTIC-1D-EIGENMODE/verdict.json",
+    "benchmarks/DG-ELASTIC-1D-EIGENMODE/DG_ELASTIC_1D_EIGENMODE_profiles.png"
+  ],
+  "notes": "PASS: all gates met. v_l2(N=64)=6.32e-08, sigma_l2(N=64)=6.32e-08, energy_drift(N=64)=1.69e-09; v_l2(N=32)=5.05e-07, sigma_l2(N=32)=5.05e-07, energy_drift(N=32)=1.39e-08. omega_1=1.5707963268 (exact), f1=0.2500 (exact). E0(N=64)=0.616850275068084 vs exact 0.616850275068085 (rel diff 1.80e-15)."
+}

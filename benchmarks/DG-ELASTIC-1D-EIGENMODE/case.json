@@ -1,0 +1,76 @@
+{
+  "code": "DG-ELASTIC-1D-EIGENMODE",
+  "title": "1D clamped-free elastic bar fundamental eigenmode (exact omega = pi*c/(2L), phase return and energy conservation over one period)",
+  "physics": "1-D linear elastodynamics v_t = sigma_x/rho, sigma_t = E v_x on a rod fixed at x=0 and free at x=L, initialised in its exact first eigenmode (v=0, sigma = E A k cos(kx)); the mode resonates at omega = pi*c/(2L) and returns to the initial state after T = 4L/c.",
+  "params": {
+    "bc": "fixed-free",
+    "cfl": 0.3,
+    "rho": 1.0,
+    "mode": 1,
+    "young": 1.0,
+    "degree": 2,
+    "length": 1.0,
+    "ncells": [32, 64],
+    "period": 4.0,
+    "amplitude": 1.0,
+    "final_time": 4.0,
+    "integrator": "ssp_rk3",
+    "wave_speed": 1.0,
+    "omega_exact": 1.5707963267948966,
+    "probe_times": [1.0, 4.0]
+  },
+  "ref": [
+    {
+      "unit": "1/time (dimensionless, L=1, c=1)",
+      "value": 0.25,
+      "source": "Exact eigenvalue of the 1-D wave equation on a clamped-free bar: u = A sin(pi x / 2L) cos(omega t), omega_n = (2n-1) pi c / (2L), f_n = (2n-1) c / (4L) (e.g. Timoshenko & Young 1961, Vibration Problems in Engineering)",
+      "locator": "tensordg.elastic_1d.standing_wave and tensordg.cases.elastic_rod_1d.clamped_free_frequency(mode=1)",
+      "quantity": "fundamental eigenfrequency f1 = c/(4L)"
+    },
+    {
+      "unit": "1/time",
+      "value": 1.5707963267948966,
+      "source": "Exact eigenvalue of the fixed-free rod",
+      "locator": "tensordg.elastic_1d.elastic_wave_speed(1.0, 1.0) * pi / 2",
+      "quantity": "angular eigenfrequency omega_1 = pi*c/(2L)"
+    },
+    {
+      "unit": "energy (dimensionless)",
+      "value": 0.6168502750680849,
+      "source": "E0 = integral_0^L sigma^2/(2E) dx with sigma = E A k cos(kx), k = pi/2, so E0 = A^2 k^2 L / 4 = pi^2/16",
+      "locator": "tensordg.elastic_1d.elastic_energy",
+      "quantity": "exact eigenmode energy E0 (A=1, L=1, E=1, rho=1)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact eigenmode standing_wave(x, t) (self-anchored)",
+      "locator": "m33417 smoke run measured 4.46e-8",
+      "quantity": "relative L2 error of velocity v at t = T/4 = 1 (ncells=64, P2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact one-period return sigma(T) = sigma(0)",
+      "locator": "m33417 smoke run measured 4.46e-8 (ncells=64) and 3.57e-7 (ncells=32)",
+      "quantity": "relative L2 error of stress sigma at t = T = 4 (ncells=64, P2)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Undamped elastic system conserves the total energy (tensordg.elastic_1d.elastic_energy)",
+      "locator": "m33417 smoke run measured 1.69e-9 (ncells=64), 3.46e-9 (ncells=32, t=1)",
+      "quantity": "relative energy drift |E(T) - E0| / E0 over one period"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.0001,
+    "quantity": "relative L2 error of velocity at t=1 and stress at t=4 (ncells=64, P2)"
+  },
+  "suggested_command": "python benchmarks/DG-ELASTIC-1D-EIGENMODE/run.py",
+  "compute_estimate": "~0.5 min CPU (ncells=32 and 64, 4267 and ~8500 steps, 7-16 s per run)",
+  "ref_verification_m33423": {
+    "note": "Reference values independently verified on 2026-12-19: (1) omega_1 = pi/2 = 1.5707963267948966 from tensordg.elastic_1d.standing_wave; (2) f1 = c/(4L) = 0.25 from tensordg.cases.elastic_rod_1d.clamped_free_frequency(1); (3) E0 = pi^2/16 = 0.6168502750680849 from analytic integral of sigma^2/(2E); (4) L2 errors and energy drift measured from actual solver runs (ncells=32,64, P2, CFL=0.3, SSP-RK3). All design values confirmed.",
+    "locator": "benchmarks/DG-ELASTIC-1D-EIGENMODE/run.py (inline verification)"
+  }
+}
