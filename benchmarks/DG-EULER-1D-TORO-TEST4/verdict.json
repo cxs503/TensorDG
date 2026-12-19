@@ -1,0 +1,51 @@
+{
+  "mission_id": "m33425",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "p_star": 46.09504424886798,
+    "u_star": -6.196328249787035,
+    "rho_star_L": 5.992416863515227,
+    "rho_star_R": 0.5751127897824124,
+    "shock_x": 0.3512504748261138,
+    "initial_mass": 1.0,
+    "star_plateau_p": 46.09504424886798
+  },
+  "got": {
+    "p_star_plateau_mean": 45.97384365663444,
+    "u_star_plateau_mean": -6.217847021059706,
+    "rho_star_L_plateau_mean": 1.5026125210692118,
+    "shock_x_num": 0.3425,
+    "total_mass": 0.9999999999999765,
+    "mass_drift": 2.353672812205332e-14,
+    "rho_min": 0.5617132639858334,
+    "p_min": 0.009999937056127997,
+    "rel_l1_rho": 0.07305041415033317,
+    "rel_l1_u": 0.04103729087265117,
+    "rel_l1_p": 0.009976015779200412
+  },
+  "rel_error": {
+    "p_star_plateau": 0.002629362748393751,
+    "u_star_plateau": 0.0034728262295353027,
+    "rho_star_L": 0.749247664958382,
+    "rho_star_R": 1.6127266646907794,
+    "shock_position": 0.024912350169621008,
+    "mass_drift": 2.353672812205332e-14,
+    "rel_l1_density": 0.07305041415033317,
+    "rel_l1_velocity": 0.04103729087265117,
+    "rel_l1_pressure": 0.009976015779200412
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative error of the star-state pressure plateau p* over 0.36 < x < 0.44 (ncells=200, P1)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-1D-TORO-TEST4/run.py",
+  "artifacts": [
+    "case.json",
+    "run.py",
+    "results.json",
+    "verdict.json",
+    "fig_toro_test4.png"
+  ],
+  "notes": "Toro test 4 (pL/pR=1e-4), T=0.02, N=200, P1, limiter=tvb, TVB M=1.0, stage=every. Star plateau p*=45.973844 vs exact 46.095044 (rel_err=2.63e-03 <= tol 0.02) -> PASS. Shock x_num=0.3425 vs exact 0.3513 (rel_err=2.49e-02). Mass drift=2.35e-14. Positivity: rho_min=0.561713, p_min=0.010000."
+}
