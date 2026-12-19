@@ -1,0 +1,81 @@
+{
+  "case": "DG-NS-POISEUILLE-2D",
+  "mission_id": 33297,
+  "round": 1,
+  "case_summary": {
+    "force": 0.2,
+    "mu": 0.1,
+    "prandtl": 0.71,
+    "kappa": 0.4929577464788734,
+    "pressure": 1.0,
+    "wall_temperature": 1.0,
+    "height": 1.0,
+    "u_max": 0.25,
+    "wall_slope": 1.0,
+    "reynolds": 2.5,
+    "density_ratio": 1.0063797286368947
+  },
+  "domain": {
+    "x": [
+      0.0,
+      6.283185307179586
+    ],
+    "y": [
+      0.0,
+      1.0
+    ]
+  },
+  "ncells": [
+    16,
+    32
+  ],
+  "degree": 2,
+  "cfl": 0.5,
+  "cfl_viscous": 3.0,
+  "march": {
+    "steps": 609,
+    "t_reached": 0.011170793751765029,
+    "dt_last": 1.834284649778831e-05,
+    "wall_seconds": 86.20708584785461,
+    "max_change": 6.427835902626343e-08,
+    "final_change": 9.976112608624052e-11,
+    "converged": true
+  },
+  "errors": {
+    "velocity_l2": 1.6787289175063235e-07,
+    "temperature_l2": 1.01524423699417e-07,
+    "density_l2": 1.1879502783910519e-07,
+    "u_max": {
+      "numeric": 0.24999528589036335,
+      "exact": 0.25,
+      "rel_error": 1.8856438546599463e-05
+    },
+    "mass_drift": 1.859607638838764e-14,
+    "mass_initial": 6.3045316093467445,
+    "mass_final": 6.304531609346627,
+    "mass_exact": 6.306102405673541,
+    "mass_vs_exact": 0.000249091471381845
+  },
+  "checks": {
+    "velocity_l2_error": {
+      "got": 1.6787289175063235e-07,
+      "ref": 0.0,
+      "pass": true
+    },
+    "temperature_l2_error": {
+      "got": 1.01524423699417e-07,
+      "ref": 0.0,
+      "pass": true
+    },
+    "mass_drift": {
+      "got": 1.859607638838764e-14,
+      "ref": 0.0,
+      "pass": true
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity L2 error at steady state"
+  },
+  "verdict": "PASS"
+}

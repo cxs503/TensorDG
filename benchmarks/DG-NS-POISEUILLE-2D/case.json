@@ -1,0 +1,53 @@
+{
+  "code": "DG-NS-POISEUILLE-2D",
+  "title": "2D plane Poiseuille flow with volumetric body force (compressible NS DG, exact steady solution)",
+  "mission_id": 33297,
+  "round": 1,
+  "physics": "Steady plane-Poiseuille channel flow driven by a constant volumetric body force S in +x, no-slip isothermal walls. Exact: parabolic u(y)=S/(2mu)(y-ymin)(ymax-y), Brinkman quartic T(y), uniform p. Exercises the body-force source hook, no-slip/isothermal wall closure, viscous momentum flux, and the u*tau work term of the viscous energy flux.",
+  "params": {
+    "mu": 0.1,
+    "cfl": 0.5,
+    "ymax": 1.0,
+    "ymin": 0.0,
+    "force": 0.2,
+    "degree": 2,
+    "domain": "x in [0, 2*pi] (periodic), y in [0, 1]",
+    "ncells": [16, 32],
+    "prandtl": 0.71,
+    "pressure": 1.0,
+    "time_stepping": "SSP-RK3 to steady state (t_max = 1.0)",
+    "wall_temperature": 1.0,
+    "convergence_criterion": "max |U^{n+1} - U^n| / |U^n| < 1e-10",
+    "cfl_viscous": 3.0,
+    "initial_state": "exact"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact plane-Poiseuille solution: u(y)=S/(2mu)(y-ymin)(ymax-y), u_max=S*H^2/(8*mu)=0.2*1/(8*0.1)=0.25",
+      "locator": "ns_poiseuille.py BodyForcePoiseuille class; exact polynomial solution verified by residual check < 1e-13",
+      "quantity": "velocity L2 error at steady state (u_max)"
+    },
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact Brinkman quartic temperature T(y) from double integration of (S*u - mu*u'^2)/kappa with T(ymin)=T(ymax)=Tw=1.0",
+      "locator": "ns_poiseuille.py BodyForcePoiseuille._temperature_polynomial(); polynomial residual < 1e-13",
+      "quantity": "temperature L2 error at steady state"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Steady incompressible flow: mass conserved by construction on periodic domain",
+      "locator": "Continuity equation satisfied exactly by the exact solution",
+      "quantity": "mass conservation drift"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity L2 error at steady state"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-NS-POISEUILLE-2D/run.py",
+  "compute_estimate": "~2 min CPU (16x32 cells P2, SSP-RK3 to steady state; converges at t~0.011, ~600 steps)"
+}
