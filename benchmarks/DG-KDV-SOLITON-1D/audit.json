@@ -1,0 +1,38 @@
+{
+  "mission_id": "m33306",
+  "case": "BENCH-DG-KDV-SOLITON-1D",
+  "round": "R1 independent re-verification of m33298",
+  "verdict": "PASS",
+  "rerun_got": {
+    "peak_height_retention": 0.9996380130858928,
+    "wave_speed_error": 2.2273358579801283e-06,
+    "mass_conservation_drift": 4.56086600108005e-16,
+    "note": "re-run of the case's own run.py in this worktree (identical config, 45 s, 38717 RK4 steps); byte-identical to m33298 results.json (deterministic)"
+  },
+  "independent_got": {
+    "peak_height_retention": 0.9996380130858928,
+    "wave_speed_error_centroid": 0.0009844172319198824,
+    "wave_speed_error_cross_correlation": 0.002093885059191518,
+    "mass_conservation_drift": 6.081154668106734e-16,
+    "note": "own script runs/m33306_independent_check.py: same solver+params, different measurement methods (centroid first-moment and FFT cross-correlation vs the case's 3-point parabolic peak fit); results/m33306_independent_check.json"
+  },
+  "rel_error": {
+    "peak_height_retention": 0.00036198691410715966,
+    "wave_speed_error": 2.2273358579801283e-06,
+    "mass_conservation_drift": 4.56086600108005e-16,
+    "tolerance": 0.02,
+    "all_pass": true
+  },
+  "ref_check": "PASS. Reference values independently re-derived from first principles, not copied from repo code: (1) substituted u=a*sech^2((x-ct)/w) into the case KdV form u_t+c0*u_x+(3c0/2h)*u*u_x+(c0*h^2/6)*u_xxx=0 with c0=sqrt(9.80665)=3.1315571207, beta=3c0/(2h)=4.6973357, alpha=c0*h^2/6=0.5219262; FFT PDE residual of the candidate exact profile at c=c0*(1+a/(2h))=3.2881349767, w=sqrt(4h^3/(3a))=3.6514837 is 8.07e-13 (machine precision) on an independent grid ([-120,120], N=4096, t=0.37), while perturbing c or w by 1% raises the residual to 6.9e-4 / 8.5e-5 -> the exact solution is uniquely pinned at the spec values; (2) spec's c=3.288134 equals c0*(1+0.1/2) with c0 rounded to 6 decimals (3.131556*1.05=3.2881338), consistent; (3) mass conservation: d/dt int(u)dx = -c0*int(u_x) - beta*int(u*u_x) - alpha*int(u_xxx) = 0, all three total-derivative terms evaluated numerically on the exact profile are exactly 0.0 (periodic); (4) peak=a=0.1 is an exact property of the sech^2 profile. Literature anchor: standard KdV soliton u=(3c/alpha')*sech^2(sqrt(c/(4beta'))(x-ct)) for u_t+u_x+alpha'*u*u_x+beta'*u_xxx=0 with alpha'=3/(2h), beta'=h^2/6 gives c=c0*(1+a/(2h)), w=sqrt(4h^3/(3a)) (e.g. Drazin & Johnson, 'Solitons: An Introduction', 2nd ed., Cambridge 1989, ch. 1).",
+  "tamper_check": "PASS. git diff origin/main...HEAD is purely additive: 5 new files, all under benchmarks/DG-KDV-SOLITON-1D/ (case.json, run.py, results.json, verdict.json, png), 412 insertions, 0 deletions/modifications; no changes to tensordg/ solver source, no changes to other benchmarks or tests; run.py computes all 'got' values from live solver output (no hardcoding); tolerance 0.02 in case.json/run.py matches the task spec; ref values in case.json/verdict.json match the task spec (1.0 / 0.0 / 0.0).",
+  "evidence": [
+    "re-run: PYTHONPATH=. python3 benchmarks/DG-KDV-SOLITON-1D/run.py in this worktree, 45 s, ALL CHECKS PASS: True; results.json byte-identical to m33298 (deterministic)",
+    "runs/m33306_independent_check.py + runs/m33306_independent_check.json: independent ref derivation (PDE residual 8.07e-13 at candidate vs 6.9e-4/8.5e-5 at 1% perturbation), independent measurements (centroid speed 3.2913719 rel_err 9.84e-4; cross-correlation speed 3.28125 rel_err 2.09e-3; mass drift 6.08e-16), all 3 checks PASS",
+    "tensordg/dispersive.py KdVSolver (lines 340-394) and kdv_soliton (lines 313-337) read and confirmed to implement the case KdV form and the exact sech^2 solution with c=c0*(1+a/(2h)), w=sqrt(4h^3/(3a))",
+    "git diff origin/main...HEAD --numstat: 47/0 case.json, 89/0 results.json, 234/0 run.py, 42/0 verdict.json, png; 0 deletions"
+  ],
+  "observations_non_blocking": [
+    "case name says DG but the solver is the periodic pseudo-spectral (FFT) KdVSolver with RK4 + 2/3-rule dealiasing; case.json 'degree: 3' and 'wavelength_scale: 6.324555' (=sqrt(40), domain length) are design artifacts not used by the solver. Physics verification is unaffected; naming is a cosmetic mismatch (already noted in m33298 verdict).",
+    "knowledge_base / negative_knowledge_ledger / oss_solutions endpoints (keywords=TensorDG) returned 404 on :8010 and no matching tables in accessible databases; the three-checks step could not be completed in this environment (recorded honestly, does not affect the numerical verdict)."
+  ]
+}

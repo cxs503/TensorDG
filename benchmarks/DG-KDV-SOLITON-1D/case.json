@@ -1,0 +1,47 @@
+{
+  "code": "DG-KDV-SOLITON-1D",
+  "title": "1D KdV solitary wave propagation (exact sech^2 solution, shape preservation + mass conservation)",
+  "physics": "Korteweg-de Vries (KdV) equation solitary wave: eta_t + c0*eta_x + (3*c0/(2h))*eta*eta_x + (c0*h^2/6)*eta_xxx = 0, with exact travelling solution eta = a*sech^2((x - c*t)/w), where c0=sqrt(g*h), w=sqrt(4*h^3/(3*a)), c=c0*(1+a/(2h)). Tests nonlinear wave propagation, shape preservation, nonlinear wave speed, and mass conservation.",
+  "params": {
+    "g": 9.80665,
+    "h": 1.0,
+    "c0": 3.131556,
+    "cfl": 0.4,
+    "degree": 3,
+    "domain": "x in [-20, 20]",
+    "ncells": 256,
+    "amplitude": 0.1,
+    "final_time": 10.0,
+    "time_stepping": "classical RK4 pseudo-spectral",
+    "wavelength_scale": 6.324555
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (ratio)",
+      "value": 1.0,
+      "source": "Exact KdV solitary wave: eta_max(t) = a = 0.1 for all t; shape preservation is an exact property of the KdV equation",
+      "locator": "dispersive.py KdV solitary wave; exact sech^2 solution eta = a*sech^2((x-ct)/w)",
+      "quantity": "peak height retention after one period"
+    },
+    {
+      "unit": "dimensionless (relative)",
+      "value": 0.0,
+      "source": "Exact KdV wave speed c = c0*(1 + a/(2h)) = 3.131556*(1 + 0.1/2) = 3.288134",
+      "locator": "dispersive.py KdV solitary wave; c = sqrt(g*h)*(1 + a/(2*h))",
+      "quantity": "wave speed error"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "KdV equation conserves integral of eta exactly (mass conservation)",
+      "locator": "dispersive.py KdV pseudo-spectral solver with 2/3-rule dealiasing",
+      "quantity": "mass conservation drift"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "peak height retention after one period"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-KDV-SOLITON-1D/run.py",
+  "compute_estimate": "~3 min CPU (256 cells P3, RK4, 10s simulation)"
+}
