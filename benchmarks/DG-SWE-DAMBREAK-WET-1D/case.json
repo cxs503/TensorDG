@@ -1,0 +1,87 @@
+{
+  "code": "DG-SWE-DAMBREAK-WET-1D",
+  "title": "1D shallow-water wet-bed dam break, Stoker exact Riemann solution (rarefaction fan + bore, hL=1 m, hR=0.5/0.1 m)",
+  "mission_id": 33422,
+  "round": 1,
+  "physics": "Frictionless flat-bed 1D shallow-water Riemann problem with a wet right state: a left-going rarefaction fan, a constant star plateau and a right-going bore (shock) - the classical Stoker (1957) wet-bed dam-break solution.",
+  "params": {
+    "g": 9.81,
+    "bed": "flat (zb = 0)",
+    "cfl": 0.3,
+    "flux": "hll",
+    "dam_x": 0.0,
+    "degree": [1, 2],
+    "domain": [-3.0, 3.0],
+    "h_left": 1.0,
+    "ncells": 200,
+    "u_left": 0.0,
+    "h_right": [0.5, 0.1],
+    "limiter": null,
+    "u_right": 0.0,
+    "final_time": 0.5
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 0.7269204461872865,
+      "source": "Exact shallow-water Riemann solution (1-rarefaction + 2-shock algebraic system; Stoker 1957 Water Waves dam-break problem; Toro 2001 Shock-Capturing Methods for Free-Surface Shallow Flows)",
+      "locator": "tensordg.swe_exact.stoker_star_state(h_left=1.0, h_right=0.5, gravity=9.81): rarefaction invariant u + 2*sqrt(g h) = 2*sqrt(g h_L) matched to the Rankine-Hugoniot bore relation",
+      "quantity": "star-region depth h* for h_R = 0.5 m"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.9233639019770798,
+      "source": "Exact Stoker solution (same algebraic system)",
+      "locator": "tensordg.swe_exact.stoker_star_state(1.0, 0.5, 9.81)",
+      "quantity": "star-region velocity u* for h_R = 0.5 m"
+    },
+    {
+      "unit": "m/s",
+      "value": 2.957918120187525,
+      "source": "Rankine-Hugoniot bore speed s = h* u* / (h* - h_R)",
+      "locator": "tensordg.swe_exact.stoker_star_state(1.0, 0.5, 9.81)",
+      "quantity": "bore (shock) speed for h_R = 0.5 m"
+    },
+    {
+      "unit": "m/s",
+      "value": -3.132091952673165,
+      "source": "Left-going acoustic front of the rarefaction: -sqrt(g h_L)",
+      "locator": "-sqrt(9.81 * 1.0)",
+      "quantity": "rarefaction head speed for h_R = 0.5 m"
+    },
+    {
+      "unit": "m",
+      "value": 0.3961748167994429,
+      "source": "Exact Stoker solution",
+      "locator": "tensordg.swe_exact.stoker_star_state(1.0, 0.1, 9.81)",
+      "quantity": "star-region depth h* for h_R = 0.1 m"
+    },
+    {
+      "unit": "m/s",
+      "value": 2.3213549956407444,
+      "source": "Exact Stoker solution",
+      "locator": "tensordg.swe_exact.stoker_star_state(1.0, 0.1, 9.81)",
+      "quantity": "star-region velocity u* for h_R = 0.1 m"
+    },
+    {
+      "unit": "m/s",
+      "value": 3.1051336506682135,
+      "source": "Rankine-Hugoniot bore speed",
+      "locator": "tensordg.swe_exact.stoker_star_state(1.0, 0.1, 9.81)",
+      "quantity": "bore (shock) speed for h_R = 0.1 m"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact Stoker solution evaluated as cell averages (self-anchored, no third-party solver)",
+      "locator": "tensordg.swe_exact.dam_break_cell_averages; m33417 smoke run measured 9.20e-4 (h_R=0.5 P1), 1.83e-3 (h_R=0.1 P1), 7.30e-4 (h_R=0.1 P2)",
+      "quantity": "relative L1 error of depth h vs exact cell averages (h_R = 0.5, 200 cells, P1)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative L1 error of depth h vs exact cell averages (h_R = 0.5 and 0.1, 200 cells, P1/P2)"
+  },
+  "suggested_command": "python benchmarks/DG-SWE-DAMBREAK-WET-1D/run.py --ncells 200 --degree 1 2 --h-right 0.5 0.1 --final-time 0.5",
+  "compute_estimate": "~0.4 min CPU (4 runs, 6-13 s each)"
+}
