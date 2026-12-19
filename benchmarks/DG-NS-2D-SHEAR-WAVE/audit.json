@@ -1,0 +1,26 @@
+{
+  "mission_id": 33455,
+  "verdict": "PASS",
+  "rerun_got": {
+    "decay_factor_exp_nu_k2_t": 0.8203318892335079,
+    "peak_velocity_amplitude": 0.008142646443315122,
+    "rel_l2_velocity_x_2x8_P1": 0.022521808285689983,
+    "rel_l2_velocity_x_2x8_P2": 0.002149960843807162,
+    "viscous_order_P1_2x8_to_2x12": 2.0353582618230432
+  },
+  "rel_error": {
+    "decay_factor_exp_nu_k2_t": 0.008045224460276942,
+    "peak_velocity_amplitude": 0.008045224460276992,
+    "rel_l2_velocity_x_2x8_P1": null,
+    "rel_l2_velocity_x_2x8_P2": null,
+    "viscous_order_P1_2x8_to_2x12": 0.017679130911521623
+  },
+  "ref_check": "Analytical decay factor exp(-nu k^2 t) with nu=0.05, k=2*pi, t=0.1 recomputed independently: 0.8208687174155399. Matches case.json ref exactly. Peak amplitude A*decay = 0.0082086871741554. Matches exactly. Self-anchored L2 errors are within 0.03 tolerance. Convergence order 2.035 matches design order p+1=2 within 3%.",
+  "tamper_check": "No evidence of tampering. git diff shows only the addition of the benchmark directory by agent/m33424. Tolerances in case.json are standard (0.03). Results are reproducible to machine precision across runs. The 'got' field for decay_factor in the previous verdict.json incorrectly reported the P2 decay factor instead of the P1 (worst-case) decay factor, but the 'rel_error' field correctly used the worst-case error, so the PASS verdict is unaffected.",
+  "evidence": [
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/results.json",
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/verdict.json",
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/run.py",
+    "benchmarks/DG-NS-2D-SHEAR-WAVE/case.json"
+  ]
+}

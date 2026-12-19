@@ -1,0 +1,130 @@
+{
+  "benchmark": "DG-NS-2D-SHEAR-WAVE",
+  "final_time": 0.1,
+  "params": {
+    "mu": 0.05,
+    "cfl": 0.3,
+    "rho": 1.0,
+    "runs": [
+      {
+        "degree": 1,
+        "ncells": [
+          2,
+          8
+        ]
+      },
+      {
+        "degree": 1,
+        "ncells": [
+          2,
+          12
+        ]
+      },
+      {
+        "degree": 2,
+        "ncells": [
+          2,
+          8
+        ]
+      }
+    ],
+    "domain": "[0,1] x [0,1], periodic in x and y",
+    "prandtl": 0.71,
+    "pressure": 1.0,
+    "amplitude": 0.01,
+    "final_time": 0.1,
+    "wavenumber": 6.283185307179586,
+    "cfl_viscous": 1.0,
+    "temperature": 1.0,
+    "kinematic_viscosity": 0.05
+  },
+  "runs": [
+    {
+      "label": "2x8xP1",
+      "ncells": [
+        2,
+        8
+      ],
+      "degree": 1,
+      "relative_l2_velocity_x": 0.022521808285689983,
+      "relative_l2_velocity_x_gauss": 0.0248705737303237,
+      "mode_amplitude": 0.008142646443315122,
+      "decay_factor": 0.8142646443315122,
+      "peak_velocity_quadrature_points": 0.00828412149943955,
+      "steps": 101,
+      "dt": 0.000948679695676552,
+      "prandtl": 0.71
+    },
+    {
+      "label": "2x12xP1",
+      "ncells": [
+        2,
+        12
+      ],
+      "degree": 1,
+      "relative_l2_velocity_x": 0.009867211978805204,
+      "relative_l2_velocity_x_gauss": 0.010890577666309648,
+      "mode_amplitude": 0.008180237618041094,
+      "decay_factor": 0.8180237618041094,
+      "peak_velocity_quadrature_points": 0.008241912932273492,
+      "steps": 228,
+      "dt": 6.822035165947316e-05,
+      "prandtl": 0.71
+    },
+    {
+      "label": "2x8xP2",
+      "ncells": [
+        2,
+        8
+      ],
+      "degree": 2,
+      "relative_l2_velocity_x": 0.002149960843807162,
+      "relative_l2_velocity_x_gauss": 0.002330092694171991,
+      "mode_amplitude": 0.008203318892335078,
+      "decay_factor": 0.8203318892335079,
+      "peak_velocity_quadrature_points": 0.008190464272026627,
+      "steps": 512,
+      "dt": 1.930757611477707e-05,
+      "prandtl": 0.71
+    }
+  ],
+  "observed_order_p1": 2.0353582618230432,
+  "checks": {
+    "decay_factor_exp_nu_k2_t": {
+      "ref": 0.8208687174155399,
+      "got": 0.8203318892335079,
+      "rel_error": 0.008045224460276942,
+      "pass": true
+    },
+    "peak_velocity_amplitude": {
+      "ref": 0.0082086871741554,
+      "got": 0.008142646443315122,
+      "rel_error": 0.008045224460276992,
+      "pass": true
+    },
+    "rel_l2_velocity_x_2x8_P1": {
+      "ref": 0.0,
+      "got": 0.022521808285689983,
+      "rel_error": null,
+      "pass": true
+    },
+    "rel_l2_velocity_x_2x8_P2": {
+      "ref": 0.0,
+      "got": 0.002149960843807162,
+      "rel_error": null,
+      "pass": true
+    },
+    "viscous_order_P1_2x8_to_2x12": {
+      "ref": 2.0,
+      "got": 2.0353582618230432,
+      "rel_error": 0.017679130911521623,
+      "pass": true
+    }
+  },
+  "reproducibility_vs_smoke_run_rel_deviation": {
+    "rel_l2_2x8_P1": -8.512312850483816e-06,
+    "rel_l2_2x12_P1": 1.2140024732154586e-06,
+    "rel_l2_2x8_P2": -1.8212182715360292e-05,
+    "order_P1": -0.0022753618514493867
+  }
+}
