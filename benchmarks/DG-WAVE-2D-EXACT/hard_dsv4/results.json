@@ -1,0 +1,29 @@
+{
+  "case": "DG-WAVE-2D-EXACT",
+  "rows": [
+    {
+      "nx": 16,
+      "degree": 2,
+      "c": 1.0,
+      "n_steps": 200,
+      "dt": 0.005,
+      "rel_l2_at_first_min": 8.921673809467865e-05,
+      "abs_l2_at_first_zero": 0.00022023275708494256,
+      "initial_l2_norm": 4.0,
+      "norm_abs_l2_at_first_zero": 5.505818927123564e-05,
+      "rel_l2_at_first_zero_note": "ill-defined (exact field is identically zero); norm_abs_l2_at_first_zero is the meaningful measure"
+    },
+    {
+      "nx": 32,
+      "degree": 2,
+      "c": 1.0,
+      "n_steps": 400,
+      "dt": 0.0025,
+      "rel_l2_at_first_min": 2.068001870381757e-06,
+      "abs_l2_at_first_zero": 2.784982293478105e-05,
+      "initial_l2_norm": 5.656854249492381,
+      "norm_abs_l2_at_first_zero": 4.9231996630070785e-06,
+      "rel_l2_at_first_zero_note": "ill-defined (exact field is identically zero); norm_abs_l2_at_first_zero is the meaningful measure"
+    }
+  ]
+}
