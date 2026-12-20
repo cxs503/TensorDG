@@ -1,0 +1,67 @@
+{
+  "case": "DG-HEAT-2D-GAUSS",
+  "mesh_ladder": [
+    {
+      "ncells": 16,
+      "degree": 2,
+      "nsteps": 10,
+      "dt": 0.01,
+      "rel_l2_vs_free_space": 0.8970175985688998,
+      "rel_l2_vs_true_periodic": 0.005602641926402692,
+      "peak_numerical": 0.06974551942767147,
+      "peak_free_space": 0.04761847408477962,
+      "peak_true_periodic": 0.06687568036728252,
+      "mass": 0.06283178102841694
+    },
+    {
+      "ncells": 32,
+      "degree": 2,
+      "nsteps": 10,
+      "dt": 0.01,
+      "rel_l2_vs_free_space": 0.8969636364893734,
+      "rel_l2_vs_true_periodic": 0.0019646415512188983,
+      "peak_numerical": 0.06725606013703153,
+      "peak_free_space": 0.04761890423483302,
+      "peak_true_periodic": 0.06687583415656206,
+      "mass": 0.06283178102842961
+    }
+  ],
+  "poly_ladder": [
+    {
+      "ncells": 32,
+      "degree": 1,
+      "nsteps": 10,
+      "dt": 0.01,
+      "rel_l2_vs_free_space": 0.8971210249965786,
+      "rel_l2_vs_true_periodic": 0.003859881594051448,
+      "peak_numerical": 0.0681220551484525,
+      "peak_free_space": 0.04761879515469863,
+      "peak_true_periodic": 0.06687579515765009,
+      "mass": 0.06283178102842019
+    },
+    {
+      "ncells": 32,
+      "degree": 2,
+      "nsteps": 10,
+      "dt": 0.01,
+      "rel_l2_vs_free_space": 0.8969636364893734,
+      "rel_l2_vs_true_periodic": 0.0019646415512188983,
+      "peak_numerical": 0.06725606013703153,
+      "peak_free_space": 0.04761890423483302,
+      "peak_true_periodic": 0.06687583415656206,
+      "mass": 0.06283178102842961
+    },
+    {
+      "ncells": 32,
+      "degree": 3,
+      "nsteps": 10,
+      "dt": 0.01,
+      "rel_l2_vs_free_space": 0.8969624418268624,
+      "rel_l2_vs_true_periodic": 0.0018108683184709768,
+      "peak_numerical": 0.06710246351614617,
+      "peak_free_space": 0.04761899149605883,
+      "peak_true_periodic": 0.06687586535469411,
+      "mass": 0.06283178102845892
+    }
+  ]
+}

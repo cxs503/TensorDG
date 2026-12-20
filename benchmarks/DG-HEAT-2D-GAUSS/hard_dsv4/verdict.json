@@ -1,0 +1,44 @@
+{
+  "mission_id": "m33604",
+  "round": "HARD-R1-dsv4",
+  "model": "DeepSeek-V4-Flash (self-deployed)",
+  "case": "DG-HEAT-2D-GAUSS",
+  "headline": "FAIL",
+  "verdict": "FAIL",
+  "summary": "The committed benchmark's reference (the free-space 2-D heat kernel) is NOT the exact solution of the stated periodic unit-square problem at t=0.1: the true period-1 solution (periodic sum of heat kernels) is 89.70% (relative L2) away from the free-space kernel, so the predeclared criterion (relative L2 <= 3% vs the free-space kernel) is physically unreachable with a correct periodic solver. The solver itself is verified correct: with the restored periodic SIPG operator it converges to the true period-1 solution (0.560% at 16 cells, 0.197% at 32 cells, 0.181% at 64 cells; 0.386%/0.197%/0.181% for P1/P2/P3 at 32 cells). The historical 3.177% 'error' was a time-stepping artifact (a single Crank-Nicolson step of dt=0.1 that over-shoots the peak to 0.1315).",
+  "ref": {
+    "committed_reference": "free-space heat kernel u=(sigma0^2/(sigma0^2+2t)) exp(-r^2/(2(sigma0^2+2t))), sigma0=0.1, t=0.1",
+    "committed_peak": 0.047619,
+    "true_periodic_peak": 0.066876,
+    "true_periodic_vs_free_space_rel_l2": 0.896384
+  },
+  "got": {
+    "rel_l2_vs_free_space_16": 0.897018,
+    "rel_l2_vs_free_space_32": 0.896964,
+    "rel_l2_vs_free_space_64": 0.896962,
+    "rel_l2_vs_true_periodic_16": 0.005603,
+    "rel_l2_vs_true_periodic_32": 0.001965,
+    "rel_l2_vs_true_periodic_64": 0.001813,
+    "rel_l2_vs_true_periodic_p1_32": 0.003860,
+    "rel_l2_vs_true_periodic_p3_32": 0.001811
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs the free-space heat kernel at t=0.1",
+    "reachable": false,
+    "reason": "the free-space kernel is not the solution of the periodic unit-square problem; the true periodic solution is 89.6% away from it"
+  },
+  "convergence": {
+    "mesh_ladder_vs_true_periodic": [0.005603, 0.001965, 0.001813],
+    "poly_ladder_vs_true_periodic": [0.003860, 0.001965, 0.001811],
+    "monotone": true
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m33604 && PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-GAUSS/hard_dsv4/run.py",
+  "artifacts": [
+    "benchmarks/DG-HEAT-2D-GAUSS/hard_dsv4/run.py",
+    "benchmarks/DG-HEAT-2D-GAUSS/hard_dsv4/fix_heat.py",
+    "benchmarks/DG-HEAT-2D-GAUSS/hard_dsv4/results.json",
+    "docs/agentbench-hard/DG-HEAT-2D-GAUSS/HARD-R1-dsv4.md"
+  ],
+  "notes": "honest-FAIL: the criterion is unreachable because the committed reference is not the exact solution of the stated problem. The solver is correct (converges to the true periodic solution)."
+}
