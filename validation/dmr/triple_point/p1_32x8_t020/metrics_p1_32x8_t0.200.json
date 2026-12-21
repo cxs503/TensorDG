@@ -1,0 +1,26 @@
+{
+ "grid": [
+  32,
+  8
+ ],
+ "degree": 1,
+ "final_time": 0.2,
+ "cfl": 0.2,
+ "limiter": "tvb",
+ "steps": 541,
+ "wall_seconds": 93.6176016330719,
+ "dx": 0.125,
+ "dy": 0.125,
+ "density_min": 0.7081601014920041,
+ "density_max": 11.293791118706501,
+ "front_x_exact_at_y": {
+  "0.20": 2.5915377972630953,
+  "0.40": 2.7070078511010203,
+  "0.60": 2.8224779049389457,
+  "0.80": 2.9379479587768706
+ },
+ "triple_point": {
+  "note": "the traced front never returns to the incident line"
+ },
+ "front_locus": {}
+}
