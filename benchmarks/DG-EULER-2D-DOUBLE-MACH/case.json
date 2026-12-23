@@ -1,40 +1,46 @@
 {
-  "code": "DG-EULER-2D-DOUBLE-MACH",
-  "title": "2D double Mach reflection (Mach 10, 60 deg): triple-point trajectory vs three-shock (von Neumann) theory",
-  "physics": "2D compressible Euler (gamma=1.4)",
-  "params": {
-    "gamma": 1.4,
-    "degree": 1,
-    "domain": "[0,4]x[0,1]",
-    "ncells": "256x64",
-    "Mach_in": 10.0,
-    "limiter": "TVB (M=100)",
-    "x_hinge": 0.16666666666666666,
-    "final_time": 0.2,
-    "wedge_angle": 60.0
+ "code": "DG-EULER-2D-DOUBLE-MACH",
+ "title": "2D double Mach reflection (Mach 10, 60 deg): triple-point trajectory vs three-shock (von Neumann) theory",
+ "physics": "2D compressible Euler (gamma=1.4)",
+ "params": {
+  "gamma": 1.4,
+  "degree": 1,
+  "domain": "[0,4]x[0,1]",
+  "ncells": "256x64",
+  "Mach_in": 10.0,
+  "limiter": "TVB (M=100)",
+  "x_hinge": 0.16666666666666666,
+  "final_time": 0.2,
+  "wedge_angle": 60.0
+ },
+ "ref": [
+  {
+   "quantity": "triple-point trajectory angle chi",
+   "value": 7.734945255733087,
+   "unit": "degrees",
+   "source": "Pseudo-steady three-shock theory (von Neumann 1943; standard form in Ben-Dor, Shock Wave Reflection Phenomena)"
   },
-  "ref": [
-    {
-      "quantity": "triple-point trajectory angle chi",
-      "value": 7.734945255733087,
-      "unit": "degrees",
-      "source": "Pseudo-steady three-shock theory (von Neumann 1943; standard form in Ben-Dor, Shock Wave Reflection Phenomena)"
-    },
-    {
-      "quantity": "triple-point position at t=0.2",
-      "value": {"x": 2.672580007552473, "y": 0.34036922577888307},
-      "unit": "nondimensional",
-      "source": "Three-shock theory trajectory: x_T = x_hinge + q*cos(chi)*t, y_T = q*sin(chi)*t with q = 12.6446163"
-    },
-    {
-      "quantity": "post-incident-shock density rho_2",
-      "value": 8.0,
-      "unit": "nondimensional",
-      "source": "Rankine-Hugoniot jump across the Mach-10 incident shock (gamma=1.4)"
-    }
-  ],
-  "tolerance": {
-    "rel_tol": 0.05,
-    "quantity": "triple-point position error (measured vs three-shock theory, in cells)"
+  {
+   "quantity": "triple-point position at t=0.2",
+   "value": {
+    "x": 2.672580007552473,
+    "y": 0.34036922577888307
+   },
+   "unit": "nondimensional",
+   "source": "Three-shock theory trajectory: x_T = x_hinge + q*cos(chi)*t, y_T = q*sin(chi)*t with q = 12.6446163"
+  },
+  {
+   "quantity": "post-incident-shock density rho_2",
+   "value": 8.0,
+   "unit": "nondimensional",
+   "source": "Rankine-Hugoniot jump across the Mach-10 incident shock (gamma=1.4)"
   }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "triple-point position error (measured vs three-shock theory, in cells)"
+ },
+ "mission_id": 34859,
+ "round": 2,
+ "ref_check": "2026-12-23 m34859: all three spec refs re-solved from benchmarks/dmr_three_shock.py (Newton 2x2 + Galilean cross-check agreement 1.0e-12 deg, RH flux residuals 3.2e-14): chi=7.734945255733087 deg, t=0.2 trajectory (2.672580007552473, 0.34036922577888307), rho2=8.0. Spec values confirmed, no correction needed."
 }

@@ -226,7 +226,33 @@ def _traces(coeff, basis, signs, axis):
     return right, left
 
 
-def _axis_fluxes(coeff, basis, signs, weights, periodic, axis):
+def _wall_ghost(trace_left: torch.Tensor, axis: int) -> torch.Tensor:
+    """Construct a slip-wall ghost state from the interior trace.
+
+    For a slip wall, the normal velocity is reversed, tangential velocity
+    and thermodynamic variables are preserved.
+    """
+    rho = trace_left[..., 0]
+    if axis == 0:
+        # Normal is x: reverse u (index 1), keep v (index 2)
+        ghost = torch.stack((
+            rho,
+            -trace_left[..., 1],
+            trace_left[..., 2],
+            trace_left[..., 3],
+        ), dim=-1)
+    else:
+        # Normal is y: reverse v (index 2), keep u (index 1)
+        ghost = torch.stack((
+            rho,
+            trace_left[..., 1],
+            -trace_left[..., 2],
+            trace_left[..., 3],
+        ), dim=-1)
+    return ghost
+
+
+def _axis_fluxes(coeff, basis, signs, weights, periodic, axis, bc=None):
     """Integrated interface fluxes ``(F_right, F_left)`` per cell.
 
     ``F_right[x, y, l, v]`` (x direction) is the numerical flux of the face
@@ -247,7 +273,10 @@ def _axis_fluxes(coeff, basis, signs, weights, periodic, axis):
         flux_right = torch.einsum("xybv,b,bl->xylv", interface, weights, basis)
         flux_left = torch.roll(flux_right, shifts=1, dims=0)
         if not periodic:
-            outer = _hllc(trace_left[:1], trace_left[:1], axis)
+            if bc and bc.get("left") == "wall":
+                outer = _hllc(_wall_ghost(trace_left[:1], axis), trace_left[:1], axis)
+            else:
+                outer = _hllc(trace_left[:1], trace_left[:1], axis)
             flux_left[0] = torch.einsum("ybv,b,bl->ylv", outer[0], weights, basis)
     else:
         neighbour = torch.roll(trace_left, shifts=-1, dims=1)
@@ -257,14 +286,17 @@ def _axis_fluxes(coeff, basis, signs, weights, periodic, axis):
         flux_right = torch.einsum("xyav,a,ak->xykv", interface, weights, basis)
         flux_left = torch.roll(flux_right, shifts=1, dims=1)
         if not periodic:
-            outer = _hllc(trace_left[:, :1], trace_left[:, :1], axis)
+            if bc and bc.get("bottom") == "wall":
+                outer = _hllc(_wall_ghost(trace_left[:, :1], axis), trace_left[:, :1], axis)
+            else:
+                outer = _hllc(trace_left[:, :1], trace_left[:, :1], axis)
             flux_left[:, 0] = torch.einsum(
                 "xav,a,ak->xkv", outer[:, 0], weights, basis
             )
     return flux_right, flux_left
 
 
-def _rhs(coeff, basis, derivative, weights, signs, dx, dy, periodic):
+def _rhs(coeff, basis, derivative, weights, signs, dx, dy, periodic, bc=None):
     """DG residual of the 2-D Euler equations on a Cartesian mesh."""
     degree = coeff.shape[2] - 1
     modes = torch.arange(degree + 1, device=coeff.device, dtype=coeff.dtype)
@@ -280,8 +312,8 @@ def _rhs(coeff, basis, derivative, weights, signs, dx, dy, periodic):
         weights, weights, basis, derivative,
     )
 
-    right_x, left_x = _axis_fluxes(coeff, basis, signs, weights, periodic[0], 0)
-    right_y, left_y = _axis_fluxes(coeff, basis, signs, weights, periodic[1], 1)
+    right_x, left_x = _axis_fluxes(coeff, basis, signs, weights, periodic[0], 0, bc)
+    right_y, left_y = _axis_fluxes(coeff, basis, signs, weights, periodic[1], 1, bc)
 
     face_x = (
         right_x.unsqueeze(2)
@@ -585,6 +617,7 @@ def solve_euler_dg_2d(
     initial_projection="l2",
     device="cpu",
     dtype=torch.float64,
+    bc=None,
 ):
     """Advance a 2-D Euler initial condition with modal DG / HLLC / SSP-RK3.
 
@@ -657,11 +690,11 @@ def solve_euler_dg_2d(
         speed_y = float(torch.max(velocity_y.abs() + sound).item())
         rate = (speed_x / dx + speed_y / dy) * (2 * degree + 1)
         dt = min(cfl / max(rate, 1e-12), final_time - time)
-        k1 = _rhs(coeff, basis, derivative, weights, signs, dx, dy, periodic)
+        k1 = _rhs(coeff, basis, derivative, weights, signs, dx, dy, periodic, bc)
         u1 = impose(coeff + dt * k1)
-        k2 = _rhs(u1, basis, derivative, weights, signs, dx, dy, periodic)
+        k2 = _rhs(u1, basis, derivative, weights, signs, dx, dy, periodic, bc)
         u2 = impose(0.75 * coeff + 0.25 * (u1 + dt * k2))
-        k3 = _rhs(u2, basis, derivative, weights, signs, dx, dy, periodic)
+        k3 = _rhs(u2, basis, derivative, weights, signs, dx, dy, periodic, bc)
         coeff = impose(coeff / 3.0 + (2.0 / 3.0) * (u2 + dt * k3))
         if not torch.isfinite(coeff).all():
             raise FloatingPointError("non-finite 2-D DG state; reduce the CFL number")
@@ -724,6 +757,7 @@ def solve_euler_dg_2d_vortex(
     initial_projection="l2",
     device="cpu",
     dtype=torch.float64,
+    bc=None,
 ):
     """Periodic smooth isentropic vortex on a high-order 2-D DG mesh."""
 
@@ -760,6 +794,7 @@ def solve_euler_dg_2d_sod(
     initial_projection="l2",
     device="cpu",
     dtype=torch.float64,
+    bc=None,
 ):
     """Sod tube extruded to 2-D (one cell thick, y-invariant data).
 
@@ -818,6 +853,7 @@ def solve_euler_dg_2d_riemann(
     initial_projection="l2",
     device="cpu",
     dtype=torch.float64,
+    bc=None,
 ):
     """Four-quadrant 2-D Riemann problem (Lax & Liu 1998, configuration 3)."""
     quadrants = LAX_LIU_CONFIG_3 if states is None else states
