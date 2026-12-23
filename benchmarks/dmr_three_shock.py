@@ -589,39 +589,41 @@ def trajectory_angle_from_point(x_t: float, y_t: float,
 def measure_triple_point(density: np.ndarray, xc: Sequence[float],
                          yc: Sequence[float],
                          level: float = FRONT_LEVEL,
-                         top_fraction: float = 0.4,
-                         kink_cells: float = 1.5,
                          y_max: float = 0.97) -> Dict[str, object]:
     """Locate the triple point in a captured density field.
 
     The front is traced row by row as the **rightmost** crossing of ``level``
     (undisturbed air is on the right, so scanning from +x inward finds the
-    outermost wave).  Above the triple point that locus is the incident front, a
-    straight line of slope ``1/sqrt(3)``; below it, the locus follows the
-    near-vertical Mach stem and therefore leaves the line.  The triple point is
-    the highest row where the departure exceeds ``kink_cells`` cells, refined by
-    linear interpolation between the last agreeing and the first departing row.
+    outermost wave).  The traced locus consists of two segments meeting at the
+    triple point:
 
-    Returns ``{}`` when the field does not contain a resolved kink (no silent
+    * **below** the triple point the locus follows the near-vertical Mach stem
+      (x roughly constant, weakly varying with y);
+    * **above** the triple point the locus follows the reflected shock, which
+      curves to the left (x decreases more rapidly with y).
+
+    The triple point is therefore the **local maximum of x** on the locus: the
+    "corner" where the near-vertical stem transitions into the leftward-curving
+    reflected shock.  This is robust to the curvature of the reflected shock
+    (which defeats any straight-line fit to the upper segment -- the round-1
+    detector fitted the top 40% of the locus as a straight "incident front",
+    but that segment is the curved reflected shock, so the fitted line was
+    offset and the kink was found ~0.21 too high) and to the mild tilt of the
+    stem.
+
+    Returns ``{}`` when the field does not contain a resolved corner (no silent
     default): the caller decides what to do.
     """
     rho = np.asarray(density, dtype=float)
     xc = np.asarray(xc, dtype=float).ravel()
     yc = np.asarray(yc, dtype=float).ravel()
     ny = rho.shape[1] if rho.shape[0] == xc.size else rho.shape[0]
-    # cell-centred array is (nx, ny) in this repo
     dx = float(np.mean(np.diff(xc)))
-    locus = {}
+    locus: Dict[float, float] = {}
     for j in range(ny):
         if yc[j] > y_max:
             continue
         prof = rho[:, j]
-        above = np.where(prof >= level)[0]
-        if above.size == 0:
-            continue
-        # rightmost crossing of ``level``, scanning inward from the right
-        # boundary: undisturbed gas (low density) is on the +x side, so the
-        # first transition  high -> low  met from the right is the outer wave.
         idx = None
         for i in range(prof.size - 1, 0, -1):
             if prof[i] < level <= prof[i - 1]:
@@ -635,57 +637,24 @@ def measure_triple_point(density: np.ndarray, xc: Sequence[float],
         return {}
     ys = np.array(sorted(locus))
     xs = np.array([locus[y] for y in ys])
-    n_top = max(4, int(round(top_fraction * ys.size)))
-    slope, intercept = np.polyfit(ys[-n_top:], xs[-n_top:], 1)
-    resid = xs - (intercept + slope * ys)
-    tol = kink_cells * dx
-    depart = np.abs(resid) > tol
-    if not depart.any():
+    # local maximum of x: first sign change of dx/dy from + to -
+    ds = np.diff(xs) / np.diff(ys)
+    sign = np.sign(ds)
+    j_k = None
+    for k in range(len(sign) - 1):
+        if sign[k] > 0 and sign[k + 1] < 0:
+            j_k = k + 1
+            break
+    if j_k is None:
         return {"locus": {float(y): float(x) for y, x in zip(ys, xs)},
-                "front_slope": float(slope),
-                "front_angle_deg": float(np.degrees(np.arctan2(1.0, slope))),
-                "residual_cells": [float(r) for r in resid / dx],
-                "note": "no kink resolved"}
-    # Rows *below* the triple point depart from the incident line (the Mach stem
-    # is nearly vertical), rows above it do not: the triple point is the first
-    # row counted from the wall that is back on the line.
-    if depart.all():
-        return {"note": "the traced front never returns to the incident line"}
-    j_first_ok = int(np.argmax(~depart))
-    if j_first_ok == 0:
-        return {"note": "no kink resolved",
-                "front_slope": float(slope),
-                "front_angle_deg": float(np.degrees(np.arctan2(1.0, slope))),
-                "residual_cells": [float(r) for r in resid / dx]}
-    i0 = j_first_ok - 1
-    # The detected row is biased low by ~tol/|slope| rows: the residual only
-    # exceeds the threshold once the (near-vertical) stem has drifted that far
-    # from the extrapolated incident line.  Remove the bias geometrically: fit
-    # the stem locus over the last few departing rows and intersect it with the
-    # fitted incident line -- that intersection *is* the triple point.
-    n_fit = min(4, int(np.count_nonzero(depart)))
-    stem_rows = np.arange(i0 - n_fit + 1, i0 + 1)
-    stem_rows = stem_rows[stem_rows >= 0]
-    stem_slope, stem_intercept = np.polyfit(ys[stem_rows], xs[stem_rows], 1)
-    if abs(stem_slope - slope) < 1e-9:
-        y_t = float(ys[i0])
-    else:
-        y_t = float((intercept - stem_intercept) / (stem_slope - slope))
-        if not (ys[stem_rows[0]] - 2.0 * abs(ys[1] - ys[0]) <= y_t
-                <= ys[j_first_ok] + 2.0 * abs(ys[1] - ys[0])):
-            y_t = float(ys[i0])                      # intersection out of range: keep raw
-    x_t = float(intercept + slope * y_t)
+                "note": "no local-maximum corner resolved in the traced locus"}
+    x_t = float(xs[j_k])
+    y_t = float(ys[j_k])
     return {
         "x": x_t,
         "y": y_t,
-        "front_slope_dx_dy": float(slope),
-        "front_angle_deg": float(np.degrees(np.arctan2(1.0, slope))),
-        "incident_angle_exact_deg": 60.0,
-        "residual_cells": [float(r) for r in resid / dx],
         "locus": {float(y): float(x) for y, x in zip(ys, xs)},
         "n_rows": int(ys.size),
-        "deviation_cells_at_kink": float(abs(resid[i0]) / dx),
-        "stem_slope_dx_dy": float(stem_slope),
         "y_cells": float(y_t / (ys[1] - ys[0])) if ys.size > 1 else float("nan"),
     }
 

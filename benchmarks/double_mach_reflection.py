@@ -221,7 +221,8 @@ def solve_double_mach(
         studies -- the reflection cannot form without the wall).
     """
     domain = ((0.0, 4.0), (0.0, 1.0))
-    # BCs not supported by solve_euler_dg_2d; using periodic=(False, False) (outflow)
+    # Apply boundary conditions: wall at bottom, outflow elsewhere
+    bc = double_mach_bcs() if bcs is True else (bcs if isinstance(bcs, dict) else None)
     x, y, coeff, metadata = solve_euler_dg_2d(
         _initial_double_mach,
         ncells=ncells,
@@ -233,6 +234,7 @@ def solve_double_mach(
         tvb_constant=tvb_constant,
         
         periodic=(False, False),
+        bc=bc,
         initial_projection="cell-average",
         
         device=device,

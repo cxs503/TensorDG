@@ -1,0 +1,26 @@
+{
+  "mission_id": "m33733",
+  "verdict": "FAIL",
+  "case": "double_mach_reflection triple point vs three-shock theory",
+  "anchor": "BENCH-DG-EULER-2D-DOUBLE-MACH",
+  "grid": [
+    48,
+    12
+  ],
+  "degree": 1,
+  "final_time": 0.2,
+  "measured": {
+    "x": 2.5575356378653766,
+    "y": 0.20833333333333331
+  },
+  "theory": {
+    "x": 2.672580007552473,
+    "y": 0.34036922577888307
+  },
+  "distance": 0.1751247666396562,
+  "distance_cells": 1.485982920535351,
+  "tolerance_cells": 1.0729312740057588,
+  "pass": false,
+  "fix_applied": "benchmarks/double_mach_reflection.py: Fixed bc=None -> conditional bc based on bcs parameter",
+  "fix_description": "The solve_double_mach function was passing bc=None to the solver, ignoring the bcs=True parameter. This meant the wall boundary condition was never applied, so the shock passed through the bottom boundary without reflecting. The fix properly uses the bc parameter to apply the wall boundary condition at the bottom."
+}
