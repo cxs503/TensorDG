@@ -56,7 +56,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from tensordg.gemm import tensor_product
+from tensordg.gemm import apply_axis, tensor_product
 
 from .euler_1d import GAMMA
 from .euler_dg_2d import (
@@ -768,10 +768,10 @@ def _axis_fluxes_ns(coeff, basis, derivative, signs, weights, dx, dy, periodic,
         interface = _merge(interface, boundary, roll_dim, -1)
 
     if axis == 0:
-        flux_right = torch.einsum("xybv,b,bl->xylv", interface, weights, basis)
+        flux_right = apply_axis(interface, basis.T * weights, 2)
         flux_left = torch.roll(flux_right, shifts=1, dims=0)
     else:
-        flux_right = torch.einsum("xyav,a,ak->xykv", interface, weights, basis)
+        flux_right = apply_axis(interface, basis.T * weights, 2)
         flux_left = torch.roll(flux_right, shifts=1, dims=1)
 
     if not periodic:
@@ -783,10 +783,9 @@ def _axis_fluxes_ns(coeff, basis, derivative, signs, weights, dx, dy, periodic,
                                        centre=centre_state, side_name="left",
                                        outward_sign=-1.0)
         if axis == 0:
-            flux_left[0] = torch.einsum("ybv,b,bl->ylv", left_boundary[0], weights, basis)
+            flux_left[0] = apply_axis(left_boundary[0], basis.T * weights, 1)
         else:
-            flux_left[:, 0] = torch.einsum("xav,a,ak->xkv", left_boundary[:, 0],
-                                           weights, basis)
+            flux_left[:, 0] = apply_axis(left_boundary[:, 0], basis.T * weights, 1)
 
     # Symmetric (Nitsche adjoint) wall term (m2972): the same face data as the
     # wall flux, projected exactly like flux_right/flux_left; _rhs_ns attaches
@@ -798,17 +797,15 @@ def _axis_fluxes_ns(coeff, basis, derivative, signs, weights, dx, dy, periodic,
         if wall_right is not None:
             adj_face = _wall_adjoint_flux(right, wall_right, axis, h, mu, kappa, penalty)
             if axis == 0:
-                adj_right[-1] = torch.einsum("ybv,b,bl->ylv", adj_face[-1], weights, basis)
+                adj_right[-1] = apply_axis(adj_face[-1], basis.T * weights, 1)
             else:
-                adj_right[:, -1] = torch.einsum("xav,a,ak->xkv", adj_face[:, -1],
-                                                weights, basis)
+                adj_right[:, -1] = apply_axis(adj_face[:, -1], basis.T * weights, 1)
         if wall_left is not None:
             adj_face = _wall_adjoint_flux(left, wall_left, axis, h, mu, kappa, penalty)
             if axis == 0:
-                adj_left[0] = torch.einsum("ybv,b,bl->ylv", adj_face[0], weights, basis)
+                adj_left[0] = apply_axis(adj_face[0], basis.T * weights, 1)
             else:
-                adj_left[:, 0] = torch.einsum("xav,a,ak->xkv", adj_face[:, 0],
-                                              weights, basis)
+                adj_left[:, 0] = apply_axis(adj_face[:, 0], basis.T * weights, 1)
     return flux_right, flux_left, adj_right, adj_left
 
 def _viscous_volume(coeff, basis, derivative, weights, dx, dy, mu, kappa):
