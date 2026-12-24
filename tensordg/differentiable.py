@@ -35,6 +35,8 @@ from __future__ import annotations
 
 import torch
 
+from tensordg.gemm import apply_axis
+
 from .advection_1d import _operators as _advection_operators
 from .euler_dg_1d import _operators as _euler_dg_1d_operators
 from .euler_dg_1d import _positivity_filter as _euler_dg_1d_positivity
@@ -81,7 +83,7 @@ def _advection_rhs(coeff: torch.Tensor, h: float, speed, volume: torch.Tensor,
     flux_left = torch.where(positive, torch.roll(right_trace, 1, dims=0), left_trace)
     modes = torch.arange(coeff.shape[1], device=coeff.device, dtype=coeff.dtype)
     scale = ((2.0 * modes + 1.0) / h).unsqueeze(0)
-    volume_term = coeff @ volume.T          # [cells, modes] = int P_k du/dxi
+    volume_term = apply_axis(coeff, volume, -1)          # [cells, modes] = int P_k du/dxi
     return scale * speed * (
         volume_term
         - flux_right[:, None] * phi_right[None, :]
