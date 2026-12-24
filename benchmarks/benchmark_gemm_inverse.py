@@ -3,6 +3,8 @@ import argparse
 import json
 import os
 import time
+import math
+import statistics
 
 import torch
 from tensordg.differentiable import advance_advection_1d
@@ -35,28 +37,43 @@ def run(device, n, degree, backend):
         if torch.device(device).type == "cuda":
             torch.cuda.synchronize(torch.device(device))
     sync()
+    cuda = torch.device(device).type == 'cuda'
+    if cuda:
+        baseline = torch.cuda.memory_allocated(device)
+        torch.cuda.reset_peak_memory_stats(device)
     start = time.perf_counter()
     optimizer.step(closure)
     sync()
     elapsed = time.perf_counter() - start
+    peak = torch.cuda.max_memory_allocated(device) - baseline if cuda else None
     with torch.no_grad():
         loss = float((solve(speed)-target).square().mean())
     estimate = float(speed.detach())
-    if abs(estimate-0.8) > 1e-5 or loss > 1e-10:
+    if not math.isfinite(estimate) or not math.isfinite(loss) or abs(estimate-0.8) > 1e-5 or loss > 1e-10:
         raise RuntimeError(f"inversion failed: {backend}, {estimate}, {loss}")
     return dict(backend=backend, cells=n, degree=degree, speed=estimate,
                 absolute_error=abs(estimate-0.8), loss=loss, evaluations=calls,
-                seconds=elapsed)
+                seconds=elapsed, peak_extra_bytes=peak)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
+    if args.repeats < 1:
+        parser.error("repeats must be positive")
     old = os.environ.get("TENSORDG_GEMM_BACKEND")
     try:
-        rows = [run(args.device, n, p, b) for n in (16, 64) for p in (1, 2)
-                for b in ("matmul", "flatten", "einsum", "custom_ad")]
+        rows = []
+        for n in (16, 64):
+            for p in (1, 2):
+                for b in ("matmul", "flatten", "einsum", "custom_ad"):
+                    run(args.device, n, p, b)  # untimed warmup
+                    samples = [run(args.device, n, p, b) for _ in range(args.repeats)]
+                    rows.append(dict(cells=n, degree=p, backend=b,
+                                     median_seconds=statistics.median(r["seconds"] for r in samples),
+                                     samples=samples))
     finally:
         if old is None:
             os.environ.pop("TENSORDG_GEMM_BACKEND", None)
