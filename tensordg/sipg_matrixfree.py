@@ -118,12 +118,10 @@ def _block_jacobi_precond(
             return diag_inv * v
         return apply
 
+    inverse = torch.stack(inv_blocks)
+
     def apply(v: torch.Tensor) -> torch.Tensor:
-        out = torch.zeros_like(v)
-        for i, inv_b in enumerate(inv_blocks):
-            s = i * block_size
-            out[s:s + block_size] = inv_b @ v[s:s + block_size]
-        return out
+        return torch.bmm(inverse, v.reshape(-1, block_size, 1)).reshape_as(v)
 
     return apply
 
