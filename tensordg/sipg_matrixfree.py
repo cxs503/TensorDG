@@ -91,23 +91,30 @@ def _block_jacobi_precond(
     Each block is inverted via Cholesky (or LU fallback) once.
     If blocks are singular, falls back to diagonal preconditioner.
     """
-    inv_blocks = []
-    use_diagonal = False
-    for block in blocks:
-        try:
-            L = torch.linalg.cholesky(block)
-            inv_blocks.append(torch.cholesky_inverse(L))
-        except Exception:
+    stacked = torch.stack(blocks)
+    factors, info = torch.linalg.cholesky_ex(stacked)
+    if bool((info == 0).all()):
+        inv_blocks = torch.cholesky_inverse(factors)
+        use_diagonal = False
+    else:
+        # Preserve the original per-block fallback for non-SPD blocks.
+        inv_blocks = []
+        use_diagonal = False
+        for block in blocks:
             try:
-                inv_blocks.append(torch.linalg.inv(block))
-            except Exception:
-                # Fall back to diagonal preconditioner
-                use_diagonal = True
-                break
+                inv_blocks.append(torch.cholesky_inverse(torch.linalg.cholesky(block)))
+            except RuntimeError:
+                try:
+                    inv_blocks.append(torch.linalg.inv(block))
+                except RuntimeError:
+                    use_diagonal = True
+                    break
+        if not use_diagonal:
+            inv_blocks = torch.stack(inv_blocks)
 
     if use_diagonal:
         # Build diagonal preconditioner from all blocks
-        diag = torch.zeros(ndofs)
+        diag = torch.zeros(ndofs, device=stacked.device, dtype=stacked.dtype)
         for i, block in enumerate(blocks):
             s = i * block_size
             diag[s:s + block_size] = torch.diag(block)
@@ -118,7 +125,7 @@ def _block_jacobi_precond(
             return diag_inv * v
         return apply
 
-    inverse = torch.stack(inv_blocks)
+    inverse = inv_blocks
 
     def apply(v: torch.Tensor) -> torch.Tensor:
         return torch.bmm(inverse, v.reshape(-1, block_size, 1)).reshape_as(v)
