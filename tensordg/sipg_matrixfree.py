@@ -347,25 +347,11 @@ def solve_poisson_2d_matrixfree(
     fBB_y = face_y[:local_dofs, :local_dofs]
     fTT_y = face_y[local_dofs:, local_dofs:]
     
-    diag = torch.zeros(ndofs, device=dev, dtype=dtype)
-    for ix in range(nx):
-        for iy in range(ny):
-            idx_start = (ix * ny + iy) * local_dofs
-            block_diag = torch.diag(volume).clone()
-            
-            # Interior vertical face contributions
-            if ix > 0:
-                block_diag += torch.diag(fRR_x)  # right face of left neighbor
-            if ix < nx - 1:
-                block_diag += torch.diag(fLL_x)  # left face of right neighbor
-            
-            # Interior horizontal face contributions
-            if iy > 0:
-                block_diag += torch.diag(fTT_y)  # top face of bottom neighbor
-            if iy < ny - 1:
-                block_diag += torch.diag(fBB_y)  # bottom face of top neighbor
-            
-            diag[idx_start:idx_start + local_dofs] = block_diag
+    diag = torch.diag(volume).expand(nx, ny, local_dofs).clone()
+    diag[1:] += torch.diag(fRR_x)
+    diag[:-1] += torch.diag(fLL_x)
+    diag[:, 1:] += torch.diag(fTT_y)
+    diag[:, :-1] += torch.diag(fBB_y)
 
     # Add boundary face contributions to diagonal
     for ix, endpoint, deriv_endpoint, outward in (
@@ -382,9 +368,7 @@ def solve_poisson_2d_matrixfree(
             "q,qk,ql->kl", weights, trace, trace,
         )
         block_diag = torch.diag(block)
-        for iy in range(ny):
-            idx_start = (ix * ny + iy) * local_dofs
-            diag[idx_start:idx_start + local_dofs] += block_diag
+        diag[ix, :] += block_diag
 
     for iy, endpoint, deriv_endpoint, outward in (
         (0, phi_left, dphi_left, -1.0),
@@ -400,14 +384,13 @@ def solve_poisson_2d_matrixfree(
             "q,qk,ql->kl", weights, trace, trace,
         )
         block_diag = torch.diag(block)
-        for ix in range(nx):
-            idx_start = (ix * ny + iy) * local_dofs
-            diag[idx_start:idx_start + local_dofs] += block_diag
+        diag[:, iy] += block_diag
 
     # Invert diagonal (with safeguard for near-zero entries)
     diag_safe = torch.where(
         torch.abs(diag) > 1e-14, diag, torch.ones_like(diag) * 1e-14
     )
+    diag = diag.reshape(-1)
     diag_inv = 1.0 / diag_safe
 
     def precond(v):
