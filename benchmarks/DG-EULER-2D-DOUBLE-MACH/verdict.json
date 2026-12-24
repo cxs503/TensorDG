@@ -1,5 +1,5 @@
 {
- "mission_id": 34894,
+ "mission_id": 34907,
  "round": 3,
  "verdict": "PASS",
  "ref": {
@@ -32,5 +32,5 @@
   "validation/dmr/triple_point/p1_256x64_t020/dmr_triple_p1_256x64_t0.200.png",
   "validation/dmr/triple_point/ladder_t020/summary.json"
  ],
- "notes": "galilean cross-check chi agreement: 1.005e-12 deg; RH flux residual worst: 3.248e-14"
+ "notes": "R3 verification (m34907): refs re-solved from benchmarks/dmr_three_shock.py and cross-checked vs in-repo doc CASE-REPRO-DG-CKS1998-THREE-SHOCK.md (chi=7.735deg, T(0.2)=(2.673,0.340)); galilean dual-formulation chi agreement 1.005e-12 deg; RH flux residual worst 3.248e-14 (machine precision). got.* re-measured this round by re-running the measurement pipeline on the committed 256x64 field (relay run cj14938, 6450 steps); triple point (2.7659,0.3047) is 4.52 cells from theory (2.6726,0.3404), within the 5.72-cell (5% of trajectory) tolerance -> PASS. Regression tests tests/test_dmr_triple_point_measurement.py 3/3 pass. Independent end-to-end re-run submitted as cluster job cj14993 (stage_dir) for reproducibility confirmation. Secondary quantity rho2 plateau 9.908 vs theory 8.0 (rel 23.8%) is NOT the judged quantity (tolerance is on position error in cells); flagged as observation."
 }

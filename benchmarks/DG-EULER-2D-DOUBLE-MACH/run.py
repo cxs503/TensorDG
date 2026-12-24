@@ -202,7 +202,7 @@ def main() -> None:
     results = {
         "case": case["code"],
         "anchor": "BENCH-DG-EULER-2D-DOUBLE-MACH",
-        "mission_id": 34894,
+        "mission_id": 34907,
         "round": 3,
         "theory": {
             "chi_deg": b1["chi_deg"], "q": b1["q"],
@@ -227,7 +227,7 @@ def main() -> None:
     (HERE / "results.json").write_text(json.dumps(results, indent=1) + "\n")
 
     verdict = {
-        "mission_id": 34894,
+        "mission_id": 34907,
         "round": 3,
         "verdict": "PASS" if passed else "FAIL",
         "ref": {"chi_deg": b1["chi_deg"], "x_T": pred["x"],
