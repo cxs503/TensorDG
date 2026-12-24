@@ -38,6 +38,8 @@ from __future__ import annotations
 import numpy as np
 import torch
 
+from tensordg.gemm import tensor_product
+
 from .euler_1d import GAMMA
 from .euler_2d import vortex_primitive
 from .limiters import _weno_weights
@@ -302,14 +304,14 @@ def _rhs(coeff, basis, derivative, weights, signs, dx, dy, periodic, bc=None):
     modes = torch.arange(degree + 1, device=coeff.device, dtype=coeff.dtype)
     outer = torch.outer(2.0 * modes + 1.0, 2.0 * modes + 1.0)
 
-    at_quad = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
-    volume_x = torch.einsum(
-        "xyabv,a,b,ak,bl->xyklv", _physical_flux(at_quad, 0),
-        weights, weights, derivative, basis,
+    at_quad = tensor_product(coeff, (basis, basis), (2, 3))
+    volume_x = tensor_product(
+        _physical_flux(at_quad, 0),
+        (derivative.T * weights, basis.T * weights), (2, 3),
     )
-    volume_y = torch.einsum(
-        "xyabv,a,b,ak,bl->xyklv", _physical_flux(at_quad, 1),
-        weights, weights, basis, derivative,
+    volume_y = tensor_product(
+        _physical_flux(at_quad, 1),
+        (basis.T * weights, derivative.T * weights), (2, 3),
     )
 
     right_x, left_x = _axis_fluxes(coeff, basis, signs, weights, periodic[0], 0, bc)
@@ -551,7 +553,7 @@ def _positivity_filter(coeff, basis, signs):
     """
     averages = coeff[..., 0, 0, :]
     bad = ~_all_over_sample_points(_admissible(averages))
-    at_quad = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
+    at_quad = tensor_product(coeff, (basis, basis), (2, 3))
     bad = bad | ~_all_over_sample_points(_admissible(at_quad))
     for axis in (0, 1):
         trace_right, trace_left = _traces(coeff, basis, signs, axis)
@@ -683,7 +685,7 @@ def solve_euler_dg_2d(
 
     time, steps, dt = 0.0, 0, 0.0
     while time < final_time:
-        at_quad = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
+        at_quad = tensor_product(coeff, (basis, basis), (2, 3))
         _, velocity_x, velocity_y, pressure = _primitive(at_quad)
         sound = torch.sqrt(GAMMA * pressure.clamp_min(1e-12) / at_quad[..., 0].clamp_min(1e-12))
         speed_x = float(torch.max(velocity_x.abs() + sound).item())
