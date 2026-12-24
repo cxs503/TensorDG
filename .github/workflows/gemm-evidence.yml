@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -e ".[dev]"
-      - run: pytest -q tests/test_gemm_axis.py tests/test_gemm_sipg_precond.py
+      - run: pytest -q tests/test_gemm_axis.py tests/test_gemm_sipg_precond.py tests/test_gemm_backends.py tests/test_gemm_custom_ad.py
       - run: |
           mkdir -p gemm-evidence
           python -m benchmarks.benchmark_gemm_axis --device cpu > gemm-evidence/cpu.json
