@@ -18,6 +18,8 @@ from typing import Callable
 
 import torch
 
+from tensordg.gemm import apply_axis
+
 
 # ---------------------------------------------------------------------------
 # Preconditioned CG
@@ -159,9 +161,7 @@ def matvec_poisson_2d(
         "ki,lj->klij", mass, stiffness,
     ).reshape(local_dofs, local_dofs)
     volume = volume_x + volume_y
-    for ix in range(nx):
-        for iy in range(ny):
-            out[ix, iy] += volume @ coeff[ix, iy]
+    out = apply_axis(coeff, volume, -1)
 
     # Interior vertical faces
     trace_right, deriv_right_f = _face_basis(
@@ -186,12 +186,10 @@ def matvec_poisson_2d(
     fRL = face_x[local_dofs:, :local_dofs]
     fRR = face_x[local_dofs:, local_dofs:]
 
-    for ix in range(nx - 1):
-        for iy in range(ny):
-            uL = coeff[ix, iy]
-            uR = coeff[ix + 1, iy]
-            out[ix, iy] += fLL @ uL + fLR @ uR
-            out[ix + 1, iy] += fRL @ uL + fRR @ uR
+    if nx > 1:
+        uL, uR = coeff[:-1], coeff[1:]
+        out[:-1] += apply_axis(uL, fLL, -1) + apply_axis(uR, fLR, -1)
+        out[1:] += apply_axis(uL, fRL, -1) + apply_axis(uR, fRR, -1)
 
     # Interior horizontal faces
     trace_top, deriv_top_f = _face_basis(
@@ -216,12 +214,10 @@ def matvec_poisson_2d(
     fTB = face_y[local_dofs:, :local_dofs]
     fTT = face_y[local_dofs:, local_dofs:]
 
-    for ix in range(nx):
-        for iy in range(ny - 1):
-            uB = coeff[ix, iy]
-            uT = coeff[ix, iy + 1]
-            out[ix, iy] += fBB @ uB + fBT @ uT
-            out[ix, iy + 1] += fTB @ uB + fTT @ uT
+    if ny > 1:
+        uB, uT = coeff[:, :-1], coeff[:, 1:]
+        out[:, :-1] += apply_axis(uB, fBB, -1) + apply_axis(uT, fBT, -1)
+        out[:, 1:] += apply_axis(uB, fTB, -1) + apply_axis(uT, fTT, -1)
 
     # Boundary faces (x)
     for ix, endpoint, deriv_endpoint, outward in (
