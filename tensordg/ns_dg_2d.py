@@ -56,6 +56,8 @@ from __future__ import annotations
 import numpy as np
 import torch
 
+from tensordg.gemm import tensor_product
+
 from .euler_1d import GAMMA
 from .euler_dg_2d import (
     _hllc,
@@ -818,9 +820,9 @@ def _viscous_volume(coeff, basis, derivative, weights, dx, dy, mu, kappa):
     choice); omitting it leaves the diffusion operator with only half its
     terms and the scheme is no longer consistent.
     """
-    state = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
-    d_xi = torch.einsum("xyklv,ak,bl->xyabv", coeff, derivative, basis)
-    d_eta = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, derivative)
+    state = tensor_product(coeff, (basis, basis), (2, 3))
+    d_xi = tensor_product(coeff, (derivative, basis), (2, 3))
+    d_eta = tensor_product(coeff, (basis, derivative), (2, 3))
     local = _gas_gradients(state, d_xi, d_eta)
     scale_x = 2.0 / dx
     scale_y = 2.0 / dy
@@ -843,10 +845,8 @@ def _viscous_volume(coeff, basis, derivative, weights, dx, dy, mu, kappa):
     }
     flux_x = _viscous_flux(face_x, 0, mu, kappa)
     flux_y = _viscous_flux(face_y, 1, mu, kappa)
-    volume_x = torch.einsum("xyabv,a,b,ak,bl->xyklv", flux_x, weights, weights,
-                            derivative, basis)
-    volume_y = torch.einsum("xyabv,a,b,ak,bl->xyklv", flux_y, weights, weights,
-                            basis, derivative)
+    volume_x = tensor_product(flux_x, (derivative.T * weights, basis.T * weights), (2, 3))
+    volume_y = tensor_product(flux_y, (basis.T * weights, derivative.T * weights), (2, 3))
     return volume_x, volume_y
 
 
@@ -858,15 +858,11 @@ def _rhs_ns(coeff, basis, derivative, weights, signs, dx, dy, periodic, boundary
     modes = torch.arange(degree + 1, device=coeff.device, dtype=coeff.dtype)
     scale = torch.outer(2.0 * modes + 1.0, 2.0 * modes + 1.0)
 
-    at_quad = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
-    volume_x = torch.einsum(
-        "xyabv,a,b,ak,bl->xyklv", _physical_flux(at_quad, 0),
-        weights, weights, derivative, basis,
-    )
-    volume_y = torch.einsum(
-        "xyabv,a,b,ak,bl->xyklv", _physical_flux(at_quad, 1),
-        weights, weights, basis, derivative,
-    )
+    at_quad = tensor_product(coeff, (basis, basis), (2, 3))
+    volume_x = tensor_product(_physical_flux(at_quad, 0),
+                              (derivative.T * weights, basis.T * weights), (2, 3))
+    volume_y = tensor_product(_physical_flux(at_quad, 1),
+                              (basis.T * weights, derivative.T * weights), (2, 3))
 
     viscous_x, viscous_y = _viscous_volume(
         coeff, basis, derivative, weights, dx, dy, mu, kappa
@@ -1073,7 +1069,7 @@ def solve_navier_stokes_dg_2d(
         return values.reshape(nx, ny, xi.numel(), xi.numel(), 4)
 
     while time < final_time:
-        at_quad = torch.einsum("xyklv,ak,bl->xyabv", coeff, basis, basis)
+        at_quad = tensor_product(coeff, (basis, basis), (2, 3))
         _, velocity_x, velocity_y, pressure = _primitive(at_quad)
         rho = at_quad[..., 0].clamp_min(1e-12)
         sound = torch.sqrt(GAMMA * pressure.clamp_min(1e-12) / rho)
