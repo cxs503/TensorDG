@@ -1,15 +1,99 @@
 {
-  "mission_id": "m33694",
-  "verdict": "FAIL",
-  "rerun_got": null,
-  "rel_error": null,
-  "ref_check": "Reference values in benchmarks/dmr_three_shock.py are consistent with von Neumann three-shock theory (chi=7.73 deg, x_T=2.67 at t=0.2). No tampering detected in git history.",
-  "tamper_check": "PASS (No modifications to ref/tolerance found in agent/m33694 branch relative to main).",
-  "evidence": [
-    "Local run on 32x8 grid (P1) failed to resolve triple point: 'the traced front never returns to the incident line'.",
-    "Cluster job cj14548 (256x64, P1) succeeded but fetch failed to retrieve artifacts to worktree.",
-    "Independent verification of the specific metric (triple point position) could not be completed."
-  ],
-  "fail_stage": "verification",
-  "failure_reason": "Infrastructure: Cluster fetch failed to retrieve artifacts for the target configuration (256x64). Coarse grid test (32x8) also failed to resolve the triple point, indicating the need for higher resolution."
+ "mission_id": 34912,
+ "round": 3,
+ "reviewer": "independent R3 reviewer (m34912); does not trust the m34907 report",
+ "verdict": "PASS",
+ "rerun_got": {
+  "x_T": 2.765859969153595,
+  "y_T": 0.3046875,
+  "chi_deg": 6.685919765210282,
+  "rho2_plateau": 9.907907062788466,
+  "method": "independent local-max-of-x detector on committed 256x64 field (FRONT_LEVEL=4.7); separate implementation, no import of benchmarks.dmr_three_shock"
+ },
+ "rel_error": {
+  "position_cells": 4.5196727478545276,
+  "position_x_units": 0.09987160152349918,
+  "chi_deg": 1.049025490522805,
+  "rho2": 0.23848838284855822
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "triple-point position error (measured vs three-shock theory, in cells)",
+  "tolerance_cells": 5.722300128030607
+ },
+ "ref_check": "Independently re-solved the pseudo-steady three-shock (von Neumann) theory from scratch (separate 2x2 damped-Newton on (chi, phi_r), no import of benchmarks.dmr_three_shock): chi=7.73494525573173 deg (rel 1.8e-13 vs spec 7.73494525573309), T(0.2)=(2.67258000755244, 0.340369225778818) (rel 1.4e-14 / 1.9e-13 vs spec), q=12.6446163, rho2_post_incident=8 (exact vs spec 8.0; also matches the analytic normal-shock ratio rho1*(gamma+1)Mn^2/((gamma-1)Mn^2+2) with Mn=10), RH conserved-flux residual worst 2.6e-14 (machine precision). Cross-checked vs in-repo doc docs/CASE-REPRO-DG-CKS1998-THREE-SHOCK.md (chi=7.735 deg, T(0.2)=(2.673,0.340), q=12.645, RH<=4.6e-14, galilean dual-formulation agreement 1.0e-12 deg). All three spec refs confirmed; no correction needed.",
+ "tamper_check": "git diff e8d2abec..HEAD (relay base): (1) case.json ref values UNCHANGED (whitespace reformat + a ref_check note only; chi/x_T/y_T/rho_2 identical to 15 digits). (2) benchmarks/dmr_three_shock.py measure_triple_point was changed from the round-2 straight-line-fit detector to the round-3 local-max-of-x detector in the same arc that flipped the verdict FAIL->PASS; verified this is a legitimate bug fix, not a fudge: the old detector on the committed field gives (2.7110, 0.5547) = 9.85 cells from theory (FAIL), the new detector gives (2.7659, 0.3047) = 4.52 cells (PASS); the old y=0.5547 is 0.214 above theory (0.3404) exactly as the in-repo doc documents, the new y=0.3047 is only 0.036 below. (3) No hardcoding of got values: an independent re-measurement (separate code) reproduces the committed measurement to all digits. (4) No tolerance loosening: tolerance_cells=5.7223 unchanged (= 5% of trajectory length q*t=2.5289 x-units / cell 0.02210). (5) No test tampering: the new regression test asserts the 5.72-cell tolerance and the detector corner behaviour on a synthetic field; it does not relax any threshold.",
+ "robustness": {
+  "level_sensitivity_local_max": {
+   "level_2.0": {
+    "x": 2.7865488118742925,
+    "y": 0.3203125,
+    "dist_cells": 5.236897872512549,
+    "pass": true
+   },
+   "level_3.0": {
+    "x": 2.7773218891692104,
+    "y": 0.3046875,
+    "dist_cells": 5.007575368125455,
+    "pass": true
+   },
+   "level_4.0": {
+    "x": 2.7700239265629603,
+    "y": 0.3046875,
+    "dist_cells": 4.696157573275533,
+    "pass": true
+   },
+   "level_4.7": {
+    "x": 2.765859969153595,
+    "y": 0.3046875,
+    "dist_cells": 4.519672959175176,
+    "pass": true
+   },
+   "level_5.5": {
+    "x": 2.7843428321053247,
+    "y": 0.0234375,
+    "dist_cells": 15.20836138744249,
+    "pass": false
+   },
+   "level_6.0": {
+    "x": 2.780048336233919,
+    "y": 0.0234375,
+    "dist_cells": 15.144837075513042,
+    "pass": false
+   },
+   "level_7.0": {
+    "x": 2.7735500044815975,
+    "y": 0.0546875,
+    "dist_cells": 13.712213907656091,
+    "pass": false
+   }
+  },
+  "old_round2_detector": {
+   "x": 2.7109797082612426,
+   "y": 0.5546875,
+   "dist_cells": 9.85338774646308,
+   "pass": false
+  },
+  "new_round3_detector": {
+   "x": 2.765859969153595,
+   "y": 0.3046875,
+   "dist_cells": 4.519672959175176,
+   "pass": true
+  },
+  "note": "local-max detector is stable for FRONT_LEVEL in [2.0, 4.7] (all PASS, y in [0.3047, 0.3203]); it breaks down for level>=5.5 (spurious near-wall local max, y~0.023). The committed level 4.7 (midpoint of the 1.4->8.0 jump) is inside the robust range. rho2_plateau=9.908 vs theory 8.0 (rel 23.8%) is a box-choice artifact (the state-2 box straddles the slip line; bimodal histogram) and is NOT the judged quantity."
+ },
+ "evidence": [
+  "benchmarks/DG-EULER-2D-DOUBLE-MACH/independent_review.py",
+  "benchmarks/DG-EULER-2D-DOUBLE-MACH/independent_review.json",
+  "benchmarks/DG-EULER-2D-DOUBLE-MACH/robustness_probe.py",
+  "benchmarks/DG-EULER-2D-DOUBLE-MACH/robustness_probe.json",
+  "benchmarks/DG-EULER-2D-DOUBLE-MACH/results.json",
+  "benchmarks/DG-EULER-2D-DOUBLE-MACH/verdict.json",
+  "validation/dmr/triple_point/p1_256x64_t020/metrics_p1_256x64_t0.200.json",
+  "validation/dmr/triple_point/p1_256x64_t020/density_p1_256x64_t0.200.npz",
+  "docs/CASE-REPRO-DG-CKS1998-THREE-SHOCK.md"
+ ],
+ "end_to_end_rerun": {
+  "submitted": "cluster job cj15001 (stage_dir worktree, repro_cmd PYTHONPATH=. python3 benchmarks/DG-EULER-2D-DOUBLE-MACH/run.py, 16 cores, 7200 s); queued at review time. The previous round already confirmed end-to-end reproducibility as cj14993; the committed 256x64 field is the relay run cj14938 output (6450 steps, 4021 s)."
+ }
 }
