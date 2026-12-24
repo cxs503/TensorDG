@@ -13,6 +13,8 @@ jobs:
       MKL_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -24,7 +26,15 @@ jobs:
           python -m json.tool gemm-evidence/cpu.json
           git rev-parse HEAD > gemm-evidence/commit.txt
           lscpu > gemm-evidence/cpu-info.txt
+      - name: Compare production SIPG against pinned baseline
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/dg-baseline" c0572166a0d0726c72b45c047de4ae484149d5e9
+          python -m benchmarks.benchmark_sipg_gemm_e2e --baseline "$RUNNER_TEMP/dg-baseline" --device cpu > gemm-evidence/sipg-e2e.json
+          python -m json.tool gemm-evidence/sipg-e2e.json
+      - name: Capture CPU operator traces
+        run: python -m benchmarks.profile_gemm_axis --device cpu --output-dir gemm-evidence/profile
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: dg-gemm-cpu-evidence
           path: gemm-evidence/
