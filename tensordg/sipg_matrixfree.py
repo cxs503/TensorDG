@@ -231,8 +231,7 @@ def matvec_poisson_2d(
         block = cons_b + cons_b.T + pen_x * measure_x * torch.einsum(
             "q,qk,ql->kl", weights, trace, trace,
         )
-        for iy in range(ny):
-            out[ix, iy] += block @ coeff[ix, iy]
+        out[ix, :] += apply_axis(coeff[ix, :], block, -1)
 
     # Boundary faces (y)
     for iy, endpoint, deriv_endpoint, outward in (
@@ -248,8 +247,7 @@ def matvec_poisson_2d(
         block = cons_b + cons_b.T + pen_y * measure_y * torch.einsum(
             "q,qk,ql->kl", weights, trace, trace,
         )
-        for ix in range(nx):
-            out[ix, iy] += block @ coeff[ix, iy]
+        out[:, iy] += apply_axis(coeff[:, iy], block, -1)
 
     return out.reshape(-1)
 
