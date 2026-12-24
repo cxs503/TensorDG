@@ -28,8 +28,12 @@ def run(device, cells, modes, repeats):
     for name, fn in funcs.items():
         for mode in ("forward", "forward_backward"):
             times = []
+            peaks = []
             for i in range(repeats + 3):
                 sync()
+                if x.is_cuda:
+                    baseline = torch.cuda.memory_allocated(x.device)
+                    torch.cuda.reset_peak_memory_stats(x.device)
                 start = time.perf_counter()
                 if mode == "forward":
                     with torch.no_grad():
@@ -41,8 +45,12 @@ def run(device, cells, modes, repeats):
                 elapsed = time.perf_counter() - start
                 if i >= 3:
                     times.append(elapsed)
+                    if x.is_cuda:
+                        peaks.append(torch.cuda.max_memory_allocated(x.device) - baseline)
                 del y
             result[name + "_" + mode + "_seconds"] = statistics.median(times)
+            if peaks:
+                result[name + "_" + mode + "_peak_extra_bytes"] = max(peaks)
     return dict(cells=cells, modes=modes, **result)
 
 
@@ -58,6 +66,8 @@ def main():
             for c in (256, 4096, 16384) for m in (3, 5, 9)]
     print(json.dumps(dict(torch_version=torch.__version__, device=args.device,
                           dtype="float64", threads=torch.get_num_threads(),
+                          gpu_name=torch.cuda.get_device_name(torch.device(args.device))
+                          if torch.device(args.device).type == "cuda" else None,
                           repeats=args.repeats, results=rows), indent=2))
 
 
