@@ -12,18 +12,23 @@ def run(device, cells, modes, repeats):
     x = torch.randn(cells, modes, modes, dtype=torch.float64, device=device,
                     requires_grad=True)
     a = torch.randn(modes, modes, dtype=x.dtype, device=device, requires_grad=True)
-    funcs = {"einsum": lambda: torch.einsum("eij,ki->ekj", x, a),
-             "gemm": lambda: apply_axis(x, a, 1)}
+    funcs = {"einsum": lambda: torch.einsum("eij,ki->ekj", x, a)}
+    for backend in ("matmul", "flatten", "einsum"):
+        funcs["gemm_" + backend] = lambda backend=backend: apply_axis(x, a, 1, backend=backend)
     def sync():
         if x.is_cuda:
             torch.cuda.synchronize(x.device)
-    ref, actual = funcs["einsum"](), funcs["gemm"]()
-    torch.testing.assert_close(actual, ref)
+    ref = funcs["einsum"]()
     g = torch.randn_like(ref)
-    for lhs, rhs in zip(torch.autograd.grad(actual, (x, a), g),
-                        torch.autograd.grad(ref, (x, a), g)):
-        torch.testing.assert_close(lhs, rhs)
-    del ref, actual
+    expected = torch.autograd.grad(ref, (x, a), g)
+    for name, fn in funcs.items():
+        if name == "einsum":
+            continue
+        actual = fn()
+        torch.testing.assert_close(actual, ref)
+        for lhs, rhs in zip(torch.autograd.grad(actual, (x, a), g), expected):
+            torch.testing.assert_close(lhs, rhs)
+    del ref, actual, expected, lhs, rhs
     result = {}
     for name, fn in funcs.items():
         for mode in ("forward", "forward_backward"):
@@ -51,6 +56,10 @@ def run(device, cells, modes, repeats):
             result[name + "_" + mode + "_seconds"] = statistics.median(times)
             if peaks:
                 result[name + "_" + mode + "_peak_extra_bytes"] = max(peaks)
+    for mode in ("forward", "forward_backward"):
+        candidates = ("matmul", "flatten", "einsum")
+        result["fastest_observed_" + mode] = min(
+            candidates, key=lambda b: result["gemm_" + b + "_" + mode + "_seconds"])
     return dict(cells=cells, modes=modes, **result)
 
 
