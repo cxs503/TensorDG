@@ -3,6 +3,27 @@ import os
 import torch
 
 
+class _FlatAxisAD(torch.autograd.Function):
+    """Explicit real-valued VJP; skip gradients for constant operands."""
+
+    @staticmethod
+    def forward(ctx, values, operator):
+        ctx.save_for_backward(values, operator)
+        return (values.reshape(-1, operator.shape[1]) @ operator.T).reshape(
+            *values.shape[:-1], operator.shape[0])
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        values, operator = ctx.saved_tensors
+        grad = grad_output.reshape(-1, operator.shape[0])
+        dx = da = None
+        if ctx.needs_input_grad[0]:
+            dx = (grad @ operator).reshape_as(values)
+        if ctx.needs_input_grad[1]:
+            da = grad.T @ values.reshape(-1, operator.shape[1])
+        return dx, da
+
+
 def apply_axis(values: torch.Tensor, operator: torch.Tensor, axis: int, *, backend: str | None = None) -> torch.Tensor:
     """Apply operator[out, in] along one axis, preserving all other axes.
 
@@ -20,6 +41,10 @@ def apply_axis(values: torch.Tensor, operator: torch.Tensor, axis: int, *, backe
     elif backend == "flatten":
         fibers = moved.reshape(-1, operator.shape[1])
         result = (fibers @ operator.T).reshape(*moved.shape[:-1], operator.shape[0])
+    elif backend == "custom_ad":
+        if values.is_complex() or operator.is_complex():
+            raise ValueError("custom_ad supports real tensors only")
+        result = _FlatAxisAD.apply(moved, operator)
     elif backend == "einsum":
         result = torch.einsum("...i,ki->...k", moved, operator)
     else:
