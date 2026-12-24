@@ -38,7 +38,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from tensordg.gemm import tensor_product
+from tensordg.gemm import apply_axis, tensor_product
 
 from .euler_1d import GAMMA
 from .euler_2d import vortex_primitive
@@ -272,29 +272,27 @@ def _axis_fluxes(coeff, basis, signs, weights, periodic, axis, bc=None):
         if not periodic:
             neighbour[-1] = trace_right[-1]
         interface = _hllc(trace_right, neighbour, axis)
-        flux_right = torch.einsum("xybv,b,bl->xylv", interface, weights, basis)
+        flux_right = apply_axis(interface, basis.T * weights, 2)
         flux_left = torch.roll(flux_right, shifts=1, dims=0)
         if not periodic:
             if bc and bc.get("left") == "wall":
                 outer = _hllc(_wall_ghost(trace_left[:1], axis), trace_left[:1], axis)
             else:
                 outer = _hllc(trace_left[:1], trace_left[:1], axis)
-            flux_left[0] = torch.einsum("ybv,b,bl->ylv", outer[0], weights, basis)
+            flux_left[0] = apply_axis(outer[0], basis.T * weights, 1)
     else:
         neighbour = torch.roll(trace_left, shifts=-1, dims=1)
         if not periodic:
             neighbour[:, -1] = trace_right[:, -1]
         interface = _hllc(trace_right, neighbour, axis)
-        flux_right = torch.einsum("xyav,a,ak->xykv", interface, weights, basis)
+        flux_right = apply_axis(interface, basis.T * weights, 2)
         flux_left = torch.roll(flux_right, shifts=1, dims=1)
         if not periodic:
             if bc and bc.get("bottom") == "wall":
                 outer = _hllc(_wall_ghost(trace_left[:, :1], axis), trace_left[:, :1], axis)
             else:
                 outer = _hllc(trace_left[:, :1], trace_left[:, :1], axis)
-            flux_left[:, 0] = torch.einsum(
-                "xav,a,ak->xkv", outer[:, 0], weights, basis
-            )
+            flux_left[:, 0] = apply_axis(outer[:, 0], basis.T * weights, 1)
     return flux_right, flux_left
 
 
@@ -595,9 +593,7 @@ def _initial_coefficients(initial, x, y, dx, dy, nodes, weights, basis, device, 
     xq = x[:, None, None, None] + 0.5 * dx * nodes[None, None, :, None]
     yq = y[None, :, None, None] + 0.5 * dy * nodes[None, None, None, :]
     state = _conservative(*initial(xq, yq))
-    projected = torch.einsum(
-        "xyabv,a,b,ak,bl->xyklv", state, weights, weights, basis, basis
-    )
+    projected = tensor_product(state, (basis.T * weights, basis.T * weights), (2, 3))
     degree = basis.shape[1] - 1
     modes = torch.arange(degree + 1, device=device, dtype=dtype)
     return 0.25 * torch.outer(2.0 * modes + 1.0, 2.0 * modes + 1.0).view(
