@@ -30,8 +30,8 @@ print(json.dumps(dict(seconds=statistics.median(times),iterations=meta['cg_itera
 """
 
 
-def run(root, n, p, device, repeats, output):
-    env = dict(os.environ, PYTHONPATH=str(root))
+def run(root, n, p, device, repeats, output, backend):
+    env = dict(os.environ, PYTHONPATH=str(root), TENSORDG_GEMM_BACKEND=backend)
     result = subprocess.check_output(
         [sys.executable, "-c", WORKER, str(n), str(p), device, str(repeats), str(output)],
         cwd=root, env=env, text=True)
@@ -48,6 +48,7 @@ def main():
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--backends", nargs="+", choices=("matmul", "flatten", "einsum"), default=["matmul", "flatten", "einsum"])
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("repeats must be positive")
@@ -60,13 +61,15 @@ def main():
         a, b = Path(tmp)/"baseline.pt", Path(tmp)/"current.pt"
         for n in (8, 16, 32):
             for p in (1, 2):
-                ref = run(baseline, n, p, args.device, args.repeats, a)
-                opt = run(current, n, p, args.device, args.repeats, b)
-                torch.testing.assert_close(torch.load(a, weights_only=True),
-                                           torch.load(b, weights_only=True),
-                                           rtol=1e-9, atol=1e-10)
-                rows.append(dict(cells=n, degree=p, baseline=ref, current=opt,
-                                 speedup=ref["seconds"]/opt["seconds"]))
+                ref = run(baseline, n, p, args.device, args.repeats, a, "matmul")
+                reference = torch.load(a, weights_only=True)
+                for backend in args.backends:
+                    opt = run(current, n, p, args.device, args.repeats, b, backend)
+                    torch.testing.assert_close(reference, torch.load(b, weights_only=True),
+                                               rtol=1e-9, atol=1e-10)
+                    rows.append(dict(cells=n, degree=p, backend=backend,
+                                     baseline=ref, current=opt,
+                                     speedup=ref["seconds"]/opt["seconds"]))
     print(json.dumps(dict(baseline_sha=sha(baseline), current_sha=sha(current),
                           device=args.device, results=rows), indent=2))
 
