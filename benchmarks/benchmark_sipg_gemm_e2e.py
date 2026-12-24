@@ -48,7 +48,7 @@ def main():
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--backends", nargs="+", choices=("matmul", "flatten", "einsum"), default=["matmul", "flatten", "einsum"])
+    parser.add_argument("--backends", nargs="+", choices=("matmul", "flatten", "einsum", "custom_ad"), default=["matmul", "flatten", "einsum", "custom_ad"])
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("repeats must be positive")
