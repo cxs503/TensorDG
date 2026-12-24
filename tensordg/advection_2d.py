@@ -11,6 +11,8 @@ import math
 import numpy as np
 import torch
 
+from tensordg.gemm import apply_axis
+
 
 def _operators(degree: int, device: torch.device, dtype: torch.dtype):
     """Return one-dimensional reference operators reused in both directions."""
@@ -59,7 +61,7 @@ def _rhs(
     ax, ay = velocity
 
     # x-directed volume and upwind face terms. Y modes are spectators.
-    volume_x = torch.einsum("xyil,ki->xykl", u, volume)
+    volume_x = apply_axis(u, volume, 2)
     right_x = torch.einsum("xyil,i->xyl", u, phi_right)
     left_x = torch.einsum("xyil,i->xyl", u, phi_left)
     if ax >= 0.0:
@@ -70,7 +72,7 @@ def _rhs(
         flux_right_x = torch.roll(left_x, shifts=-1, dims=0)
 
     # y-directed volume and upwind face terms. X modes are spectators.
-    volume_y = torch.einsum("xykj,lj->xykl", u, volume)
+    volume_y = apply_axis(u, volume, 3)
     top_y = torch.einsum("xykj,j->xyk", u, phi_right)
     bottom_y = torch.einsum("xykj,j->xyk", u, phi_left)
     if ay >= 0.0:

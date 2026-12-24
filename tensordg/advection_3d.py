@@ -41,6 +41,8 @@ import math
 import numpy as np
 import torch
 
+from tensordg.gemm import apply_axis
+
 from .advection_1d import MAX_DEGREE, _copy_modal_state, _departure_coordinate
 from ._modal_energy import modal_energy, upwind_losses
 from .runge_kutta import get_tableau
@@ -99,7 +101,7 @@ def _rhs(
     out = torch.zeros_like(u)
 
     # --- x direction: the (l, m) modes are spectators ---------------------
-    volume_x = torch.einsum("xyzilm,ki->xyzklm", u, volume)
+    volume_x = apply_axis(u, volume, 3)
     right_x = torch.einsum("xyzilm,i->xyzlm", u, phi_right)
     left_x = torch.einsum("xyzilm,i->xyzlm", u, phi_left)
     if ax >= 0.0:
@@ -116,7 +118,7 @@ def _rhs(
         )
 
     # --- y direction: the (k, m) modes are spectators ---------------------
-    volume_y = torch.einsum("xyzkjm,lj->xyzklm", u, volume)
+    volume_y = apply_axis(u, volume, 4)
     top_y = torch.einsum("xyzkjm,j->xyzkm", u, phi_right)
     bottom_y = torch.einsum("xyzkjm,j->xyzkm", u, phi_left)
     if ay >= 0.0:
@@ -133,7 +135,7 @@ def _rhs(
         )
 
     # --- z direction: the (k, l) modes are spectators ---------------------
-    volume_z = torch.einsum("xyzklj,mj->xyzklm", u, volume)
+    volume_z = apply_axis(u, volume, 5)
     top_z = torch.einsum("xyzklj,j->xyzkl", u, phi_right)
     bottom_z = torch.einsum("xyzklj,j->xyzkl", u, phi_left)
     if az >= 0.0:
