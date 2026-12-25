@@ -1,0 +1,32 @@
+{
+  "mission_id": 35115,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "relative_l2_error_at_T1_P2_n32": 0.0,
+    "max_relative_mass_drift_over_T1": 0.0
+  },
+  "got": {
+    "relative_l2_error_at_T1_P2_n32": 0.009149829792920068,
+    "max_relative_mass_drift_over_T1": 0.0003511711417459558
+  },
+  "rel_error": {
+    "relative_l2_error_at_T1_P2_n32": 0.009149829792920068,
+    "max_relative_mass_drift_over_T1": 0.0003511711417459558
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error vs exact solution at T=1"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-3D-COSBELL/run.py",
+  "artifacts": [
+    "benchmarks/DG-ADVECT-3D-COSBELL/case.json",
+    "benchmarks/DG-ADVECT-3D-COSBELL/run.py",
+    "benchmarks/DG-ADVECT-3D-COSBELL/runs/results.json",
+    "benchmarks/DG-ADVECT-3D-COSBELL/runs/primary_coeff.pt",
+    "benchmarks/DG-ADVECT-3D-COSBELL/runs/slice_T1.png",
+    "benchmarks/DG-ADVECT-3D-COSBELL/runs/centerline_T1.png",
+    "benchmarks/DG-ADVECT-3D-COSBELL/runs/convergence.png"
+  ],
+  "notes": "3D NON-separable periodic advection of a compact-support cosine bell (LeVeque C1), closed-form exact solution (LeVeque 2002 Ch.19); at T=1 the bell centre is (0.5,0.0,0.75) mod 1 and the bell crosses the y=0/1 periodic boundary, so the L2 error is a genuine accuracy measure. Primary config P2 32^3: relL2=9.149830e-03 (gate <= 0.03) -> PASS. Max mass drift over all 6 runs = 3.512e-04 (gate <= 0.03) -> PASS; analytic bell mass = 2.771400007096e-03, measured mass_T = 2.771400148197e-03. EOC P2 finest pair (16->32) = 2.3624, P1 = 1.8397 (diagnostic; the C1 profile limits the order, so no hard EOC gate). exact_l2 = 3.567671657004e-02. RK4, cfl=0.08, steps(P2 n=32) = 3500, dt = 2.857143e-04."
+}
