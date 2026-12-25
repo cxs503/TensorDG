@@ -1,0 +1,43 @@
+{
+  "code": "DG-SMOOTH-BUMP-REENTRANT-32-P2",
+  "title": "2D C1 compact smooth-bump reentrant deformational vortex (exact recovery at T=1, 32x32 P2 CFL 0.3)",
+  "mission_id": 35230,
+  "round": 1,
+  "physics": "Passive scalar advection of a C1 compact smooth bump by the reentrant deformational vortex psi=A*sin^2(pi x)*sin^2(pi y)*cos(pi t/T): the flow map over [0,T] is the identity (forward-then-backward deformation), so u(T)=u(0) exactly (self-anchored reference) and the L2 error at T is a genuine error norm exposing numerical dissipation under strong deformation.",
+  "params": {
+    "cfl": 0.3,
+    "degree": 2,
+    "ncells": 32,
+    "period": 1.0,
+    "solver": "tensordg.advection_2d_var.DGAdvection2D + reentrant_vortex (modal DG, upwind flux, periodic)",
+    "profile": "smooth_bump (C1 compact): u=(1-(r/R)^2)^2 for r<=R else 0, peak=1.0",
+    "amplitude": 0.3183098861837907,
+    "final_time": 1.0,
+    "bump_center": [0.5, 0.35],
+    "bump_radius": 0.15,
+    "time_stepping": "classical RK4"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution u(T)=u(0) (identity flow map of the reentrant deformational vortex; modulation cos(pi t/T) is antisymmetric about T/2)",
+      "locator": "LeVeque 2002 Ch. 19 (deformational flow); Nair, Thomas & Loft 2005, Mon. Wea. Rev. 133, 2896-2915",
+      "quantity": "relative L2 error at T=1"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.02356194490192345,
+      "source": "Closed-form: mass = pi*R^2/3 with R=0.15 (divergence-form advection on a periodic domain conserves the global integral exactly)",
+      "locator": "Closed-form integration of the declared smooth_bump initial condition (this proposal, m35217)",
+      "quantity": "global mass (integral of the initial smooth bump over the domain)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error at T=1"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/case_dg_solid_body_rotation_2d.py --profile smooth_bump --degree 2 --ncells 32 --cfl 0.3 --velocity reentrant",
+  "compute_estimate": "~4 min CPU (single core, 32x32 P2, ~1500 RK4 steps)",
+  "reference_provenance": "L2 ref is self-anchored (identity flow map, exact by reparametrisation dx/ds=a0(x), s(T)=s(0)=0; independently re-verified by 40000-particle RK4 tracking in refs_check.json). Mass ref pi*R^2/3 re-verified by 2000x2000 midpoint quadrature in refs_check.json. Same vortex family certified in the 2026-11-09 reference audit (validation/advection_2d_var/results.json, trig profile P2/32 rel L2 = 6.79e-05, mission 31619)."
+}

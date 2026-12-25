@@ -1,0 +1,140 @@
+{
+ "generated_at": "2026-12-25T20:46:38Z",
+ "mission_id": 35230,
+ "round": 1,
+ "code": "DG-SMOOTH-BUMP-REENTRANT-32-P2",
+ "torch": "2.7.1",
+ "git_commit": "a2e572319245de1c237b323c75b34f3accc3ce3c",
+ "wall_s_total": 91.8,
+ "params": {
+  "cfl": 0.3,
+  "degree": 2,
+  "ncells": 32,
+  "period": 1.0,
+  "solver": "tensordg.advection_2d_var.DGAdvection2D + reentrant_vortex (modal DG, upwind flux, periodic)",
+  "profile": "smooth_bump (C1 compact): u=(1-(r/R)^2)^2 for r<=R else 0, peak=1.0",
+  "amplitude": 0.3183098861837907,
+  "final_time": 1.0,
+  "bump_center": [
+   0.5,
+   0.35
+  ],
+  "bump_radius": 0.15,
+  "time_stepping": "classical RK4"
+ },
+ "ladder": {
+  "P2": {
+   "meshes": [
+    8,
+    16,
+    32
+   ],
+   "errors": [
+    0.14195804187685263,
+    0.031905090377591636,
+    0.00747984472782011
+   ],
+   "eoc": [
+    2.1536060537193595,
+    2.0927063937499275
+   ],
+   "rows": [
+    {
+     "degree": 2,
+     "n": 8,
+     "relative_l2": 0.14195804187685263,
+     "absolute_l2": 0.016878780184630966,
+     "reference_l2": 0.11889978166417062,
+     "mass_initial": 0.02355879883614258,
+     "mass_final": 0.02355879883614259,
+     "mass_drift_rel": 4.418026966592606e-16,
+     "mass_drift_max_rel_history": 1.030872958871608e-15,
+     "steps": 264,
+     "dt": 0.003787878787878788,
+     "dofs": 576,
+     "wall_s": 3.9
+    },
+    {
+     "degree": 2,
+     "n": 16,
+     "relative_l2": 0.031905090377591636,
+     "absolute_l2": 0.003793509363424947,
+     "reference_l2": 0.11889981562595095,
+     "mass_initial": 0.023561741621603453,
+     "mass_final": 0.02356174162160346,
+     "mass_drift_rel": 2.9449834461918756e-16,
+     "mass_drift_max_rel_history": 7.362458615479689e-16,
+     "steps": 527,
+     "dt": 0.0018975332068311196,
+     "dofs": 2304,
+     "wall_s": 8.6
+    },
+    {
+     "degree": 2,
+     "n": 32,
+     "relative_l2": 0.00747984472782011,
+     "absolute_l2": 0.0008893521838417751,
+     "reference_l2": 0.11889981894062172,
+     "mass_initial": 0.023561923459591513,
+     "mass_final": 0.023561923459591513,
+     "mass_drift_rel": 0.0,
+     "mass_drift_max_rel_history": 5.889921436853293e-16,
+     "steps": 1054,
+     "dt": 0.0009487666034155598,
+     "dofs": 9216,
+     "wall_s": 63.2
+    }
+   ]
+  },
+  "P1": {
+   "meshes": [
+    32
+   ],
+   "errors": [
+    0.04936131861379924
+   ],
+   "rows": [
+    {
+     "degree": 1,
+     "n": 32,
+     "relative_l2": 0.04936131861379924,
+     "absolute_l2": 0.005869051845851071,
+     "reference_l2": 0.11889981894062172,
+     "mass_initial": 0.023561932022002827,
+     "mass_final": 0.02356193202200282,
+     "mass_drift_rel": 2.9449596482272697e-16,
+     "mass_drift_max_rel_history": 4.417439472340904e-16,
+     "steps": 632,
+     "dt": 0.0015822784810126582,
+     "dofs": 4096,
+     "wall_s": 13.0
+    }
+   ]
+  }
+ },
+ "gate": {
+  "quantities": {
+   "relative L2 error at T=1": {
+    "ref": 0.0,
+    "got": 0.00747984472782011,
+    "rel_error": 0.00747984472782011,
+    "tol": 0.05,
+    "pass": true,
+    "gate_rule": "got <= rel_tol (ref is exactly 0; quantity is already relative)"
+   },
+   "global mass (integral of the initial smooth bump over the domain)": {
+    "ref": 0.02356194490192345,
+    "got": 0.023561923459591513,
+    "rel_error": 9.100408318178689e-07,
+    "tol": 0.05,
+    "pass": true,
+    "gate_rule": "|got - ref| / |ref| <= rel_tol"
+   }
+  },
+  "verdict": "PASS"
+ },
+ "figures": [
+  "figs/convergence.png",
+  "figs/field_recovery.png"
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "generated_at": "2026-12-25T19:58:37Z",
+ "mass": {
+  "closed_form_pi_R2_over_3": 0.02356194490192345,
+  "spec_value": 0.02356194490192345,
+  "midpoint_quadrature_2000x2000": 0.023561944889190927,
+  "rel_diff_quad_vs_closed": 5.403850752547667e-10,
+  "spec_matches_closed_form": true
+ },
+ "identity_flow_map": {
+  "particles": 10000,
+  "dt": 0.001,
+  "steps": 1000,
+  "max_displacement_at_T": 1.3423142744273293e-14,
+  "bound": 1e-09,
+  "identity_confirmed": true
+ },
+ "elapsed_s": 4.2
+}
