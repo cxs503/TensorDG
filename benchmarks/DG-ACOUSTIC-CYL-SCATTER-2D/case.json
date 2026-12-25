@@ -1,0 +1,43 @@
+{
+ "code": "DG-ACOUSTIC-CYL-SCATTER-2D",
+ "title": "2D time-harmonic acoustic Mie scattering by a rigid cylinder (exact Fourier-Bessel reference)",
+ "physics": "A plane acoustic wave p_inc = A exp(i k (x cos theta_0 + y sin theta_0)) scatters off a rigid cylinder of radius a. The total field is p = p_inc + p_scatt where p_scatt satisfies the Sommerfeld radiation condition at infinity. The exact solution is a Fourier-Bessel (Mie) series.",
+ "params": {
+  "degree": [1, 2, 3],
+  "domain": "rectangular with PML",
+  "ncells": [16, 32, 64],
+  "equation": "2D Helmholtz (time-harmonic acoustic), rigid cylinder (dp/dr=0 at r=a)",
+  "incident_angle": "theta_0 = 0 (normal incidence)",
+  "size_parameter": "ka = 5.0",
+  "cylinder_radius": 1.0,
+  "wave_number": 5.0,
+  "sound_speed": 1.0,
+  "density": 1.0,
+  "domain_size": 10.0,
+  "pml_thickness": 1.0,
+  "final_time": 8.0,
+  "cfl": 0.2
+ },
+ "ref": [
+  {
+   "unit": "length (per unit length)",
+   "value": 5.2309833767,
+   "source": "Exact Mie (Fourier-Bessel) series solution; sigma_total = (2*pi/k) * sum_n |a_n|^2, a_n = -J_n'(ka)/H_n'(ka), at ka=5",
+   "locator": "Morse & Feshbach, Methods of Theoretical Physics II (1953), Ch. 13 (scattering by a cylinder); tensordg.cylinder_scattering",
+   "quantity": "total scattering cross-section per unit length sigma_total"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.02,
+   "source": "Benchmark tolerance",
+   "locator": "task spec",
+   "quantity": "relative error tolerance for sigma_total"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "relative error of the total scattering cross-section vs the exact Mie series"
+ },
+ "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ACOUSTIC-CYL-SCATTER-2D/run.py",
+ "compute_estimate": "~25 min CPU (single core, 3 degrees x 3 meshes, 2D Helmholtz)"
+}
