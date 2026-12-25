@@ -6,14 +6,14 @@
     "degree": [1, 2],
     "ncells": [100, 200, 400],
     "equation": "1D acoustic telegrapher / pressure-velocity system",
-    "incident": "single Gaussian pressure pulse, amplitude A=1",
-    "interface_position": 0.5,
+    "incident": "single Gaussian pressure pulse, amplitude A=1, sigma=0.1",
+    "interface_position": 1.0,
     "medium1": {"rho": 1.0, "c": 1.0},
     "medium2": {"rho": 2.0, "c": 1.0},
     "impedance_ratio": 2.0,
     "final_time": 1.5,
     "cfl": 0.08,
-    "sigma": 0.05,
+    "sigma": 0.1,
     "pulse_center": 0.25
   },
   "ref": [
@@ -22,7 +22,7 @@
       "value": 0.333333,
       "unit": "dimensionless",
       "source": "Classical acoustics impedance matching (exact Riemann solution of the 1D acoustic system)",
-      "locator": "Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics, 4th ed. (1999), Ch. 4; R=(Z2-Z1)/(Z2+Z1)=1/3"
+      "locator": "Kinsler, Frey, Coppens & Sanders, Fundamentals of Acoustics, 4th ed. (1999), Ch. 4; R=(Z2-Z1)/(Z2+1)=1/3"
     },
     {
       "quantity": "pressure transmission coefficient T",

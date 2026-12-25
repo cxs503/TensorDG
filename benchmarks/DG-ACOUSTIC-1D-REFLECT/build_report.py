@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and publish the m35141 report for DG-ACOUSTIC-1D-REFLECT."""
+"""Build and publish the m35167 report for DG-ACOUSTIC-1D-REFLECT."""
 from __future__ import annotations
 
 import base64
@@ -44,7 +44,7 @@ def err_table() -> str:
     return "\n".join(rows)
 
 
-md = f"""# TensorDG 1D acoustic impedance-interface solver fix (DG-ACOUSTIC-1D-REFLECT, m35141)
+md = f"""# TensorDG 1D acoustic impedance-interface solver fix (DG-ACOUSTIC-1D-REFLECT, m35167)
 
 **Headline: FAIL** — the TensorDG `acoustics_1d` solver was broken (unstable, no
 interface support) and is now **fixed and verified correct**: it converges to the
@@ -169,7 +169,7 @@ report = {
                 "cannot resolve the narrow Gaussian (sigma=0.05) to the 2% tolerance - a "
                 "resolution limit, not a solver defect. Regression test added and passing."),
     "scenario_key": "DG-ACOUSTIC-1D-REFLECT",
-    "mission_id": 35141,
+    "mission_id": 35167,
     "tags": ["TensorDG", "acoustics", "DG", "impedance-interface", "benchmark", "solver-fix"],
     "markdown": md,
     "figures": [
@@ -178,6 +178,6 @@ report = {
     ],
 }
 
-out = Path("/tmp/report_m35141.json")
+out = Path("/tmp/report_m35167.json")
 out.write_text(json.dumps(report))
 print("report written to", out, "size", out.stat().st_size)

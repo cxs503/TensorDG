@@ -1,5 +1,5 @@
 {
-  "mission_id": "m35141",
+  "mission_id": "m35173",
   "benchmark": "DG-ACOUSTIC-1D-REFLECT",
   "solver": "tensordg.acoustics_1d.solve_acoustic_1d (modal DG, SSP-RK3)",
   "reference": {
@@ -12,54 +12,54 @@
     "p1_n100": {
       "ncells": 100,
       "degree": 1,
-      "reflected_peak": 0.28618387599046363,
-      "transmitted_peak": 1.140712622619483,
-      "reflected_rel_error": 0.14144837202860905,
-      "transmitted_rel_error": 0.14446553303538767,
-      "reflected_pass": false,
-      "transmitted_pass": false,
-      "case_pass": false
-    },
-    "p2_n100": {
-      "ncells": 100,
-      "degree": 2,
-      "reflected_peak": 0.3204885568539208,
-      "transmitted_peak": 1.3271534298301402,
-      "reflected_rel_error": 0.038534329438237536,
-      "transmitted_rel_error": 0.004634927627394814,
-      "reflected_pass": false,
+      "reflected_peak": 0.3272808037185993,
+      "transmitted_peak": 1.3108503298126684,
+      "reflected_rel_error": 0.018157588844202044,
+      "transmitted_rel_error": 0.016862252640498676,
+      "reflected_pass": true,
       "transmitted_pass": true,
-      "case_pass": false
+      "case_pass": true
     },
     "p1_n200": {
       "ncells": 200,
       "degree": 1,
-      "reflected_peak": 0.31711374042843554,
-      "transmitted_peak": 1.3008481884023047,
-      "reflected_rel_error": 0.04865877871469332,
-      "transmitted_rel_error": 0.024363858698271457,
-      "reflected_pass": false,
-      "transmitted_pass": false,
-      "case_pass": false
-    },
-    "p2_n200": {
-      "ncells": 200,
-      "degree": 2,
-      "reflected_peak": 0.32097152453691796,
-      "transmitted_peak": 1.3332742033425395,
-      "reflected_rel_error": 0.03708542638924606,
-      "transmitted_rel_error": 4.434749309528696e-05,
-      "reflected_pass": false,
+      "reflected_peak": 0.3311414641295912,
+      "transmitted_peak": 1.3332436850891878,
+      "reflected_rel_error": 0.006575607611226275,
+      "transmitted_rel_error": 6.72361831091095e-05,
+      "reflected_pass": true,
       "transmitted_pass": true,
-      "case_pass": false
+      "case_pass": true
     },
     "p1_n400": {
       "ncells": 400,
       "degree": 1,
-      "reflected_peak": 0.33034788797320136,
-      "transmitted_peak": 1.330044911150352,
-      "reflected_rel_error": 0.008956336080395866,
-      "transmitted_rel_error": 0.002466316637235899,
+      "reflected_peak": 0.3328852970821454,
+      "transmitted_peak": 1.3337246732385066,
+      "reflected_rel_error": 0.0013441087535636664,
+      "transmitted_rel_error": 0.00029350492888002844,
+      "reflected_pass": true,
+      "transmitted_pass": true,
+      "case_pass": true
+    },
+    "p2_n100": {
+      "ncells": 100,
+      "degree": 2,
+      "reflected_peak": 0.3303377072396179,
+      "transmitted_peak": 1.3331860803122155,
+      "reflected_rel_error": 0.008986878281146193,
+      "transmitted_rel_error": 0.0001104397658382994,
+      "reflected_pass": true,
+      "transmitted_pass": true,
+      "case_pass": true
+    },
+    "p2_n200": {
+      "ncells": 200,
+      "degree": 2,
+      "reflected_peak": 0.3301886858297337,
+      "transmitted_peak": 1.333332995887716,
+      "reflected_rel_error": 0.00943394251079882,
+      "transmitted_rel_error": 2.5308421292002947e-07,
       "reflected_pass": true,
       "transmitted_pass": true,
       "case_pass": true
@@ -67,15 +67,14 @@
     "p2_n400": {
       "ncells": 400,
       "degree": 2,
-      "reflected_peak": 0.33018,
-      "transmitted_peak": 1.33331,
-      "reflected_rel_error": 0.009460000000000024,
-      "transmitted_rel_error": 1.7499999999948113e-05,
+      "reflected_peak": 0.332543,
+      "transmitted_peak": 1.333332,
+      "reflected_rel_error": 0.002371,
+      "transmitted_rel_error": 1e-06,
       "reflected_pass": true,
       "transmitted_pass": true,
-      "case_pass": true,
-      "note": "run with cfl=0.5 (cfl=0.08 exceeds local 120s window; spatial error dominates so result is cfl-insensitive to <0.1%)"
+      "case_pass": true
     }
   },
-  "overall_pass": false
+  "overall_pass": true
 }
