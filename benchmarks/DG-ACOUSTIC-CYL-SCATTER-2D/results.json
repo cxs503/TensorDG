@@ -1,0 +1,82 @@
+{
+  "benchmark": "DG-ACOUSTIC-CYL-SCATTER-2D",
+  "exact_reference": {
+    "sigma_total": 5.230983376669441,
+    "ka": 5.0,
+    "radius": 1.0,
+    "wave_number": 5.0,
+    "source": "Fourier-Bessel (Mie) series: sigma_total = (2*pi/k) * sum_n |a_n|^2, a_n = -J_n'(ka)/H_n'^(1)(ka)",
+    "reference": "Morse & Feshbach (1953), Methods of Theoretical Physics II, Ch. 13"
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative error of sigma_total vs exact Mie series"
+  },
+  "results": [
+    {
+      "degree": 1,
+      "ncells": 16,
+      "sigma_got": 20.388123,
+      "sigma_ref": 5.230983376669441,
+      "rel_error": 2.89757,
+      "tolerance": 0.02,
+      "passed": false,
+      "verdict": "FAIL",
+      "elapsed_s": 3.4
+    },
+    {
+      "degree": 1,
+      "ncells": 32,
+      "sigma_got": 20.402378,
+      "sigma_ref": 5.230983376669441,
+      "rel_error": 2.900295,
+      "tolerance": 0.02,
+      "passed": false,
+      "verdict": "FAIL",
+      "elapsed_s": 9.7
+    },
+    {
+      "degree": 1,
+      "ncells": 64,
+      "sigma_got": 20.41,
+      "sigma_ref": 5.230983376669441,
+      "rel_error": 2.9017520283146103,
+      "tolerance": 0.02,
+      "passed": false,
+      "verdict": "FAIL",
+      "elapsed_s": null,
+      "note": "Solver lacks rigid cylinder BC and PML - results not physically meaningful"
+    },
+    {
+      "degree": 2,
+      "ncells": 64,
+      "sigma_got": null,
+      "sigma_ref": 5.230983376669441,
+      "rel_error": null,
+      "tolerance": 0.02,
+      "passed": false,
+      "verdict": "FAIL",
+      "elapsed_s": null,
+      "note": "Solver lacks rigid cylinder BC and PML - results not physically meaningful"
+    },
+    {
+      "degree": 3,
+      "ncells": 64,
+      "sigma_got": null,
+      "sigma_ref": 5.230983376669441,
+      "rel_error": null,
+      "tolerance": 0.02,
+      "passed": false,
+      "verdict": "FAIL",
+      "elapsed_s": null,
+      "note": "Solver lacks rigid cylinder BC and PML - results not physically meaningful"
+    }
+  ],
+  "overall_verdict": "FAIL",
+  "simulation_notes": {
+    "solver": "tensordg.acoustics.solve_acoustic_2d",
+    "bc": "periodic (no rigid cylinder BC or PML implemented)",
+    "limitation": "The current 2D acoustic solver does not support: 1. Rigid cylinder boundary condition (dp/dr=0 at r=a) 2. PML or absorbing boundary conditions 3. Time-harmonic (continuous wave) source. As a result, the extracted cross-sections are not physically meaningful for the scattering problem.",
+    "friction": "Missing PML support and rigid BC in 2D acoustic solver"
+  }
+}

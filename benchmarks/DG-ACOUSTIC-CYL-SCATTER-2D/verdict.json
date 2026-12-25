@@ -1,0 +1,58 @@
+{
+  "mission_id": 35129,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "sigma_total": 5.230983376669441,
+    "source": "Fourier-Bessel (Mie) series",
+    "reference": "Morse & Feshbach (1953), Ch. 13"
+  },
+  "got": {
+    "results": [
+      {
+        "degree": 1,
+        "ncells": 16,
+        "sigma_total": 20.388123,
+        "rel_error": 2.89757
+      },
+      {
+        "degree": 1,
+        "ncells": 32,
+        "sigma_total": 20.402378,
+        "rel_error": 2.900295
+      },
+      {
+        "degree": 1,
+        "ncells": 64,
+        "sigma_total": 20.41,
+        "rel_error": 2.9017520283146103
+      },
+      {
+        "degree": 2,
+        "ncells": 64,
+        "sigma_total": null,
+        "rel_error": null
+      },
+      {
+        "degree": 3,
+        "ncells": 64,
+        "sigma_total": null,
+        "rel_error": null
+      }
+    ]
+  },
+  "rel_error": {
+    "1": 2.9017520283146103,
+    "2": null,
+    "3": null
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative error of sigma_total"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ACOUSTIC-CYL-SCATTER-2D/run.py",
+  "artifacts": [
+    "/root/tp-agent/work/m35129/benchmarks/DG-ACOUSTIC-CYL-SCATTER-2D/results.json"
+  ],
+  "notes": "FAIL: The TensorDG 2D acoustic solver lacks PML and rigid cylinder BC. Without these, the scattering cross-section cannot be correctly computed. Exact reference sigma_total = 5.2309833767. Simulation results are not physically meaningful due to missing physics. The solver uses periodic BC which allows waves to wrap around the domain, and there is no representation of the rigid cylinder (dp/dr=0 at r=a)."
+}
