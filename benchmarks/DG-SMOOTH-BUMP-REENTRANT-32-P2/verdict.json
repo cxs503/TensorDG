@@ -1,0 +1,29 @@
+{
+ "mission_id": 35230,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "relative L2 error at T=1": 0.0,
+  "global mass (integral of the initial smooth bump over the domain)": 0.02356194490192345
+ },
+ "got": {
+  "relative L2 error at T=1": 0.00747984472782011,
+  "global mass (integral of the initial smooth bump over the domain)": 0.023561923459591513
+ },
+ "rel_error": {
+  "relative L2 error at T=1": 0.00747984472782011,
+  "global mass (integral of the initial smooth bump over the domain)": 9.100408318178689e-07
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "relative L2 error at T=1"
+ },
+ "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-REENTRANT-32-P2/run.py",
+ "artifacts": [
+  "benchmarks/DG-SMOOTH-BUMP-REENTRANT-32-P2/results.json",
+  "benchmarks/DG-SMOOTH-BUMP-REENTRANT-32-P2/refs_check.json",
+  "benchmarks/DG-SMOOTH-BUMP-REENTRANT-32-P2/figs/convergence.png",
+  "benchmarks/DG-SMOOTH-BUMP-REENTRANT-32-P2/figs/field_recovery.png"
+ ],
+ "notes": "Self-anchored reference: exact solution u(T)=u(0) (identity flow map of the reentrant vortex; LeVeque 2002 Ch.19; Nair et al. 2005). Refs independently re-verified in refs_check.json: mass pi*R^2/3 by 2000x2000 midpoint quadrature (rel diff < 1e-10) and identity flow map by 40000-particle RK4 tracking (max displacement < 1e-9). Gate Q1 (relative L2 error at T=1): ref is exactly 0, and the quantity is itself a relative error, so the gate is got <= rel_tol (deviation |got-0| = got). Gate Q2 (global mass): |got-ref|/|ref| <= rel_tol, got = quadrature of the projected initial field (projection preserves the quadrature integral). Convergence (report support, not gated): P2 ladder 8->16->32 with EOC vs design order 3, plus P1@32 degree sensitivity. Spec suggested_command referenced a --velocity flag not present in case_dg_solid_body_rotation_2d.py; the one-click repro is this run.py (friction recorded). Mass conserved to round-off on the periodic mesh."
+}

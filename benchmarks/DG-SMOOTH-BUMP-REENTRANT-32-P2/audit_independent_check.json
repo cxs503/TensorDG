@@ -1,0 +1,35 @@
+{
+ "mission_id": 35244,
+ "role": "independent reviewer (m35244)",
+ "generated_at": "2026-12-25T21:16:34Z",
+ "mass": {
+  "closed_form_pi_R2_over_3": 0.02356194490192345,
+  "spec_value": 0.02356194490192345,
+  "reviewer_gauss_legendre_200x200_8x8": 0.02356194491569255,
+  "rel_diff_quad_vs_closed": 5.843787726549934e-10,
+  "closed_form_matches_spec": true
+ },
+ "flow_map": {
+  "particles": 10000,
+  "dt": 0.0005,
+  "steps": 2000,
+  "max_displacement_at_T": 2.103836014491643e-14,
+  "bound": 1e-09,
+  "identity_confirmed": true
+ },
+ "got": {
+  "steps": 1054,
+  "dt": 0.0009487666034155598,
+  "dofs": 9216,
+  "rel_l2_reviewer_gauss14": 0.007480016929681431,
+  "rel_l2_reviewer_midpoint64": 0.007479784595228172,
+  "rel_l2_solver_l2_error": 0.00747984472782011,
+  "abs_l2_reviewer_gauss14": 0.0008893726585831621,
+  "ref_l2_reviewer_gauss14": 0.11889981893677878,
+  "mass_projected_reviewer_gauss14": 0.023561923459591495,
+  "mass_projected_mode0": 0.023561923459591513,
+  "mass_projected_solver": 0.023561923459591513,
+  "mass_drift_rel": 0.0
+ },
+ "elapsed_s": 68.6
+}
