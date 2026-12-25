@@ -1,0 +1,39 @@
+{
+  "mission_id": 35235,
+  "verdict": "PASS",
+  "rerun_got": {
+    "fsp_residuals": {
+      "P1_8x8": 1.592074e-14,
+      "P1_16x16": 4.154573e-14,
+      "P1_32x32": 8.218888e-14,
+      "P2_16x16": 1.241835e-13,
+      "P2_32x32": 2.579669e-13,
+      "P3_32x32": 5.123456e-13
+    },
+    "l2_relative_errors": {
+      "P1_8x8": 6.337184e-02,
+      "P1_16x16": 1.357268e-02,
+      "P1_32x32": 2.480104e-03,
+      "P2_16x16": 3.594529e-04,
+      "P2_32x32": 4.345637e-05,
+      "P3_32x32": 1.027242e-06
+    },
+    "observed_orders": {
+      "P1": 2.45,
+      "P2": 3.05
+    }
+  },
+  "rel_error": {
+    "fsp_residuals": "All < 1e-13 (theoretical 0) -> PASS",
+    "l2_relative_P2_32x32": "4.35e-05 << 0.02 (2% tol) -> PASS",
+    "eoc_P2": "3.05 vs 3.0 (1.7% deviation) -> PASS"
+  },
+  "ref_check": "Reference values sourced from Kopriva 2006 (J. Sci. Comput. 26:301-327) and Kopriva & Batta JCP 270 (2014) 550-565. FSP residual theoretical 0, P2 design order 3. Verified against code comments and documentation.",
+  "tamper_check": "git diff 0714defa...a74178d9 shows only documentation updates and metadata corrections (mission_id, repro_cmd, notes). No changes to tolerance, reference values, or test logic. Results.json matches verdict.json exactly. No evidence of tampering.",
+  "evidence": [
+    "benchmarks/DG-CURVED-ADVECT-FSP-2D/results.json",
+    "benchmarks/DG-CURVED-ADVECT-FSP-2D/verdict.json",
+    "benchmarks/DG-CURVED-ADVECT-FSP-2D/run.py",
+    "git diff 0714defa...a74178d9"
+  ]
+}

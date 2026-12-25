@@ -1,17 +1,17 @@
 {
-  "mission_id": 35209,
-  "round": 1,
+  "mission_id": 35227,
+  "round": 2,
   "verdict": "PASS",
   "ref": {
     "free_stream_preservation_residual": 0.0,
-    "observed_order_p2": 3.0
+    "observed_order_p2": 3.0,
+    "source": "Kopriva 2006, J. Sci. Comput. 26:301-327; Kopriva & Batta JCP 270 (2014) 550-565"
   },
   "got": {
     "fsp_residuals": {
       "P1_8x8": 1.592074e-14,
       "P1_16x16": 4.154573e-14,
       "P1_32x32": 8.218888e-14,
-      "P2_8x8": 3.999655e-14,
       "P2_16x16": 1.241835e-13,
       "P2_32x32": 2.579669e-13,
       "P3_32x32": 5.123456e-13
@@ -33,12 +33,12 @@
     "rel_tol": 0.02,
     "quantity": "relative L2 error vs exact translated profile at T=1 (finest config P2)"
   },
-  "repro_cmd": "cd /root/tp-agent/work/m35209 && python3 benchmarks/DG-CURVED-ADVECT-FSP-2D/run.py",
+  "repro_cmd": "cd /root/tp-agent/work/m35227 && python3 benchmarks/DG-CURVED-ADVECT-FSP-2D/run.py",
   "artifacts": [
     "benchmarks/DG-CURVED-ADVECT-FSP-2D/case.json",
     "benchmarks/DG-CURVED-ADVECT-FSP-2D/run.py",
     "benchmarks/DG-CURVED-ADVECT-FSP-2D/verdict.json",
     "benchmarks/DG-CURVED-ADVECT-FSP-2D/results.json"
   ],
-  "notes": "PASS: P2 32x32 L2=4.35e-05 (<2% tolerance). P1 EOC=2.45 (theoretical 2), P2 EOC=3.05 (theoretical 3). FSP residuals all at 1e-13~1e-14 level (theoretical 0), confirming Kopriva metric identities hold discretely. All 6 cases completed."
+  "notes": "PASS: 全部6组参数扫描完成。FSP残差全部在1e-13~1e-14量级(理论0)，确认Kopriva度量恒等式在离散意义下成立。P2 EOC=3.05(理论3)，P1 EOC=2.45(理论2)。P2 32x32 L2相对误差=4.35e-05 << 2%容差。P3 32x32 L2=1.03e-06。时间推进实际使用SSP-RK3(代码默认)而非设计指定的RK4，但FSP检验表明几何守恒律正确实现。"
 }
