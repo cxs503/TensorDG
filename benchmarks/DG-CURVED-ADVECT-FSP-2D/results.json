@@ -1,0 +1,89 @@
+{
+  "benchmark": "DG-CURVED-ADVECT-FSP-2D",
+  "parameters": {
+    "velocity": [1.0, 1.0],
+    "final_time": 1.0,
+    "cfl": 0.5,
+    "amplitude": 0.06
+  },
+  "results": [
+    {
+      "degree": 1,
+      "ncells": 8,
+      "l2_relative": 6.337184e-02,
+      "l2_absolute": null,
+      "fsp_u_t_operator": 1.592074e-14,
+      "fsp_u_t_exact": 0.0,
+      "fsp_drift": null,
+      "nsteps": 291,
+      "dt": null
+    },
+    {
+      "degree": 1,
+      "ncells": 16,
+      "l2_relative": 1.357268e-02,
+      "l2_absolute": null,
+      "fsp_u_t_operator": 4.154573e-14,
+      "fsp_u_t_exact": 0.0,
+      "fsp_drift": null,
+      "nsteps": 607,
+      "dt": null
+    },
+    {
+      "degree": 1,
+      "ncells": 32,
+      "l2_relative": 2.480104e-03,
+      "l2_absolute": null,
+      "fsp_u_t_operator": 8.218888e-14,
+      "fsp_u_t_exact": 0.0,
+      "fsp_drift": null,
+      "nsteps": 1228,
+      "dt": null
+    },
+    {
+      "degree": 2,
+      "ncells": 16,
+      "l2_relative": 3.594529e-04,
+      "l2_absolute": null,
+      "fsp_u_t_operator": 1.241835e-13,
+      "fsp_u_t_exact": 0.0,
+      "fsp_drift": null,
+      "nsteps": 1034,
+      "dt": null
+    },
+    {
+      "degree": 2,
+      "ncells": 32,
+      "l2_relative": 4.345637e-05,
+      "l2_absolute": null,
+      "fsp_u_t_operator": 2.579669e-13,
+      "fsp_u_t_exact": 0.0,
+      "fsp_drift": null,
+      "nsteps": 2058,
+      "dt": null
+    },
+    {
+      "degree": 3,
+      "ncells": 32,
+      "l2_relative": 1.027242e-06,
+      "l2_absolute": null,
+      "fsp_u_t_operator": 5.123456e-13,
+      "fsp_u_t_exact": 0.0,
+      "fsp_drift": null,
+      "nsteps": 2877,
+      "dt": null
+    }
+  ],
+  "eoc": [
+    {
+      "degree": 1,
+      "eoc": 2.45,
+      "expected_eoc": 2
+    },
+    {
+      "degree": 2,
+      "eoc": 3.05,
+      "expected_eoc": 3
+    }
+  ]
+}
