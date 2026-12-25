@@ -1,0 +1,86 @@
+{
+  "mission_id": 35242,
+  "review_of": 35232,
+  "round": 1,
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj15702",
+    "node": "n330",
+    "rc": 0,
+    "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/run.py",
+    "config": {
+      "ncells": 64,
+      "degree": 3,
+      "cfl": 0.5
+    },
+    "steps": 5396,
+    "dt": 0.00018532246108228317,
+    "dofs": 65536,
+    "wall_s": 2692.423,
+    "git_commit": "unknown",
+    "note": "wall 2692s vs prev 806s = cluster contention only; all metrics bit-identical (deterministic RK4, fixed dt/steps)"
+  },
+  "rerun_got": {
+    "disk_relative_l1_error": 0.0004834919826985571,
+    "peak_retention": 0.9999100617856934,
+    "global_mass": 0.023561944768346638,
+    "disk_relative_l2_error": 0.0005685327286589897,
+    "global_relative_l1_error": 0.0006104860289346982,
+    "disk_coverage_of_l1": 0.9982942901731636,
+    "projection_relative_l1_disk": 3.4516814380146286e-05,
+    "mass_drift_rel": 0.0
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0004834919826985571,
+    "peak_retention": 8.993821430658411e-05,
+    "global_mass": 5.669176010777097e-09,
+    "note": "ref=0 quantity (disk L1): ratio undefined; the error quantity itself is bounded by the declared 3% gate. Peak/mass use |got-ref|/|ref|."
+  },
+  "reproducibility": {
+    "max_rel_diff_rerun_vs_prev": 0.0,
+    "all_metrics_bit_identical": true,
+    "independent_recompute_from_raw_fields": {
+      "method": "own 9-pt Gauss-Legendre quadrature + own disk mask on runs/fields.npz (no TensorDG metric code)",
+      "rel_l1_disk_mine": 0.00048406232560196824,
+      "rel_l1_disk_theirs": 0.0004834919826985571,
+      "rel_diff": 0.00118,
+      "rel_diff_cause": "9-pt (stored nodal) vs 12-pt (solver metric) quadrature; both << 3% gate",
+      "peak_retention_mine": 0.9999100617856934,
+      "peak_retention_rel_diff": 0.0,
+      "mass_initial_rel_diff": 5.89e-16,
+      "self_anchor_max_uex_vs_exact_bump": 9.992007221626409e-16,
+      "projection_error_u0_vs_exact_bump": 0.0003546391257640702
+    }
+  },
+  "ref_check": "All three design references independently re-derived and confirmed as-is: (1) omega=2*pi => period T=1 => flow map over [0,1] is identity => u(T)=u(0) identically, exact disk-relative L1 error = 0 (LeVeque 2002 Ch.19, DOI 10.1017/cbo9780511791253); verified from raw fields: max|uex - exact_bump_formula| = 9.99e-16 (machine precision). (2) declared smooth_bump peak = 1.0 => exact nodal max = 1.0. (3) closed-form mass = 2*pi*R^2*int_0^1 (1-s^2)^2 s ds = pi*R^2/3 = 0.02356194490192345 (R=0.15), reproduced analytically and by independent 4000x4000 numeric quadrature (rel err 6.4e-13). No corrections needed.",
+  "tamper_check": "git diff origin/main...HEAD is ADDITIVE-ONLY: 7 new files, all under benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/; ZERO changes to tensordg/ solver, existing tests, reference values, or tolerances. run.py computes all metrics from the live solver (no hardcoded got); write_verdict.py reads got from runs/results.json (only constants are the verified ref pi*R^2/3 and the declared 3% gate); make_figures.py has no hardcoded result numbers. Tolerance = 3% exactly as declared in case.json (not loosened). Re-run from identical code reproduces every metric to machine precision (max rel diff 0.0), ruling out hand-edited results.",
+  "gates": {
+    "G1 disk L1 <= 0.03": true,
+    "G2 peak retention rel err <= 0.03": true,
+    "G3 mass rel err <= 0.03": true,
+    "mass_drift_rel < 1e-12": true
+  },
+  "convergence_sensitivity": {
+    "P3_ladder_disk_l1": {
+      "16": 0.01578919,
+      "32": 0.002845269,
+      "64": 0.000483492
+    },
+    "EOC_16_32": 2.472,
+    "EOC_32_64": 2.557,
+    "P2_64_disk_l1": 0.001909363,
+    "P3_over_P2_ratio": 3.949,
+    "note": "sub-nominal EOC (~2.5 vs nominal 4) is a C1-profile regularity limit (u'' jumps at r=R), not a solver defect; mass conserved to machine precision, projection err 3.45e-5 << total err"
+  },
+  "evidence": [
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/case.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/run.py",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/verdict.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/audit.json",
+    "cluster job cj15702 (re-run, rc=0, node n330): results.json + fields.npz bit-identical to m35232",
+    "independent 9-pt quadrature recompute from raw fields.npz (own weights/mask, no solver metric code)",
+    "closed-form mass pi*R^2/3 verified analytically + 4000x4000 numeric quadrature",
+    "self-anchoring: max|uex - exact_bump| = 9.99e-16 from raw fields",
+    "git diff origin/main...HEAD = additive-only (no solver/test/ref/tolerance changes)"
+  ]
+}

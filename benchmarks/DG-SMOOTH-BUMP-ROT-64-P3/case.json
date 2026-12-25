@@ -1,0 +1,57 @@
+{
+  "code": "DG-SMOOTH-BUMP-ROT-64-P3",
+  "anchor": "BENCH-DG-SMOOTH-BUMP-ROT-64-P3",
+  "title": "2D C1 compact smooth-bump rigid-body rotation transport, higher-degree variant (64x64 P3 CFL 0.5, stricter 3% gate)",
+  "physics": "Same self-anchored rigid-rotation transport as the P2 anchor case but at polynomial degree 3 on a 64x64 mesh with a stricter 3% disk-relative L1 gate: isolates the higher-order accuracy regime and the peak-preservation behaviour of P3 on the C1 compact profile.",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 3,
+    "ncells": 64,
+    "solver": "tensordg.advection_2d_var.DGAdvection2D (modal DG, upwind flux, periodic)",
+    "profile": "smooth_bump (C1 compact): u=(1-(r/R)^2)^2 for r<=R else 0, peak=1.0",
+    "final_time": 1.0,
+    "bump_center": [0.5, 0.35],
+    "bump_radius": 0.15,
+    "disk_center": [0.5, 0.5],
+    "disk_radius": 0.28,
+    "time_stepping": "classical RK4"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution u(T=1)=u(0) (closed circular characteristics, omega=2*pi, T=1)",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19; DOI 10.1017/cbo9780511791253",
+      "quantity": "disk-relative L1 error after one revolution"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution u(T=1)=u(0); exact nodal max = peak = 1.0",
+      "locator": "LeVeque 2002 Ch. 19; smooth_bump definition in tensordg/advection_2d_var.py",
+      "quantity": "peak retention after one revolution (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.02356194490192345,
+      "source": "Closed-form: mass = pi*R^2/3 with R=0.15",
+      "locator": "Closed-form integration of the declared smooth_bump initial condition (this proposal, m35217)",
+      "quantity": "global mass (integral of the initial smooth bump over the domain)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "disk-relative L1 error after one revolution"
+  },
+  "ref_verification": {
+    "date": "2026-12-25",
+    "method": "All three references are self-contained and were re-derived independently before any run: (1) omega=2*pi gives period T=1, so the flow map over [0,1] is the identity and u(T)=u(0) identically -> exact disk-relative L1 error = 0 (LeVeque 2002 Ch.19, DOI 10.1017/cbo9780511791253); (2) the declared profile smooth_bump in tensordg/advection_2d_var.py is peak*(1-(r/R)^2)^2 for r<=R with peak=1.0, so the exact nodal max = 1.0 -> peak retention reference 1.0; (3) closed-form mass int_D (1-(r/R)^2)^2 dA = 2*pi*R^2*int_0^1 (1-u^2)^2 u du = 2*pi*R^2*(1/2-1/6) = pi*R^2/3 = 0.02356194490192345 for R=0.15, reproduced to machine precision by independent Python evaluation.",
+    "corrections": "none (all three design values confirmed as-is)"
+  },
+  "norm_convention": "The rigid-rotation velocity a = omega*(-(y-0.5), x-0.5) is discontinuous across the periodic seam, injecting an O(1) error layer at the domain edges; the gated metric is therefore restricted to the disk |x-(0.5,0.5)| <= 0.28 (declared disk_radius), which contains the bump trajectory annulus r in [0.0, 0.30] except a thin outer sliver. The global norm is reported (never gated) and the disk coverage of the analytic L1 mass is recorded so the masking is auditable.",
+  "zero_ref_convention": "For the quantity with ref=0 (disk-relative L1 error) the ratio |got-ref|/|ref| is undefined; the error quantity itself is bounded by the declared gate: relative_l1_disk <= 0.03. Peak retention (ref=1.0) and global mass (ref=pi*R^2/3) use the plain relative error |got-ref|/|ref| <= 0.03.",
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/case_dg_solid_body_rotation_2d.py --profile smooth_bump --degree 3 --ncells 64 --cfl 0.5",
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/run.py",
+  "compute_estimate": "~6-16 min CPU (single core, 64x64 P3, ~5500 RK4 steps, 65536 DOFs)"
+}

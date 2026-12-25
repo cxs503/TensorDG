@@ -1,0 +1,5 @@
+runs/
+figures/
+ladder/
+*.npz
+*.png
