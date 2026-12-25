@@ -1,0 +1,47 @@
+{
+  "code": "DG-BLASIUS-FLATPLATE-2D",
+  "title": "2D steady Blasius boundary layer over a flat plate (exact similarity solution, wall shear f''(0))",
+  "mission_id": 35118,
+  "round": 1,
+  "physics": "2D steady incompressible laminar boundary layer over a zero-pressure-gradient flat plate; the self-similar Blasius solution gives the exact velocity profile and the wall shear-stress coefficient f''(0).",
+  "params": {
+    "Re": "based on plate length, Re_L = 1e4",
+    "U": 1.0,
+    "L": 1.0,
+    "nu": 1e-4,
+    "mu": 1e-4,
+    "rho": 1.0,
+    "degree": [1, 2, 3],
+    "domain": "x in [0, L], y in [0, 5*delta_99] with delta_99 ~ 4.91*L/sqrt(Re_L) = 0.0491*L, so H = 0.25*L",
+    "inflow": "uniform U (Dirichlet), no-slip isothermal wall",
+    "ncells": [32, 64, 128],
+    "equation": "2D incompressible NS (low-Mach), flat plate, zero pressure gradient",
+    "sound_speed": 60.0,
+    "prandtl": 0.71,
+    "cfl": 0.3,
+    "cfl_viscous": 3.0,
+    "final_time": 1.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.33206,
+      "source": "Blasius, 'Ueber Grenzschicht in der Flussigkeitsbahn', Z. Math. Phys. 46 (1908) 137-152 (exact similarity solution)",
+      "locator": "Blasius 1908, Eq. (29) (f''(0) = 0.33206); standard tabulated value",
+      "quantity": "wall shear-stress coefficient f''(0) (Blasius similarity solution)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.00664,
+      "source": "Blasius 1908 (Cf = 2*f''(0)/sqrt(Re_x) = 0.664/sqrt(Re_x))",
+      "locator": "Blasius 1908; Schlichting, Boundary-Layer Theory (Cf = 0.664/Re_x^0.5)",
+      "quantity": "local skin-friction coefficient Cf(x) = 0.664/sqrt(Re_x) at the plate end (Re_L=1e4)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "relative error of the measured wall shear coefficient vs f''(0)=0.33206"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-BLASIUS-FLATPLATE-2D/run.py",
+  "compute_estimate": "~25 min CPU (single core, 3 degrees x 3 meshes, 2D NS steady)"
+}
