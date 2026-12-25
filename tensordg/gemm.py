@@ -45,6 +45,15 @@ def apply_axis(values: torch.Tensor, operator: torch.Tensor, axis: int, *, backe
         if values.is_complex() or operator.is_complex():
             raise ValueError("custom_ad supports real tensors only")
         result = _FlatAxisAD.apply(moved, operator)
+    elif backend in ("tensorphysics_fp64", "tensorphysics_fp32", "tensorphysics_bf16"):
+        from tensorphysics.mixed_vjp import mixed_mm
+
+        mode = {"tensorphysics_fp64": "float64",
+                "tensorphysics_fp32": "float32",
+                "tensorphysics_bf16": "bfloat16"}[backend]
+        fibers = moved.reshape(-1, operator.shape[1])
+        result = mixed_mm(operator, fibers.T, mode).T.reshape(
+            *moved.shape[:-1], operator.shape[0])
     elif backend == "einsum":
         result = torch.einsum("...i,ki->...k", moved, operator)
     else:
