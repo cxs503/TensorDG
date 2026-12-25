@@ -16,6 +16,7 @@ now be supplied as a callable, which is what makes discontinuous-data
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Callable, Sequence
 
 import numpy as np
@@ -243,3 +244,28 @@ def linf_error(centers: torch.Tensor, coeff: torch.Tensor, final_time: float,
     truth = (_sine(xa - speed * final_time) if exact is None
              else exact(xa - speed * final_time))
     return float(np.max(np.abs(uh - truth.detach().cpu().numpy())))
+
+
+def _copy_modal_state(initial, shape, device, dtype):
+    """Validate and copy a modal-coefficient tensor onto the target device/dtype."""
+    if tuple(initial.shape) != shape:
+        raise ValueError(f"initial modal coefficients must have shape {shape}")
+    if not initial.is_floating_point():
+        raise ValueError("initial modal coefficients must be real floating-point values")
+    coeff = initial.to(device=device, dtype=dtype, copy=True)
+    if not torch.isfinite(coeff).all():
+        raise ValueError("initial modal coefficients must be finite")
+    return coeff
+
+
+def _departure_coordinate(x, final_time, speed, period=1.0):
+    """Periodic characteristic foot in [0, period)."""
+    # Reduce the product of the *represented* scalar inputs before rounding:
+    # even two exactly representable floats can have a product that loses a
+    # fractional turn or overflows. Tensor arithmetic only needs the small shift.
+    box = Fraction.from_float(float(period))
+    shift = (Fraction.from_float(float(speed)) * Fraction.from_float(float(final_time))) % box
+    if 2 * shift > box:
+        shift -= box
+    foot = torch.remainder(x - float(shift), period)
+    return torch.where(foot == period, 0., foot)

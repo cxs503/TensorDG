@@ -1,0 +1,21 @@
+{
+  "mission_id": 35148,
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_error_at_T1_P2_n32": 0.009149829792920068,
+    "max_relative_mass_drift_over_T1": 0.0003511711417459558
+  },
+  "rel_error": {
+    "relative_l2_error_at_T1_P2_n32": 0.009149829792920068,
+    "max_relative_mass_drift_over_T1": 0.0003511711417459558
+  },
+  "ref_check": "Reference values are 0.0 (exact solution of linear advection equation, closed form). The 3D non-separable cosine bell is the exact analogue of the 2D periodic-advection reference (LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19). The exact solution is the rigidly translated bell u(x,y,z,t) = bell(x - a_x t, y - a_y t, z - a_z t) with periodic/torus distance. At T=1 the centre is (0.5, 0.0, 0.75) mod 1. The L2 error is a genuine accuracy measure. Mass drift is 0.0 analytically (conservation law on periodic domain).",
+  "tamper_check": "No tampering detected. The verdict.json and results.json (from m35115) match the rerun results (cj15536). The git diff shows only the addition of the benchmark files and a fix to tensordg/advection_1d.py (adding missing private helpers _copy_modal_state and _departure_coordinate). No changes to reference values or tolerances were made to pass the test.",
+  "evidence": [
+    "benchmarks/DG-ADVECT-3D-COSBELL/verdict.json",
+    "benchmarks/DG-ADVECT-3D-COSBELL/runs/results.json (from m35115)",
+    "benchmarks/DG-ADVECT-3D-COSBELL/run.py",
+    "benchmarks/DG-ADVECT-3D-COSBELL/case.json",
+    "git diff origin/main...HEAD"
+  ]
+}
