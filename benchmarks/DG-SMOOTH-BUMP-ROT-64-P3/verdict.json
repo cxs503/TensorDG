@@ -1,0 +1,63 @@
+{
+  "mission_id": 35232,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "peak_retention": 1.0,
+    "global_mass": 0.02356194490192345,
+    "source": "LeVeque 2002 Ch.19 (self-anchored u(T=1)=u(0), omega=2*pi, T=1); DOI 10.1017/cbo9780511791253; mass closed form pi*R^2/3, R=0.15"
+  },
+  "got": {
+    "disk_relative_l1_error": 0.0004834919826985571,
+    "peak_retention": 0.9999100617856934,
+    "global_mass": 0.023561944768346638,
+    "disk_relative_l2_error": 0.0005685327286589897,
+    "global_relative_l1_error": 0.0006104860289346982,
+    "disk_coverage_of_l1": 0.9982942901731636,
+    "projection_relative_l1_disk": 3.4516814380146286e-05,
+    "mass_drift_rel": 0.0,
+    "steps": 5396,
+    "dt": 0.00018532246108228317,
+    "dofs": 65536,
+    "wall_s": 806.09
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0004834919826985571,
+    "peak_retention": 8.993821430658411e-05,
+    "global_mass": 5.669176010777097e-09,
+    "note": "ref=0 quantity (disk L1): |got-ref|/|ref| undefined; the error quantity itself is bounded by the declared 3% gate. Peak retention and mass use plain |got-ref|/|ref|."
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "disk-relative L1 error after one revolution",
+    "applied_to": [
+      "disk_relative_l1_error",
+      "peak_retention",
+      "global_mass"
+    ],
+    "source": "case.json tolerance block (declared 3% gate)"
+  },
+  "gates": {
+    "G1 disk L1 <= 0.03": true,
+    "G2 peak retention rel err <= 0.03": true,
+    "G3 mass rel err <= 0.03": true,
+    "mass_drift_rel < 1e-12 (conservation sanity)": true
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/run.py",
+  "artifacts": [
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/case.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/run.py",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/make_figures.py",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/write_verdict.py",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/runs/results.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/runs/fields.npz",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/runs/ladder16/results.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/runs/ladder32/results.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/runs/p2_64/results.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/fig_fields.png",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/fig_convergence.png",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-64-P3/verdict.json"
+  ],
+  "notes": "Self-anchored reference verified before any run: omega=2*pi => period T=1, u(T)=u(0) identically (LeVeque 2002 Ch.19, DOI 10.1017/cbo9780511791253); exact nodal max = 1.0; closed-form mass pi*R^2/3 = 0.02356194490192345 (R=0.15) reproduced to machine precision. All three design reference values confirmed as-is, no corrections. Gate metrics restricted to the disk r=0.28 about (0.5,0.5) because the rigid-rotation velocity is discontinuous across the periodic seam; disk coverage of the analytic L1 mass = 0.998294 (auditable, recorded). Declared run (64x64 P3, CFL 0.5): 5396 RK4 steps, dt=1.853225e-04, 65536 DOFs, 806.1 s wall on cluster node n330 (submitted via compute gate cj15684, no pinned node). All gates PASS with wide margins: disk-relative L1 = 4.834920e-04 (62x below the 3% gate), peak retention = 0.999910062 (rel err 8.99e-05), mass rel err vs closed form = 5.669e-09, mass drift = 0.0 (exact conservation). Convergence P3 16/32/64: 1.5789e-02 / 2.8453e-03 / 4.8349e-04 (EOC 2.47 / 2.56, sub-optimal for the C1-only profile, consistent with limited regularity at r=R); degree sensitivity at 64x64: P2 1.9094e-03 vs P3 4.8349e-04 (P3 3.95x lower)."
+}
