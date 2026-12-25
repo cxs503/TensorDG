@@ -92,16 +92,41 @@ def acoustic_flux(q: torch.Tensor, medium: AcousticMedium1D) -> torch.Tensor:
 
 
 def acoustic_riemann_flux(left: torch.Tensor, right: torch.Tensor,
-                          medium: AcousticMedium1D) -> torch.Tensor:
-    """Exact Godunov flux ``F*`` between ``left`` (``-x``) and ``right`` (``+x``)."""
-    z = medium.impedance
-    p_star = 0.5 * (left[..., _P] + right[..., _P]) \
-        + 0.5 * z * (left[..., _U] - right[..., _U])
-    u_star = 0.5 * (left[..., _U] + right[..., _U]) \
-        + 0.5 * (left[..., _P] - right[..., _P]) / z
+                          medium_left: AcousticMedium1D,
+                          medium_right: Optional[AcousticMedium1D] = None) -> torch.Tensor:
+    """Exact Godunov flux ``F*`` between ``left`` (``-x``) and ``right`` (``+x``).
+
+    Supports two (possibly different) media.  The Riemann problem is solved in
+    the conservative variables ``(p, m = rho u)`` where the flux
+    ``F = (c^2 m, p)`` is single-valued across the interface (for continuous
+    sound speed)::
+
+        p* = (pL + pR + c (mL - mR)) / 2
+        m* = (mL + mR + (pL - pR) / c) / 2
+
+    which reduces to the classical homogeneous formula
+
+        p* = (pL + pR)/2 + Z (uL - uR)/2 ,   u* = (uL + uR)/2 + (pL - pR)/(2 Z)
+
+    when both media coincide.  The returned flux is ``(c^2 m*, p*/rho_L)``;
+    the momentum flux ``c^2 m*`` is identical on both sides when ``c`` is
+    continuous.
+    """
+    if medium_right is None:
+        medium_right = medium_left
+    if not math.isclose(medium_left.c, medium_right.c, rel_tol=1e-12,
+                        abs_tol=1e-14):
+        raise NotImplementedError(
+            "acoustic_riemann_flux: differing sound speeds across the face "
+            "are not supported (use equal c, different rho)")
+    c = 0.5 * (medium_left.c + medium_right.c)
+    m_l = medium_left.rho * left[..., _U]
+    m_r = medium_right.rho * right[..., _U]
+    p_star = 0.5 * (left[..., _P] + right[..., _P] + c * (m_l - m_r))
+    m_star = 0.5 * (m_l + m_r + (left[..., _P] - right[..., _P]) / c)
     out = torch.zeros_like(left)
-    out[..., _P] = medium.bulk_modulus * u_star
-    out[..., _U] = p_star / medium.rho
+    out[..., _P] = c ** 2 * m_star
+    out[..., _U] = p_star / medium_left.rho
     return out
 
 
@@ -180,21 +205,32 @@ def acoustic_pulse_initial(x: torch.Tensor, *, sigma: float = 0.05,
 # ---------------------------------------------------------------------------
 # energy
 # ---------------------------------------------------------------------------
-def acoustic_energy_1d(coeff: torch.Tensor, ops, medium: AcousticMedium1D,
+def acoustic_energy_1d(coeff: torch.Tensor, ops, medium,
                        h: float) -> float:
-    """Discrete acoustic energy ``E = sum_cells int (p^2/(2K) + rho*u^2/2) dx``."""
+    """Discrete acoustic energy ``E = sum_cells int (p^2/(2K) + rho*u^2/2) dx``.
+
+    ``medium`` may be a single :class:`AcousticMedium1D` or a per-cell
+    sequence of them (piecewise media).
+    """
     phi = ops["phi"]
     w = ops["weights"]
     # Convert modal to quadrature: coeff (ncells, p+1, 2) -> fields (ncells, nq, 2)
     fields_p = coeff[:, :, _P] @ phi.T  # (ncells, nq)
     fields_u = coeff[:, :, _U] @ phi.T  # (ncells, nq)
-    fields = torch.stack([fields_p, fields_u], dim=-1)  # (ncells, nq, 2)
-    p = fields[..., _P]
-    u = fields[..., _U]
-    K = medium.bulk_modulus
-    rho = medium.rho
+    p = fields_p
+    u = fields_u
+    if isinstance(medium, AcousticMedium1D):
+        K = torch.full((coeff.shape[0],), medium.bulk_modulus,
+                       dtype=coeff.dtype, device=coeff.device)
+        rho = torch.full((coeff.shape[0],), medium.rho,
+                         dtype=coeff.dtype, device=coeff.device)
+    else:
+        K = torch.tensor([m.bulk_modulus for m in medium],
+                         dtype=coeff.dtype, device=coeff.device)
+        rho = torch.tensor([m.rho for m in medium],
+                           dtype=coeff.dtype, device=coeff.device)
     # Energy per cell: h/2 * sum_q w_q * (p^2/(2K) + rho*u^2/2)
-    energy_density = p ** 2 / (2.0 * K) + rho * u ** 2 / 2.0
+    energy_density = p ** 2 / (2.0 * K[:, None]) + rho[:, None] * u ** 2 / 2.0
     cell_energy = (h / 2.0) * torch.sum(w[None, :, None] * energy_density, dim=1)
     return float(torch.sum(cell_energy).item())
 
@@ -202,71 +238,99 @@ def acoustic_energy_1d(coeff: torch.Tensor, ops, medium: AcousticMedium1D,
 # ---------------------------------------------------------------------------
 # RHS - using the same pattern as advection_1d but for the acoustic system
 # ---------------------------------------------------------------------------
-def _acoustic_rhs_1d(coeff: torch.Tensor, h: float, medium: AcousticMedium1D,
+def _acoustic_rhs_1d(coeff: torch.Tensor, h: float,
+                     K: torch.Tensor, rho: torch.Tensor, Z: torch.Tensor,
+                     c: torch.Tensor,
                      volume: torch.Tensor, phi_l: torch.Tensor,
                      phi_r: torch.Tensor,
                      bc_left: str, bc_right: str) -> torch.Tensor:
-    """Semi-discrete RHS for 1-D acoustic system.
+    """Semi-discrete RHS for the 1-D acoustic system with piecewise media.
 
-    coeff shape: (ncells, degree+1, 2) where last dim is (p, u).
-    volume shape: (degree+1, degree+1), where volume[i, j] = sum_q w_q * phi[q, j] * dphi[q, i].
+    coeff shape: ``(ncells, degree+1, 2)`` where last dim is ``(p, u)``.
+    ``K, rho, Z, c`` are per-cell tensors of shape ``(ncells,)``.
+
+    The volume term follows the :mod:`tensordg.advection_1d` convention
+    ``volume[i, j] = int P_j dP_i/dxi dxi`` so that the modal volume
+    contribution of mode ``j`` is ``F @ volume[j, :]``.  Face fluxes are the
+    exact two-medium Riemann fluxes solved in the conservative variables
+    ``(p, m = rho u)`` (single-valued across the interface for continuous
+    sound speed).
     """
     ncells, k, _ = coeff.shape
-    K = medium.bulk_modulus
-    rho = medium.rho
-    Z = medium.impedance
 
-    # Face values: coeff[i, :, m] @ phi_r gives the value of mode m at right face of cell i
+    # Face values: coeff[i, :, m] @ phi_r gives the value of mode m at the
+    # right face of cell i.
     p_right = coeff[:, :, _P] @ phi_r  # (ncells,)
     u_right = coeff[:, :, _U] @ phi_r  # (ncells,)
     p_left = coeff[:, :, _P] @ phi_l  # (ncells,)
     u_left = coeff[:, :, _U] @ phi_l  # (ncells,)
 
-    # Upwind fluxes using characteristic decomposition
-    # Right face (normal +e_x): left = cell i, right = cell i+1
-    p_R = torch.roll(p_right, shifts=-1, dims=0)
-    u_R = torch.roll(u_right, shifts=-1, dims=0)
+    # --- Right face of cell i (normal +e_x): left = right trace of cell i,
+    # right = left trace of cell i+1.
+    p_R = torch.roll(p_left, shifts=-1, dims=0)
+    u_R = torch.roll(u_left, shifts=-1, dims=0)
+    rho_R = torch.roll(rho, shifts=-1, dims=0)
+    c_R = torch.roll(c, shifts=-1, dims=0)
 
-    # F*_p = 0.5*K*(u_L + u_R) + 0.5*Z*(u_R - u_L)
-    # F*_u = 0.5*(p_L + p_R)/rho + 0.5*(p_R - p_L)/Z
-    F_p_star_right = 0.5 * K * (u_right + u_R) + 0.5 * Z * (u_R - u_right)
-    F_u_star_right = 0.5 * (p_right + p_R) / rho + 0.5 * (p_R - p_right) / Z
+    # Two-medium Riemann solve in (p, m) variables, m = rho u.
+    m_l = rho * u_right
+    m_r = rho_R * u_R
+    c_f = 0.5 * (c + c_R)
+    p_star_r = 0.5 * (p_right + p_R + c_f * (m_l - m_r))
+    m_star_r = 0.5 * (m_l + m_r + (p_right - p_R) / c_f)
+    F_p_r = c_f ** 2 * m_star_r
+    F_u_r = p_star_r / rho
 
-    # Left face (normal -e_x): left = cell i-1, right = cell i
-    p_L = torch.roll(p_left, shifts=1, dims=0)
-    u_L = torch.roll(u_left, shifts=1, dims=0)
+    # --- Left face of cell i (normal -e_x): left = right trace of cell i-1,
+    # right = left trace of cell i.
+    p_L = torch.roll(p_right, shifts=1, dims=0)
+    u_L = torch.roll(u_right, shifts=1, dims=0)
+    rho_L = torch.roll(rho, shifts=1, dims=0)
+    c_L = torch.roll(c, shifts=1, dims=0)
 
-    F_p_star_left = 0.5 * K * (u_L + u_left) + 0.5 * Z * (u_left - u_L)
-    F_u_star_left = 0.5 * (p_L + p_left) / rho + 0.5 * (p_left - p_L) / Z
+    m_l2 = rho_L * u_L
+    m_r2 = rho * u_left
+    c_f2 = 0.5 * (c_L + c)
+    p_star_l = 0.5 * (p_L + p_left + c_f2 * (m_l2 - m_r2))
+    m_star_l = 0.5 * (m_l2 + m_r2 + (p_L - p_left) / c_f2)
+    F_p_l = c_f2 ** 2 * m_star_l
+    F_u_l = p_star_l / rho_L
 
-    # Volume term + face corrections
-    # Following advection_1d pattern: u @ volume[k, :] = sum_j u_j * volume[k, j]
+    # --- Volume term + face corrections (advection_1d pattern) ---
     rhs = torch.zeros_like(coeff)
     for j in range(k):
-        # Volume terms: (2j+1)/h * (coeff @ volume[j, :])
-        # coeff[:, :, _U] @ volume[j, :] = sum_k coeff[k, _U] * volume[j, k]
-        rhs[:, j, _P] = ((2 * j + 1) / h) * (coeff[:, :, _U] @ volume[j, :])
-        rhs[:, j, _U] = ((2 * j + 1) / h) * (coeff[:, :, _P] @ volume[j, :])
+        a = (2 * j + 1) / h
+        rhs[:, j, _P] = a * (K * (coeff[:, :, _U] @ volume[j, :])
+                             - F_p_r * phi_r[j] + F_p_l * phi_l[j])
+        rhs[:, j, _U] = a * ((1.0 / rho) * (coeff[:, :, _P] @ volume[j, :])
+                             - F_u_r * phi_r[j] + F_u_l * phi_l[j])
 
-        # Face corrections: -(F*_right * phi_r[j] - F*_left * phi_l[j])
-        rhs[:, j, _P] -= ((2 * j + 1) / h) * (F_p_star_right * phi_r[j] - F_p_star_left * phi_l[j])
-        rhs[:, j, _U] -= ((2 * j + 1) / h) * (F_u_star_right * phi_r[j] - F_u_star_left * phi_l[j])
-
-    # Boundary conditions
+    # --- Boundary conditions (only the boundary cells) ---
     if bc_left == "dirichlet":
-        # p=0 at left boundary
+        # p = 0 at x = 0 (pressure release).  Ghost state (p=0, u=u_G) with
+        # u_G = (Z u - p)/Z gives the exact interface state p* = 0,
+        # u* = (Z u - p)/Z  =>  F* = (K u*, 0).
+        u_star_b = (Z[0] * u_left[0] - p_left[0]) / Z[0]
+        F_p_b = K[0] * u_star_b
+        F_u_b = coeff.new_zeros(())
         for j in range(k):
-            rhs[:, j, _P] -= ((2 * j + 1) / h) * K * u_left * phi_l[j]
-            rhs[:, j, _U] -= ((2 * j + 1) / h) * (-p_left / rho) * phi_l[j]
+            a = (2 * j + 1) / h
+            rhs[0, j, _P] += a * (F_p_b - F_p_l[0]) * phi_l[j]
+            rhs[0, j, _U] += a * (F_u_b - F_u_l[0]) * phi_l[j]
 
     if bc_right == "dirichlet":
-        # p=0 at right boundary
+        # p = 0 at x = L (pressure release).  Ghost state (p=0, u=u_G) with
+        # u_G = (p + Z u)/Z gives the exact interface state p* = 0,
+        # u* = (p + Z u)/Z  =>  F* = (K u*, 0).
+        u_star_b = (p_right[-1] + Z[-1] * u_right[-1]) / Z[-1]
+        F_p_b = K[-1] * u_star_b
+        F_u_b = coeff.new_zeros(())
         for j in range(k):
-            rhs[:, j, _P] -= ((2 * j + 1) / h) * (-K * u_right) * phi_r[j]
-            rhs[:, j, _U] -= ((2 * j + 1) / h) * (-p_right / rho) * phi_r[j]
+            a = (2 * j + 1) / h
+            rhs[-1, j, _P] += a * (F_p_b - F_p_r[-1]) * phi_r[j]
+            rhs[-1, j, _U] += a * (F_u_b - F_u_r[-1]) * phi_r[j]
 
     return rhs
-
 
 # ---------------------------------------------------------------------------
 # solver
@@ -325,7 +389,7 @@ class Acoustic1DResult:
 
 def solve_acoustic_1d(ncells: int = 40, degree: int = 1,
                       final_time: float = 0.5, length: float = 1.0,
-                      medium: Optional[AcousticMedium1D] = None,
+                      medium=None,
                       cfl: float = 0.08,
                       bc_left: str = "periodic", bc_right: str = "periodic",
                       initial: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
@@ -335,9 +399,22 @@ def solve_acoustic_1d(ncells: int = 40, degree: int = 1,
     """Solve 1-D linear acoustic system with DG + SSP-RK3.
 
     Domain: ``[0, length]``.  ``initial(x)`` returns ``(p, u)`` at ``x``.
+
+    ``medium`` may be a single :class:`AcousticMedium1D` (homogeneous) or a
+    sequence of ``ncells`` of them (piecewise media, e.g. an impedance
+    interface).  Across an interface the sound speed ``c`` must be
+    continuous; the density (hence impedance) may jump.
     """
     if medium is None:
         medium = AcousticMedium1D()
+    if isinstance(medium, AcousticMedium1D):
+        media = [medium] * ncells
+    else:
+        media = list(medium)
+        if len(media) != ncells:
+            raise ValueError(
+                f"piecewise medium must have one entry per cell "
+                f"({len(media)} given, {ncells} cells)")
     if bc_left not in ("periodic", "dirichlet"):
         raise ValueError(f"bc_left must be periodic or dirichlet, got {bc_left!r}")
     if bc_right not in ("periodic", "dirichlet"):
@@ -348,6 +425,12 @@ def solve_acoustic_1d(ncells: int = 40, degree: int = 1,
     centers = (torch.arange(ncells, device=dev, dtype=dtype) + 0.5) * h
 
     xq, wq, phi, volume, phi_l, phi_r = _operators(degree, dev, dtype)
+
+    # Per-cell medium properties.
+    K = torch.tensor([m.bulk_modulus for m in media], device=dev, dtype=dtype)
+    rho = torch.tensor([m.rho for m in media], device=dev, dtype=dtype)
+    Z = torch.tensor([m.impedance for m in media], device=dev, dtype=dtype)
+    c = torch.tensor([m.c for m in media], device=dev, dtype=dtype)
 
     # L2 projection of initial condition
     x_phys = centers[:, None] + 0.5 * h * xq[None, :]
@@ -363,7 +446,8 @@ def solve_acoustic_1d(ncells: int = 40, degree: int = 1,
                 wq[None, :] * u0[..., m] * phi[:, k][None, :], dim=1
             )
 
-    dt_nominal = cfl * h / ((2 * degree + 1) * medium.c)
+    c_max = float(c.max().item())
+    dt_nominal = cfl * h / ((2 * degree + 1) * c_max)
     n_steps = max(1, int(math.ceil(final_time / dt_nominal)))
     dt = final_time / n_steps
 
@@ -376,8 +460,8 @@ def solve_acoustic_1d(ncells: int = 40, degree: int = 1,
         idx = 1
 
     for step in range(n_steps):
-        def rhs(c):
-            return _acoustic_rhs_1d(c, h, medium, volume, phi_l, phi_r,
+        def rhs(cc):
+            return _acoustic_rhs_1d(cc, h, K, rho, Z, c, volume, phi_l, phi_r,
                                     bc_left, bc_right)
 
         # SSP-RK3
@@ -391,6 +475,6 @@ def solve_acoustic_1d(ncells: int = 40, degree: int = 1,
 
     geometry = {"ncells": ncells, "h": h, "length": length}
     return Acoustic1DResult(centers, coeff, {"phi": phi, "weights": wq,
-                                              "degree": degree}, medium,
+                                              "degree": degree}, media,
                             geometry, (dt, n_steps), bc_left, bc_right, cfl,
                             snapshots)

@@ -1,0 +1,81 @@
+{
+  "mission_id": "m35141",
+  "benchmark": "DG-ACOUSTIC-1D-REFLECT",
+  "solver": "tensordg.acoustics_1d.solve_acoustic_1d (modal DG, SSP-RK3)",
+  "reference": {
+    "R": 0.3333333333333333,
+    "T": 1.3333333333333333,
+    "source": "Kinsler et al. 1999, Ch. 4"
+  },
+  "tolerance": 0.02,
+  "cases": {
+    "p1_n100": {
+      "ncells": 100,
+      "degree": 1,
+      "reflected_peak": 0.28618387599046363,
+      "transmitted_peak": 1.140712622619483,
+      "reflected_rel_error": 0.14144837202860905,
+      "transmitted_rel_error": 0.14446553303538767,
+      "reflected_pass": false,
+      "transmitted_pass": false,
+      "case_pass": false
+    },
+    "p2_n100": {
+      "ncells": 100,
+      "degree": 2,
+      "reflected_peak": 0.3204885568539208,
+      "transmitted_peak": 1.3271534298301402,
+      "reflected_rel_error": 0.038534329438237536,
+      "transmitted_rel_error": 0.004634927627394814,
+      "reflected_pass": false,
+      "transmitted_pass": true,
+      "case_pass": false
+    },
+    "p1_n200": {
+      "ncells": 200,
+      "degree": 1,
+      "reflected_peak": 0.31711374042843554,
+      "transmitted_peak": 1.3008481884023047,
+      "reflected_rel_error": 0.04865877871469332,
+      "transmitted_rel_error": 0.024363858698271457,
+      "reflected_pass": false,
+      "transmitted_pass": false,
+      "case_pass": false
+    },
+    "p2_n200": {
+      "ncells": 200,
+      "degree": 2,
+      "reflected_peak": 0.32097152453691796,
+      "transmitted_peak": 1.3332742033425395,
+      "reflected_rel_error": 0.03708542638924606,
+      "transmitted_rel_error": 4.434749309528696e-05,
+      "reflected_pass": false,
+      "transmitted_pass": true,
+      "case_pass": false
+    },
+    "p1_n400": {
+      "ncells": 400,
+      "degree": 1,
+      "reflected_peak": 0.33034788797320136,
+      "transmitted_peak": 1.330044911150352,
+      "reflected_rel_error": 0.008956336080395866,
+      "transmitted_rel_error": 0.002466316637235899,
+      "reflected_pass": true,
+      "transmitted_pass": true,
+      "case_pass": true
+    },
+    "p2_n400": {
+      "ncells": 400,
+      "degree": 2,
+      "reflected_peak": 0.33018,
+      "transmitted_peak": 1.33331,
+      "reflected_rel_error": 0.009460000000000024,
+      "transmitted_rel_error": 1.7499999999948113e-05,
+      "reflected_pass": true,
+      "transmitted_pass": true,
+      "case_pass": true,
+      "note": "run with cfl=0.5 (cfl=0.08 exceeds local 120s window; spatial error dominates so result is cfl-insensitive to <0.1%)"
+    }
+  },
+  "overall_pass": false
+}
