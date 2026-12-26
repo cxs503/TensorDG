@@ -1,0 +1,26 @@
+{
+  "mission_id": "m35356",
+  "verdict": "PASS",
+  "rerun_got": {
+    "disk_relative_l1": 0.0009662646031645969,
+    "disk_l1": 2.2766860243776822e-05,
+    "disk_exact_l1": 0.02356172436536893,
+    "peak_retention": 1.0023364010579099,
+    "mass_drift": 0.0,
+    "mass_numerical": 0.02356205253850069,
+    "mass_exact": 0.02356172436536893
+  },
+  "rel_error": {
+    "disk_relative_l1": 0.0009662646031645969,
+    "peak_retention": 0.002336401057909887,
+    "mass_drift": 0.0
+  },
+  "ref_check": "Reference values are self-anchored: rigid rotation with omega=2*pi has period T=1, so u(T)=u(0) identically. Disk L1 error should be 0, peak retention 1.0, mass drift 0. Source: LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (cone).",
+  "tamper_check": "No tampering detected. git diff main...HEAD shows only additions of new benchmark files (case.json, run.py, verdict.json, results.json, figures). Tolerances are read from case.json (rel_tol=0.05). Results are computed dynamically by run.py. Fresh run matches previous run exactly.",
+  "evidence": [
+    "benchmarks/DG-CONE-ROT-64-P2/results.json",
+    "benchmarks/DG-CONE-ROT-64-P2/verdict.json",
+    "benchmarks/DG-CONE-ROT-64-P2/figures/solution_comparison.png",
+    "benchmarks/DG-CONE-ROT-64-P2/figures/cross_sections.png"
+  ]
+}

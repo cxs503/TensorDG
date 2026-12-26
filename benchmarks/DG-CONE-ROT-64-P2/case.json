@@ -1,0 +1,42 @@
+{
+  "code": "DG-CONE-ROT-64-P2",
+  "title": "2D cone profile rigid-body rotation (LeVeque Ch.19 cone, 64x64, P2, CFL 0.5, one revolution)",
+  "physics": "Inviscid passive scalar (LeVeque Ch.19 cone: linear ramp from 0 at r=0.15 to peak 1.0 at center, C0 continuous) advected by rigid rotation (omega=2*pi) on the periodic unit square; after one revolution (T=1) the cone returns to its initial position (self-anchored).",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 64,
+    "profile": "cone (LeVeque Ch.19, C0, linear ramp), center (0.5, 0.5), R=0.15, peak=1.0",
+    "final_time": 1.0,
+    "disk_radius": 0.45,
+    "time_stepping": "classical RK4, dt from CFL"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution: rigid rotation with omega=2*pi has period T=1, so u(T)=u(0) identically",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (cone), DOI 10.1017/cbo9780511791253",
+      "quantity": "disk-relative L1 error after one revolution (disk |x-(0.5,0.5)|<=0.45)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution u(T)=u(0)",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "peak retention after one revolution (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law: divergence-form advection on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "global mass drift over one revolution"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution"
+  }
+}
