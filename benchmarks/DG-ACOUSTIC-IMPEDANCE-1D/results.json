@@ -1,0 +1,71 @@
+{
+  "mission_id": "m35469",
+  "benchmark": "DG-ACOUSTIC-IMPEDANCE-1D",
+  "solver": "tensordg.acoustics_1d.solve_acoustic_1d (modal DG, SSP-RK3, exact two-medium Riemann flux)",
+  "reference": {
+    "R": 0.3333333333333333,
+    "T": 1.3333333333333333,
+    "p_ratio_interface": 1.3333333333333333,
+    "R_as_specified": -0.3333333333333333,
+    "source": "Kinsler et al. (2000) Fundamentals of Acoustics, 2nd ed., Sec. 2.4; R=(Z2-Z1)/(Z2+Z1), T=2*Z2/(Z1+Z2)"
+  },
+  "tolerance": 0.05,
+  "primary": {
+    "ncells": 80,
+    "degree": 2,
+    "wall_s": 1.4939253330230713,
+    "incident_amp": 1.0439701655874432,
+    "reflected_amp": 0.3391421126334638,
+    "transmitted_amp": 1.361816599413657,
+    "spurious_leftgoing_amp_right": 0.0005020910367929884,
+    "R": 0.32485805036643756,
+    "T": 1.361816599413657,
+    "p_ratio_interface": 1.304459307654028,
+    "R_rel_error": 0.025425848900687276,
+    "T_rel_error": 0.021362449560242858,
+    "p_ratio_rel_error": 0.021655519259478895,
+    "R_pass": true,
+    "T_pass": true,
+    "p_ratio_pass": true,
+    "case_pass": true
+  },
+  "convergence": [
+    {
+      "ncells": 80,
+      "degree": 2,
+      "R": 0.32485805036643756,
+      "T": 1.361816599413657,
+      "R_rel_error": 0.025425848900687276,
+      "T_rel_error": 0.021362449560242858,
+      "wall_s": 1.4831838607788086
+    },
+    {
+      "ncells": 160,
+      "degree": 2,
+      "R": 0.32425126342540245,
+      "T": 1.3765634810177778,
+      "R_rel_error": 0.027246209723792603,
+      "T_rel_error": 0.032422610763333415,
+      "wall_s": 3.1029229164123535
+    },
+    {
+      "ncells": 320,
+      "degree": 2,
+      "R": 0.3248737355301448,
+      "T": 1.3778150821050545,
+      "R_rel_error": 0.025378793409565503,
+      "T_rel_error": 0.033361311578790964,
+      "wall_s": 6.358780384063721
+    },
+    {
+      "ncells": 80,
+      "degree": 3,
+      "R": 0.3348180769194085,
+      "T": 1.3288388739688268,
+      "R_rel_error": 0.004454230758225597,
+      "T_rel_error": 0.0033708445233798234,
+      "wall_s": 2.5508201122283936
+    }
+  ],
+  "overall_pass": true
+}

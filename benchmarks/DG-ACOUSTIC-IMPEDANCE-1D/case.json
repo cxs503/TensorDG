@@ -1,0 +1,52 @@
+{
+  "code": "DG-ACOUSTIC-IMPEDANCE-1D",
+  "title": "1D acoustic impedance interface: exact reflection/transmission coefficients",
+  "physics": "1-D linear acoustics with a discontinuous impedance interface at x=0.5. A right-going plane wave from the left encounters the interface and partially reflects and transmits. The exact reflection and transmission coefficients are R=(Z2-Z1)/(Z2+Z1) and T=2*Z2/(Z1+Z2) where Z=rho*c is the acoustic impedance.",
+  "params": {
+    "cfl": 0.5,
+    "Z_left": 1.0,
+    "c_left": 1.0,
+    "degree": 2,
+    "domain": "[0, 1]",
+    "ncells": 80,
+    "Z_right": 2.0,
+    "c_right": 1.0,
+    "rho_left": 1.0,
+    "amplitude": 1.0,
+    "interface": 0.5,
+    "rho_right": 2.0,
+    "final_time": 0.25,
+    "wave_number": 6.283185307179586,
+    "initial_condition": "right-going plane wave p=A*cos(k*(x-ct)), u=(A/Z)*cos(k*(x-ct)) on left side, zero on right"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.3333333333333333,
+      "value_as_specified": -0.3333333333333333,
+      "source": "Exact acoustic impedance formula R=(Z2-Z1)/(Z2+Z1) for normal incidence. NOTE: the design spec listed -1/3, which is a sign error; the stated formula itself and the in-repo sibling benchmark DG-ACOUSTIC-1D-REFLECT (same Z2/Z1=2) both give +1/3.",
+      "locator": "Kinsler et al. (2000) Fundamentals of Acoustics, 2nd ed., Wiley, Sec. 2.4; Morse & Ingard (1968) Theoretical Acoustics, McGraw-Hill, Sec. 3.4; in-repo benchmarks/DG-ACOUSTIC-1D-REFLECT/case.json",
+      "quantity": "reflection coefficient R"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.3333333333333333,
+      "source": "Exact acoustic impedance formula T=2*Z2/(Z1+Z2) for normal incidence",
+      "locator": "Kinsler et al. (2000) Fundamentals of Acoustics, 2nd ed., Wiley, Sec. 2.4",
+      "quantity": "transmission coefficient T"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.3333333333333333,
+      "source": "Continuity of pressure and normal velocity at the interface",
+      "locator": "Kinsler et al. (2000) Sec. 2.4; exact from R and T",
+      "quantity": "pressure jump ratio at interface p_right/p_left"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative error of reflection coefficient R"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ACOUSTIC-IMPEDANCE-1D/run.py",
+  "compute_estimate": "~5 min CPU (80 cells P2, 1 interface)"
+}
