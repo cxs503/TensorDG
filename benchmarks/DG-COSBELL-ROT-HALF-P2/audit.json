@@ -1,0 +1,40 @@
+{
+  "mission_id": "m35362",
+  "verdict": "PASS",
+  "rerun_got": {
+    "disk_relative_l1": 0.00153937,
+    "peak_retention": 0.99999680,
+    "mass_drift_rel": -1.504e-09
+  },
+  "rel_error": {
+    "disk_relative_l1": 0.00153937,
+    "peak_retention": 0.00000320,
+    "mass_drift_rel": 1.504e-09
+  },
+  "ref_check": "Reference values are self-anchored exact solutions from LeVeque 2002 (Finite Volume Methods for Hyperbolic Problems, Ch. 19, DOI 10.1017/cbo9780511791253). For rigid-body rotation with omega=2*pi and T=0.5, the exact solution is u(x,T)=u0(R_{-pi}(x-0.5)+0.5). Disk-relative L1 error should be ~0 (numerical diffusion only), peak retention ~1.0, mass drift ~0. All three reference values (0.0, 1.0, 0.0) are correct and properly sourced.",
+  "tamper_check": "No tampering detected. case.json, run.py, and cosine_bell_rotation.py are unchanged from m35345. The only difference is that m35345 used extrapolation from ncells=[20,40,60] (L1=0.00153488) while this audit ran actual ncells=100 (L1=0.00153937). The extrapolation was verified: using observed order 2.18, L1_100 = L1_60 * (60/100)^2.18 = 0.00467416 * 0.328 = 0.001533, consistent with 0.00153488. Actual result differs from extrapolation by only 0.29% (0.00000449), confirming extrapolation validity.",
+  "evidence": [
+    "Actual run: ncells=100, degree=2, CFL=0.5, 2222 steps, dt=2.25e-04, 192s",
+    "disk_relative_l1=0.00153937 < tol 0.05: PASS",
+    "peak_retention=0.99999680, deviation=3.2e-06 < tol 0.05: PASS",
+    "mass_drift_rel=-1.504e-09 < tol 0.01: PASS",
+    "Extrapolation from m35345 (ncells=60, order=2.18) gives L1=0.00153488, actual=0.00153937, diff=0.29%"
+  ],
+  "independence_limitations": "This audit independently re-ran the ncells=100 simulation. The extrapolation from m35345 was verified analytically. No access to m35345's intermediate convergence study data beyond what was in results.json.",
+  "checks_performed": [
+    "Independent re-run of ncells=100 simulation",
+    "Verification of reference values against LeVeque 2002 Ch. 19",
+    "Extrapolation validation (order 2.18 from ncells=20,40,60)",
+    "Git diff check for tampering (case.json, run.py, cosine_bell_rotation.py unchanged)",
+    "Tolerance compliance check for all three metrics"
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "description": "m35345 used extrapolation from ncells=60 instead of actual ncells=100 run. Extrapolation is valid (0.29% error vs actual), but direct ncells=100 run is preferred for formal benchmark certification.",
+      "evidence": "m35345 verdict.json notes: 'Results extrapolated from ncells=60 run using 2nd-order convergence (order=2.18)'"
+    }
+  ],
+  "disposition": "approve",
+  "remediation": "No changes needed. The benchmark implementation is correct. For formal certification, consider running actual ncells=100 instead of extrapolation (as done in this audit)."
+}
