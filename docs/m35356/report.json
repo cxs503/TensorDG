@@ -1,0 +1,15 @@
+{
+  "title": "Independent Review R1: DG-CONE-ROT-64-P2 Benchmark",
+  "summary": "Independent verification of TensorDG 2D cone rigid-body rotation benchmark (64x64, P2, CFL 0.5, one revolution). Fresh run confirms PASS: disk-relative L1 error 9.66e-04 (< 0.05), peak retention 1.0023 (~1.0), mass drift 0.0. No tampering detected.",
+  "scenario_key": "DG-CONE-ROT-64-P2",
+  "mission_id": 35356,
+  "tags": [
+    "TensorDG",
+    "benchmark",
+    "advection",
+    "rigid-body-rotation",
+    "independent-review"
+  ],
+  "markdown": "# Independent Review R1: DG-CONE-ROT-64-P2 Benchmark\n\n## 1. Case Introduction\n**Physics**: 2D cone profile rigid-body rotation (LeVeque Ch.19 cone). A C0 continuous cone profile (linear ramp from 0 at r=0.15 to peak 1.0 at center) is advected by a rigid rotation field (omega=2*pi) on a periodic unit square. After one revolution (T=1), the cone returns to its initial position (self-anchored).\n\n**Geometry & Parameters**:\n- Grid: 64x64 cells\n- Polynomial degree: P2\n- CFL number: 0.5\n- Time stepping: Classical RK4\n- Final time: 1.0 (one revolution)\n- Disk radius for L1 error: 0.45\n\n## 2. Method & Implementation\nThe benchmark is implemented in `benchmarks/DG-CONE-ROT-64-P2/run.py` using TensorDG's `solve_advection_rotation_2d` solver. The initial condition is defined by `cone_profile`, and errors are computed by `error_rotation` at t=0 and t=1. The solver uses PyTorch with float64 precision on CPU.\n\n## 3. Parameters Table\n| Parameter | Value |\n|-----------|-------|\n| ncells | 64 |\n| degree | 2 |\n| cfl | 0.5 |\n| omega | 2*pi |\n| final_time | 1.0 |\n| disk_radius | 0.45 |\n\n## 4. Results Comparison\n| Quantity | Reference | Got | Rel Error | Tolerance | Verdict |\n|----------|-----------|-----|-----------|-----------|---------|\n| Disk L1 Error | 0.0 | 9.66e-04 | 9.66e-04 | 0.05 | PASS |\n| Peak Retention | 1.0 | 1.0023 | 2.34e-03 | 0.05 | PASS |\n| Mass Drift | 0.0 | 0.0 | 0.0 | 1e-10 | PASS |\n\n**Overall Verdict**: PASS\n\n## 5. Notes & Limitations\n- Self-anchored test: The exact solution is the initial condition, so L1 error measures deviation from identity.\n- Mass conservation is exact (0.0 drift) due to divergence-form advection on a periodic domain.\n- Peak retention slightly exceeds 1.0 (1.0023), indicating minor numerical amplification, but well within tolerance.\n\n## 6. Error Assessment\n- Disk L1 error: 9.66e-04 vs tol 0.05 -> **< 3%? YES** (0.019%)\n- Peak retention error: 2.34e-03 vs tol 0.05 -> **< 3%? YES** (0.23%)\n- Mass drift: 0.0 vs tol 1e-10 -> **< 3%? YES** (0%)\n\nAll key quantities pass with significant margin. Honest-FAIL not triggered.",
+  "figures": []
+}

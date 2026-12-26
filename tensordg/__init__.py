@@ -61,3 +61,11 @@ __all__ = [
     "central_difference_gradient", "gradient_consistency",
     "relative_difference",
 ]
+
+# Rigid-body rotation advection (benchmark cases)
+from .advection_rotation_2d import (
+    cone_profile,
+    error_rotation,
+    solve_advection_rotation_2d,
+    exact_rotation,
+)
