@@ -1,0 +1,52 @@
+{
+  "mission_id": 35286,
+  "round": 2,
+  "role": "independent re-review (R1) of m35229 PASS report; previous report not trusted a priori",
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj15721 (cluster n330, 30.5 min, rc=0)",
+    "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/run.py",
+    "config_changed": false,
+    "bitwise_identical_to_m35229": {
+      "steps": [6022, 6022],
+      "dt": [0.00016605778811026238, 0.00016605778811026238],
+      "mass_initial": [0.023561944765360315, 0.023561944765360315],
+      "peak_final_nodal": [0.9999962261528624, 0.9999962261528624],
+      "l1_relative": [0.0006332545887287534, 0.0006332545887287534],
+      "l2_relative": [0.0007665519033326623, 0.0007665519033326623],
+      "mass_drift_rel": [4.4174370831913273e-16, 4.4174370831913273e-16]
+    }
+  },
+  "rerun_got": {
+    "disk_relative_l1_error": 0.0006332545887287534,
+    "peak_retention_nodal_over_exact": 0.9999962261528624,
+    "peak_retention_nodal_over_projected": 1.0000052263288135,
+    "global_mass_initial": 0.023561944765360315
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0006332545887287534,
+    "peak_retention_nodal_over_exact": 3.77384713756701e-06,
+    "global_mass_initial": 5.795919495106497e-09,
+    "all_le_rel_tol_0.05": true
+  },
+  "independent_field_level_l1": {
+    "method": "nodal trapezoid quadrature over disk r<=0.28 about (0.5,0.5), computed from rerun field_initial.npz / field_final.npz (raw nodal data, 301x301 grid)",
+    "l1_relative": 0.0006288444,
+    "solver_gauss_l1_relative": 0.0006332545887287534,
+    "rel_diff": 0.006964,
+    "note": "0.7% agreement between independent nodal quadrature and solver Gauss quadrature confirms the headline metric"
+  },
+  "ref_check": "PASS. (1) global_mass ref pi*R^2/3 (R=0.15) = 0.02356194490192345: independently reproduced by 1D trapezoid quadrature (200001 pts, rel 1.25e-11) and 2D grid quadrature (4001x4001, rel 1.23e-13); matches case.json ref exactly. (2) disk-relative L1 ref = 0.0: self-anchored identity u(T=1)=u(0) for rigid rotation omega=2*pi (period T=1); verified rotation-by-2pi is the identity map (|cos(2pi)-1|=0, |sin(2pi)|=2.4e-16); standard solid-body rotation benchmark per LeVeque 2002 Ch.19 (DOI 10.1017/cbo9780511791253) as cited in case.json. (3) peak retention ref = 1.0: exact max of smooth_bump is peak=1.0 at r=0; source definition verified in tensordg/advection_2d_var.py (peak*(1-(r/R)^2)^2 for r<=R, center (0.5,0.35), R=0.15) matching case.json declared profile.",
+  "tamper_check": "PASS. git diff origin/main...HEAD (after fetch) shows ONLY 7 new files under benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/ (726 insertions, 0 deletions): case.json, run.py, gen_figures.py, gen_report.py, results.json, verdict.json, .gitignore. No changes to tensordg/ solver source, no ref value edits, no tolerance relaxation (rel_tol=0.05 unchanged), no hardcoded got values (run.py computes all metrics from solver output). Rerun on cluster reproduced m35229 numbers bit-for-bit, ruling out post-hoc editing of results.json.",
+  "evidence": [
+    "cluster job cj15721 (n330, rc=0, 30.5 min) rerun of unmodified repro_cmd",
+    "rerun results.json bit-for-bit identical to m35229 results.json on all 7 key metrics",
+    "independent mass quadrature: 1D trapezoid rel 1.25e-11, 2D grid rel 1.23e-13 vs closed form pi*R^2/3",
+    "independent field-level L1 from raw npz: 6.288e-4 vs solver 6.333e-4 (0.7% rel diff)",
+    "git diff origin/main...HEAD: benchmark-dir-only additions, zero source/ref/tolerance changes",
+    "smooth_bump and solid_body_rotation source definitions verified against case.json declared profile"
+  ],
+  "not_run": [
+    "knowledge_base / negative_knowledge_ledger / oss_solutions queries (keywords=TensorDG): blocked by local security policy (legacy_ban) on both attempts; recorded as ecosystem friction, not a case defect"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "case": "DG-SMOOTH-BUMP-ROT-100-P2",
+  "params": {
+    "degree": 2,
+    "ncells": 100,
+    "cfl": 0.5,
+    "final_time": 1.0,
+    "bump_center": [
+      0.5,
+      0.35
+    ],
+    "bump_radius": 0.15,
+    "disk_center": [
+      0.5,
+      0.5
+    ],
+    "disk_radius": 0.28
+  },
+  "steps": 6022,
+  "dt": 0.00016605778811026238,
+  "dofs": 90000,
+  "mass_initial": 0.023561944765360315,
+  "mass_final": 0.023561944765360304,
+  "mass_drift_rel": 4.4174370831913273e-16,
+  "peak_initial_avg": 0.9940863648834021,
+  "peak_initial_nodal": 0.9999909998710865,
+  "peak_final_avg": 0.9940864566360703,
+  "peak_final_nodal": 0.9999962261528624,
+  "l1_absolute": 1.489509075738662e-05,
+  "l1_reference": 0.02352148886483118,
+  "l1_relative": 0.0006332545887287534,
+  "l1_coverage": 0.9982829902563718,
+  "l2_absolute": 9.11389422803078e-05,
+  "l2_reference": 0.11889467873482797,
+  "l2_relative": 0.0007665519033326623,
+  "got": {
+    "disk_relative_l1_error": 0.0006332545887287534,
+    "peak_retention_nodal_over_exact": 0.9999962261528624,
+    "peak_retention_nodal_over_projected": 1.0000052263288135,
+    "global_mass_initial": 0.023561944765360315
+  },
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "peak_retention_nodal_over_exact": 1.0,
+    "global_mass_initial": 0.02356194490192345
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0006332545887287534,
+    "peak_retention_nodal_over_exact": 3.77384713756701e-06,
+    "global_mass_initial": 5.795919495106497e-09
+  },
+  "checks": {
+    "disk_relative_l1_error": true,
+    "peak_retention_nodal_over_exact": true,
+    "global_mass_initial": true
+  },
+  "verdict": "PASS"
+}

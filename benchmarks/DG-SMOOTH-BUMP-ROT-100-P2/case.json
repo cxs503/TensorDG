@@ -1,0 +1,48 @@
+{
+  "code": "DG-SMOOTH-BUMP-ROT-100-P2",
+  "title": "2D C1 compact smooth-bump rigid-body rotation transport (one full revolution, 100x100 P2 CFL 0.5)",
+  "physics": "Passive scalar advection u_t + div(a u)=0 by rigid rotation a=omega*(-(y-0.5),(x-0.5)) with omega=2*pi (period T=1) of a C1 compactly-supported smooth bump on the periodic unit square; every characteristic is a closed circle so u(T=1)=u(0) exactly (self-anchored reference).",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 100,
+    "solver": "tensordg.advection_2d_var.DGAdvection2D (modal tensor-product Legendre DG, upwind flux, periodic)",
+    "profile": "smooth_bump (C1 compact): u=(1-(r/R)^2)^2 for r<=R else 0, peak=1.0",
+    "final_time": 1.0,
+    "bump_center": [0.5, 0.35],
+    "bump_radius": 0.15,
+    "disk_center": [0.5, 0.5],
+    "disk_radius": 0.28,
+    "time_stepping": "classical RK4"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution: rigid rotation with omega=2*pi has period T=1, so u(T=1)=u(0) identically (closed circular characteristics)",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (solid-body rotation benchmark); DOI 10.1017/cbo9780511791253",
+      "quantity": "disk-relative L1 error after one revolution"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution u(T=1)=u(0); exact nodal max of the smooth bump is peak=1.0 at the bump centre",
+      "locator": "LeVeque 2002 Ch. 19; smooth_bump definition in tensordg/advection_2d_var.py",
+      "quantity": "peak retention after one revolution (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.02356194490192345,
+      "source": "Closed-form: mass = 2*pi*int_0^R (1-(r/R)^2)^2 r dr = pi*R^2/3 with R=0.15; cross-checked by independent numeric trapezoid quadrature (200001 pts) to rel 1e-11",
+      "locator": "Closed-form integration of the declared smooth_bump initial condition (this proposal, m35217)",
+      "quantity": "global mass (integral of the initial smooth bump over the domain)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/case_dg_solid_body_rotation_2d.py --profile smooth_bump --degree 2 --ncells 100 --cfl 0.5",
+  "compute_estimate": "~30 min CPU (single core, ~6000 RK4 steps; submit via cluster_queue, do not pin a node)"
+}
