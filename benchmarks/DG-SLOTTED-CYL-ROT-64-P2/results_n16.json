@@ -1,0 +1,37 @@
+{
+  "ncells": 16,
+  "degree": 2,
+  "cfl": 0.5,
+  "relative_l1_disk": 0.3432694159402567,
+  "absolute_l1_disk": 0.021854481410330383,
+  "reference_l1_disk": 0.06366568180992269,
+  "coverage": 1.0,
+  "peak_retention": 1.2444285525696974,
+  "peak_nodal": 1.2444285525696974,
+  "mass_drift_rel": 2.2053443218500278e-16,
+  "mass0": 0.0629279866654682,
+  "mass1": 0.06292798666546821,
+  "wall_seconds": 16.97337293624878,
+  "meta": {
+    "ncells": [
+      16,
+      16
+    ],
+    "degree": 2,
+    "start_time": 0.0,
+    "final_time": 1.0,
+    "dt": 0.001037344398340249,
+    "steps": 964,
+    "cfl": 0.5,
+    "max_speed": [
+      3.0106929596902186,
+      3.0106929596902186
+    ],
+    "dofs": 2304,
+    "mass_initial": 0.0629279866654682,
+    "mass_final": 0.06292798666546821,
+    "mass_drift_abs": 1.3877787807814457e-17,
+    "mass_drift_rel": 2.2053443218500278e-16,
+    "mass_drift_max_rel_history": 0.0
+  }
+}

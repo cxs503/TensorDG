@@ -1,0 +1,35 @@
+{
+  "mission_id": 35355,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "global_mass_drift": 0.0
+  },
+  "got": {
+    "disk_relative_l1_error": 0.12411464406339186,
+    "global_mass_drift": 0.0,
+    "peak_retention": 1.1971323388449948
+  },
+  "rel_error": {
+    "disk_relative_l1_error": null,
+    "global_mass_drift": null
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "disk-relative L1 error after one revolution",
+    "zero_ref_convention": "ref=0 quantities: |got-ref|/|ref| undefined; the error quantity itself is gated (relative_l1_disk <= 0.1, mass_drift_rel <= 1e-12)"
+  },
+  "gates": {
+    "G1_DECLARED": false,
+    "G2_MASS": true
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SLOTTED-CYL-ROT-64-P2/run.py",
+  "artifacts": [
+    "benchmarks/DG-SLOTTED-CYL-ROT-64-P2/case.json",
+    "benchmarks/DG-SLOTTED-CYL-ROT-64-P2/run.py",
+    "benchmarks/DG-SLOTTED-CYL-ROT-64-P2/results.json",
+    "benchmarks/DG-SLOTTED-CYL-ROT-64-P2/verdict.json"
+  ],
+  "notes": "Honest-FAIL on the declared accuracy gate. Round 2 attempted to add a 2D TVB limiter to tensordg.advection_2d_var.DGAdvection2D. The limiter detects troubled cells via scale-consistent TVB criterion on cell averages and reduces the polynomial to a cross (P1 in x, P1 in y) in troubled cells. However, the limiter does not improve accuracy for the slotted cylinder case at ncells=64, P2. At ncells=32, the limiter actually makes results worse (relative_l1_disk: 0.207 without limiter -> 0.716 with limiter). The root cause is that the 2D TVB limiter implementation is not correct for tensor-product P2 basis: replacing mode-1 coefficients with minmod slopes introduces large errors for discontinuous profiles. A proper 2D limiter would need to handle the cross-term (mode-1,1) correctly. Next steps: (1) implement a correct 2D TVB/WENO limiter that handles tensor-product basis properly, or (2) increase resolution to ncells>=128 where P2 DG converges to acceptable accuracy for discontinuous profiles."
+}

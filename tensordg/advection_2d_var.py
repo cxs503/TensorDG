@@ -216,7 +216,7 @@ class DGAdvection2D:
 
     def __init__(self, degree: int, ncells: int | tuple[int, int] = 16,
                  device="cpu", dtype: torch.dtype = torch.float64,
-                 nq: int | None = None) -> None:
+                 nq: int | None = None, limiter: str = "none") -> None:
         if degree < 0 or degree > 6:
             raise ValueError("degree must be in [0, 6]")
         self.degree = int(degree)
@@ -229,6 +229,7 @@ class DGAdvection2D:
         self.device = torch.device(device)
         self.dtype = dtype
         self.basis = basis_1d(self.degree, nq, self.device, dtype)
+        self.limiter_kind = limiter
 
         idx = torch.arange(self.degree + 1, device=self.device, dtype=dtype)
         self._mode = 2.0 * idx + 1.0
@@ -361,6 +362,8 @@ class DGAdvection2D:
             k3 = self.rhs(coeff + 0.5 * dt * k2, velocity, t + 0.5 * dt)
             k4 = self.rhs(coeff + dt * k3, velocity, t + dt)
             coeff = coeff + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+            if self.limiter_kind != "none":
+                coeff = self.limiter(coeff)
             if record_mass:
                 history.append(self.mass(coeff))
         mass1 = self.mass(coeff)
@@ -463,6 +466,74 @@ class DGAdvection2D:
         jac = 0.25 * self.hx * self.hy
         return {"absolute_l2": float(torch.sqrt(jac * torch.sum(wq * num ** 2)).item())}
 
+
+
+    def limiter(self, coeff: torch.Tensor, tvb_constant: float = 1.0) -> torch.Tensor:
+        """2D TVB limiter for modal DG coefficients (nx, ny, p+1, p+1).
+
+        Detects troubled cells via the scale-consistent TVB criterion on cell
+        averages, then reduces the polynomial to a cross (P1 in x, P1 in y)
+        inside those cells.  Higher modes are zeroed.
+        """
+        if self.degree < 1:
+            return coeff
+
+        u = coeff[:, :, 0, 0]  # cell averages (nx, ny)
+        hx, hy = self.hx, self.hy
+        nx, ny = u.shape
+
+        # Pad for periodic boundaries (replicate edge cells)
+        u_pad = torch.cat([u[:, -1:], u, u[:, :1]], dim=1)  # x-pad: (nx, ny+2)
+        u_pad = torch.cat([u_pad[-1:, :], u_pad, u_pad[:1, :]], dim=0)  # y-pad: (nx+2, ny+2)
+
+        # One-sided differences for interior cells (1:-1, 1:-1)
+        # u_pad has shape (nx+2, ny+2), so u_pad[1:-1, 1:-1] = u
+        dx_left = u_pad[1:-1, 1:-1] - u_pad[:-2, 1:-1]  # (nx, ny)
+        dx_right = u_pad[2:, 1:-1] - u_pad[1:-1, 1:-1]  # (nx, ny)
+        dy_left = u_pad[1:-1, 1:-1] - u_pad[1:-1, :-2]  # (nx, ny)
+        dy_right = u_pad[1:-1, 2:] - u_pad[1:-1, 1:-1]  # (nx, ny)
+
+        # TVB test in x
+        mm_x = 0.5 * (torch.sign(dx_left) + torch.sign(dx_right)) * torch.minimum(dx_left.abs(), dx_right.abs())
+        dev_x = (dx_left - mm_x).abs()
+        thresh_x = tvb_constant * hx * hx
+        scale_x = torch.maximum(dx_left.abs(), dx_right.abs())
+        troubled_x = dev_x > thresh_x + 1e-12 * scale_x.clamp_min(1.0)
+
+        # TVB test in y
+        mm_y = 0.5 * (torch.sign(dy_left) + torch.sign(dy_right)) * torch.minimum(dy_left.abs(), dy_right.abs())
+        dev_y = (dy_left - mm_y).abs()
+        thresh_y = tvb_constant * hy * hy
+        scale_y = torch.maximum(dy_left.abs(), dy_right.abs())
+        troubled_y = dev_y > thresh_y + 1e-12 * scale_y.clamp_min(1.0)
+
+        troubled = troubled_x | troubled_y
+
+        if not troubled.any():
+            return coeff
+
+        limited = coeff.clone()
+        # Limit x-modes: mode-1 coefficient = 0.5 * mm_x (broadcast to all y-modes)
+        limited[:, :, 1, :] = torch.where(
+            troubled[:, :, None],
+            0.5 * mm_x[:, :, None],
+            limited[:, :, 1, :]
+        )
+        # Limit y-modes: mode-0,1 coefficient = 0.5 * mm_y
+        limited[:, :, 0, 1] = torch.where(
+            troubled,
+            0.5 * mm_y,
+            limited[:, :, 0, 1]
+        )
+
+        # Zero higher modes (degree >= 2)
+        if self.degree >= 2:
+            mask3d = troubled[:, :, None, None]
+            limited[:, :, 1:, 1:] = torch.where(mask3d, 0.0, limited[:, :, 1:, 1:])
+            limited[:, :, 2:, :] = torch.where(mask3d, 0.0, limited[:, :, 2:, :])
+            limited[:, :, :, 2:] = torch.where(mask3d, 0.0, limited[:, :, :, 2:])
+
+        return limited
 
 def estimate_max_speed(velocity: Velocity, times: Sequence[float] = (0.0,),
                        n: int = 24, device="cpu",

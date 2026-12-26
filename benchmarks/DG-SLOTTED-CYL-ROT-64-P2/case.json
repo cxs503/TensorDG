@@ -1,0 +1,42 @@
+{
+  "code": "DG-SLOTTED-CYL-ROT-64-P2",
+  "title": "2D slotted cylinder rigid-body rotation (Zalesak/LeVeque, 64x64, P2, CFL 0.5, one revolution)",
+  "physics": "Inviscid passive scalar (Zalesak/LeVeque slotted cylinder: unit-height disk R=0.15 with a rectangular slot of width 0.05) advected by rigid rotation (omega=2*pi) on the periodic unit square; after one revolution (T=1) the cylinder returns to its initial position (self-anchored).",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 64,
+    "profile": "slotted cylinder (Zalesak/LeVeque, discontinuous), center (0.5, 0.5), R=0.15, slot_width=0.05",
+    "final_time": 1.0,
+    "disk_radius": 0.45,
+    "time_stepping": "classical RK4, dt from CFL",
+    "slot_x_start": 0.5,
+    "rotation_center": [0.5, 0.5],
+    "bell_center": [0.5, 0.5],
+    "bell_radius": 0.15,
+    "slot_width": 0.05
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution: rigid rotation with omega=2*pi has period T=1, so u(T)=u(0) identically",
+      "locator": "Zalesak 1979, J. Comput. Phys. 22:335-362 (slotted cylinder); LeVeque 2002 Ch. 19, DOI 10.1017/cbo9780511791253",
+      "quantity": "disk-relative L1 error after one revolution (disk |x-(0.5,0.5)|<=0.45)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law: divergence-form advection on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "global mass drift over one revolution"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "disk-relative L1 error after one revolution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-SLOTTED-CYL-ROT-64-P2/run.py",
+  "compute_estimate": "~4-8 min CPU (single core, 64x64 P2, 4022 RK4 steps; dt=(cfl/((2p+1)(|ax|/hx+|ay|/hy)))=2.486e-4)"
+}
