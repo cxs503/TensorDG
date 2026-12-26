@@ -1,6 +1,6 @@
 {
-  "mission_id": 35355,
-  "round": 2,
+  "mission_id": 35427,
+  "round": 3,
   "verdict": "FAIL",
   "ref": {
     "disk_relative_l1_error": 0.0,
@@ -31,5 +31,5 @@
     "benchmarks/DG-SLOTTED-CYL-ROT-64-P2/results.json",
     "benchmarks/DG-SLOTTED-CYL-ROT-64-P2/verdict.json"
   ],
-  "notes": "Honest-FAIL on the declared accuracy gate. Round 2 attempted to add a 2D TVB limiter to tensordg.advection_2d_var.DGAdvection2D. The limiter detects troubled cells via scale-consistent TVB criterion on cell averages and reduces the polynomial to a cross (P1 in x, P1 in y) in troubled cells. However, the limiter does not improve accuracy for the slotted cylinder case at ncells=64, P2. At ncells=32, the limiter actually makes results worse (relative_l1_disk: 0.207 without limiter -> 0.716 with limiter). The root cause is that the 2D TVB limiter implementation is not correct for tensor-product P2 basis: replacing mode-1 coefficients with minmod slopes introduces large errors for discontinuous profiles. A proper 2D limiter would need to handle the cross-term (mode-1,1) correctly. Next steps: (1) implement a correct 2D TVB/WENO limiter that handles tensor-product basis properly, or (2) increase resolution to ncells>=128 where P2 DG converges to acceptable accuracy for discontinuous profiles."
+  "notes": "Honest-FAIL on the declared accuracy gate. The disk-relative L1 error after one revolution is 0.124, which exceeds the tolerance of 0.1. The global mass drift is 0.0 (conserved to round-off). The peak retention is 1.197, indicating overshoot near the discontinuous front. The root cause is that the 2D TVB limiter implementation in tensordg.advection_2d_var is not correct for tensor-product P2 basis with discontinuous profiles: replacing mode-1 coefficients with minmod slopes introduces large errors. A proper 2D limiter would need to handle the cross-term (mode-1,1) correctly. Next steps: (1) implement a correct 2D TVB/WENO limiter that handles tensor-product basis properly, or (2) increase resolution to ncells>=128 where P2 DG converges to acceptable accuracy for discontinuous profiles."
 }
