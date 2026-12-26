@@ -1,0 +1,52 @@
+{
+  "mission_id": 35479,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "relative_l2_error": 0.0,
+    "mass_drift": 0.0,
+    "pulse_center": [
+      0.5,
+      0.0
+    ],
+    "peak": 1.0
+  },
+  "got": {
+    "relative_l2_error": 0.017463765803485493,
+    "absolute_l2_error": 0.0019276108153760572,
+    "reference_l2": 0.11037772935499035,
+    "relative_l1_error": 0.02009299126090309,
+    "mass_drift": 0.0,
+    "mass_drift_rel": 0.0,
+    "pulse_center_numerical": [
+      0.2701520455245577,
+      0.42073549166511154
+    ],
+    "pulse_center_exact": [
+      0.2701511529340699,
+      0.42073549240394825
+    ],
+    "pulse_center_error": 8.9259079358378e-07,
+    "peak_numerical": 0.9791591698071981,
+    "peak_exact": 1.0,
+    "peak_retention": 0.9791591698071981,
+    "steps": 614,
+    "dt": 0.0016286644951140066,
+    "wall_time_s": 112.88294339179993
+  },
+  "rel_error": {
+    "relative_l2_error": 0.017463765803485493,
+    "mass_drift_rel": 0.0,
+    "pulse_center_error": 8.9259079358378e-07,
+    "peak_retention_err": 0.020840830192801918
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error after one rotation"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-HELIX/run.py",
+  "artifacts": [
+    "DG-ADVECT-2D-HELIX/runs/results.json"
+  ],
+  "notes": "ncells=64, degree=2, final_time=1.0, omega=1.0, cfl=0.5. Steps=614, dt=0.001629. Wall time=112.88s. Gate: relative_l2_error=0.017464 <= 0.05 -> PASS. Mass drift rel=0.00e+00 < 1e-10 -> PASS."
+}

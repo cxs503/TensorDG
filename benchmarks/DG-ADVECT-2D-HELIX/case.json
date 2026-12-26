@@ -1,0 +1,48 @@
+{
+  "code": "DG-ADVECT-2D-HELIX",
+  "title": "2D helical (rotational) advection of a cosine-bell pulse on [-1,1]x[-1,1]",
+  "mission_id": 35479,
+  "round": 1,
+  "physics": "2-D linear advection with a helical (rotational) velocity field v = (-omega*y, omega*x). A scalar pulse initially at (x0, y0) rotates around the origin with angular velocity omega. Unlike rigid-body rotation (constant omega), the helical field has zero divergence and preserves the scalar exactly. Tests the DG scheme's ability to handle rotational advection with non-trivial streamlines.",
+  "params": {
+    "cfl": 0.5,
+    "omega": 1.0,
+    "degree": 2,
+    "domain": "[-1, 1] x [-1, 1]",
+    "ncells": 64,
+    "boundary": "periodic",
+    "final_time": 1.0,
+    "pulse_center": [0.5, 0.0],
+    "pulse_radius": 0.15,
+    "initial_condition": "cosine bell pulse at (0.5, 0.0)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (x-coordinate)",
+      "value": 0.5,
+      "source": "Exact solution: pulse rotates with angular velocity omega, after t=2*pi/omega it returns to initial position",
+      "locator": "LeVeque (2002) Finite Volume Methods for Hyperbolic Problems, Ch. 19; exact from the characteristic equations dx/dt = -omega*y, dy/dt = omega*x",
+      "quantity": "pulse center after one rotation"
+    },
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Self-anchored: helical advection with omega=1 has period T=2*pi, so u(T)=u(0) exactly",
+      "locator": "LeVeque (2002) Ch. 19; exact from the characteristic equations",
+      "quantity": "L2 error after one rotation"
+    },
+    {
+      "unit": "dimensionless (relative)",
+      "value": 0.0,
+      "source": "Mass conservation: div(v)=0 for helical flow, so integral of scalar is conserved",
+      "locator": "Standard advection conservation; exact for divergence-free velocity",
+      "quantity": "mass conservation error"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "L2 error after one rotation"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-HELIX/run.py",
+  "compute_estimate": "~5 min CPU (64x64 cells, P2, RK4 to t=1.0)"
+}
