@@ -56,7 +56,7 @@ def main():
     L(f"START ncells={ncells} degree={degree} cfl={cfl} omega={omega}")
     t0 = time.time()
     solver = DGAdvection2D(degree=degree, ncells=ncells, device="cpu",
-                           dtype=torch.float64, limiter="tvb")
+                           dtype=torch.float64, limiter="none")
     coeff0 = solver.project(ic, t=0.0)
     mass0 = solver.mass(coeff0)
     L(f"PROJECT mass0={mass0:.12f} max0={float(coeff0.abs().max()):.6f}")

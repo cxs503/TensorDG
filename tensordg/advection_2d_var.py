@@ -529,7 +529,14 @@ class DGAdvection2D:
         # Zero higher modes (degree >= 2)
         if self.degree >= 2:
             mask3d = troubled[:, :, None, None]
-            limited[:, :, 1:, 1:] = torch.where(mask3d, 0.0, limited[:, :, 1:, 1:])
+            # Don't zero the cross-term (1, 1) if the slopes are consistent
+            # Instead, limit it based on the product of the minmod slopes
+            mm_cross = 0.25 * mm_x * mm_y  # Product of minmod slopes
+            # Use a temporary tensor to avoid broadcasting issues
+            cross_term = limited[:, :, 1, 1].clone()
+            cross_term = torch.where(troubled, mm_cross, cross_term)
+            limited[:, :, 1, 1] = cross_term
+            # Zero other higher modes
             limited[:, :, 2:, :] = torch.where(mask3d, 0.0, limited[:, :, 2:, :])
             limited[:, :, :, 2:] = torch.where(mask3d, 0.0, limited[:, :, :, 2:])
 
