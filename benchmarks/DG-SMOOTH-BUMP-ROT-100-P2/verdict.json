@@ -1,0 +1,36 @@
+{
+  "mission_id": 35229,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "disk_relative_l1_error": 0.0,
+    "peak_retention_nodal_over_exact": 1.0,
+    "global_mass_initial": 0.02356194490192345
+  },
+  "got": {
+    "disk_relative_l1_error": 0.0006332545887287534,
+    "peak_retention_nodal_over_exact": 0.9999962261528624,
+    "peak_retention_nodal_over_projected": 1.0000052263288135,
+    "global_mass_initial": 0.023561944765360315
+  },
+  "rel_error": {
+    "disk_relative_l1_error": 0.0006332545887287534,
+    "peak_retention_nodal_over_exact": 3.77384713756701e-06,
+    "global_mass_initial": 5.795919495106497e-09
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after one revolution"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/run.py",
+  "artifacts": [
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/case.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/run.py",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/results.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/verdict.json",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/field_initial.npz",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/field_final.npz",
+    "benchmarks/DG-SMOOTH-BUMP-ROT-100-P2/field_error.npz"
+  ],
+  "notes": "Self-anchored reference (u(T=1)=u(0), omega=2*pi, T=1). L1 ref=0.0 so its rel_error is the disk-relative L1 metric itself (acceptance: <= rel_tol). Peak retention = final nodal max / exact max(1.0). Mass ref = pi*R^2/3 (R=0.15) verified to 1.25e-11 by independent 200001-pt trapezoid quadrature. Disk radius 0.28 about (0.5,0.5) excludes the periodic-seam O(1) layer of the discontinuous rigid-rotation velocity; L1 coverage of the disk is reported in results.json."
+}

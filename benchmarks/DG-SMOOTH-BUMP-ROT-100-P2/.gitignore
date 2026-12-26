@@ -1,0 +1,7 @@
+# Raw run artifacts and generated figures stay out of git (repo convention:
+# benchmark case dirs hold scripts + JSON only; data/figures live in
+# validation/, docs/, or are published to the report API).
+*.npz
+*.png
+runs/
+__pycache__/
