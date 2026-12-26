@@ -592,7 +592,9 @@ def _initial_coefficients(initial, x, y, dx, dy, nodes, weights, basis, device, 
     """
     xq = x[:, None, None, None] + 0.5 * dx * nodes[None, None, :, None]
     yq = y[None, :, None, None] + 0.5 * dy * nodes[None, None, None, :]
-    state = _conservative(*initial(xq, yq))
+    # Broadcast xq and yq to the full 2D quadrature grid shape
+    xq_b, yq_b = torch.broadcast_tensors(xq, yq)
+    state = _conservative(*initial(xq_b, yq_b))
     projected = tensor_product(state, (basis.T * weights, basis.T * weights), (2, 3))
     degree = basis.shape[1] - 1
     modes = torch.arange(degree + 1, device=device, dtype=dtype)

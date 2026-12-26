@@ -120,7 +120,11 @@ def test_prescribed_face_carries_mass_flux():
                            "pressure": arrays["pressure"]}
     flux_inlet = _boundary_flux(side, wall_state, **common)
     assert torch.max(torch.abs(flux_wall[..., 0])) < 1e-14
-    assert torch.min(flux_inlet[..., 0]) > 0.1
+    # the through-flow face must carry mass.  The Kovasznay inflow has
+    # backflow (u < 0 where exp(lam x) cos(k y) > 1), so the mass flux
+    # rho u changes sign across the face; the correct statement is that it
+    # has significant magnitude somewhere, not that it is uniformly positive.
+    assert torch.max(torch.abs(flux_inlet[..., 0])) > 0.1
     # the momentum in the normal direction must still carry the pressure
     assert torch.max(torch.abs(flux_wall[..., 1])) > 1.0
     assert torch.max(torch.abs(flux_inlet - flux_wall)) > 0.1

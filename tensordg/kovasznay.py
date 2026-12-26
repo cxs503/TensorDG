@@ -112,7 +112,10 @@ def kovasznay_exact(x, y, reynolds: float = DEFAULT_REYNOLDS,
     decay = torch.exp(lam * x)
     u = 1.0 - decay * torch.cos(wavenumber * y)
     v = (lam / wavenumber) * decay * torch.sin(wavenumber * y)
-    p = pressure_offset - 0.5 * decay * decay
+    # p depends only on x, but must broadcast to the same shape as u, v
+    p = (pressure_offset - 0.5 * decay * decay)
+    # Expand p to match the broadcasted shape of u, v
+    p = torch.broadcast_to(p, u.shape)
     return {
         "u": u,
         "v": v,
@@ -520,6 +523,11 @@ def solve_kovasznay_dg_2d(
         if monitor is not None:
             entry["monitor"] = monitor(time, coeff, metadata)
         history.append(entry)
+        if isinstance(entry.get("monitor"), dict) and entry["monitor"].get("stop"):
+            # early stop: the march has reached the discrete steady
+            # state (monitor-confirmed); further marching changes the
+            # solution only at round-off level.
+            break
         initial = modal_evaluator(coeff, net, degree, box, wavenumber, dtype)
 
     metadata = dict(metadata)

@@ -512,6 +512,23 @@ def _wall_normal_derivative(coeff, basis, signs, h, axis):
     return out
 
 
+def _through_flow_state(wall_state, like):
+    """Conservative state tensor from a primitive-state dict.
+
+    ``wall_state`` maps ``rho/velocity_x/velocity_y/pressure`` to face fields
+    (one leading dimension per axis); ``like`` is an interior face field such as
+    ``side["u"]`` and fixes the leading dimensions the primitives are broadcast
+    to.  Returns ``[rho, rho u, rho v, E]`` with ``E = p/(gamma-1) + rho|u|^2/2``.
+    """
+    device, dtype = like.device, like.dtype
+    rho = torch.as_tensor(wall_state["rho"], device=device, dtype=dtype).expand_as(like)
+    u = torch.as_tensor(wall_state["velocity_x"], device=device, dtype=dtype).expand_as(like)
+    v = torch.as_tensor(wall_state["velocity_y"], device=device, dtype=dtype).expand_as(like)
+    p = torch.as_tensor(wall_state["pressure"], device=device, dtype=dtype).expand_as(like)
+    energy = p / (GAMMA - 1.0) + 0.5 * rho * (u * u + v * v)
+    return torch.stack([rho, rho * u, rho * v, energy], dim=-1)
+
+
 def _boundary_flux(side, wall, axis, h, mu, kappa, penalty, normal_scale,
                    tangential_scale, normal_derivative=None, neighbour=None,
                    recovered=None,
@@ -587,12 +604,19 @@ def _boundary_flux(side, wall, axis, h, mu, kappa, penalty, normal_scale,
         normal_v = base_v - outward_sign * (penalty / h) * (inner_v - face_v)
         normal_T = (base_T - outward_sign * (penalty / h)
                     * (side["temperature"] - face_T))
-        zeros = torch.zeros_like(inner_u)
-        pressure = side["pressure"]
-        if axis == 0:
-            inviscid = torch.stack([zeros, pressure, zeros, zeros], dim=-1)
+        if "state" in wall:
+            # through-flow boundary: the face carries mass, momentum and
+            # energy, so the inviscid flux is the physical flux of the
+            # prescribed state (not the no-penetration pressure flux)
+            inviscid = _physical_flux(
+                _through_flow_state(wall["state"], inner_u), axis)
         else:
-            inviscid = torch.stack([zeros, zeros, pressure, zeros], dim=-1)
+            zeros = torch.zeros_like(inner_u)
+            pressure = side["pressure"]
+            if axis == 0:
+                inviscid = torch.stack([zeros, pressure, zeros, zeros], dim=-1)
+            else:
+                inviscid = torch.stack([zeros, zeros, pressure, zeros], dim=-1)
     if wall is None or neighbour is None:
         tangential_u = side["u_t"] * tangential_scale
         tangential_v = side["v_t"] * tangential_scale

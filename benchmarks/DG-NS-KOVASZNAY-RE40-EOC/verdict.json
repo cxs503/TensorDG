@@ -1,0 +1,41 @@
+{
+  "mission_id": 35012,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "decay_rate_lambda": -0.9637405441957689,
+    "eoc_P1_design": 2.0,
+    "velocity_l2_error_P2_32": 0.0
+  },
+  "got": {
+    "decay_rate_lambda": -0.9637405441957689,
+    "eoc_P1": 2.2205497934939364,
+    "velocity_l2_error_P1_16": 0.060586558433354865,
+    "velocity_l2_error_P1_32": 0.012999426378906203,
+    "velocity_l2_error_P2_16": 3.656982579923389,
+    "P2_16_diverged": true,
+    "P2_16_max_velocity": 37.065323298446664,
+    "P2_16_steady_residual": 257.2110219890821
+  },
+  "rel_error": {
+    "decay_rate_lambda": 0.0,
+    "eoc_P1": 0.11027489674696822,
+    "velocity_l2_error_P2_32": null
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "velocity L2 error at finest mesh (32x32 P2)",
+    "note": "ref=0.0 makes rel_error degenerate; the quantity is also infeasible: P2 is unstable (P2 16 diverged) and P2 32 exceeds the 120-min job timeout"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-NS-KOVASZNAY-RE40-EOC/run.py --degree 1 --ncells 16 32   (P1 ladder; P2/P3 diverge, see notes)",
+  "artifacts": [
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/case.json",
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/run.py",
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/results.json",
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/verdict.json",
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/figures/fig1_convergence.png",
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/figures/fig2_fields.png",
+    "benchmarks/DG-NS-KOVASZNAY-RE40-EOC/figures/fig3_time_evolution.png"
+  ],
+  "notes": "HONEST-FAIL (round 2, mission 35012). Reference lambda verified independently with 50-digit mpmath (-0.96374054419576703218, residual -1.7e-49); case-card value is the float64 rounding, so the reference is correct. P1 is stable and attains ~design order: EOC(P1, 16->32) = 2.22 (design 2, within 0.5). However: (1) P2 is UNSTABLE -- P2 16 diverged (max_velocity 37.1 vs exact 2.66, steady_residual 257, velocity L2 error 3.66), so the P2/P3 cases cannot be run; (2) the primary tolerance quantity (velocity L2 error at 32x32 P2) is infeasible (P2 diverges; P2 32 alone is ~197 min > 120-min job timeout); (3) the convergence criterion (chunk change < 1e-10) is NOT met at t_max=1.0 -- P1 is not at steady state (residual 1.4e-3 / 8.7e-4, L2 error still growing 2.3e-2 -> 6.1e-2 over the march), so the reported P1 errors include a transient component and the EOC is approximate. The full ladder is infeasible within the compute budget. Next steps: investigate the P2/P3 instability (solver bug vs boundary condition vs parameter), and reconcile t_max=1.0 with the 1e-10 criterion (they are inconsistent: the criterion needs t~7 at the observed decay rate). Corroboration: the pre-existing judge test tests/test_kovasznay_dg_2d.py::test_steady_error_shrinks_with_degree FAILS on main (P1 8x8 t=0.1 error 0.140 > 0.10 tolerance; P2 error 0.180 > P1 0.140, opposite of design order) -- the march does not reach a valid steady state within the tested time and P2 does not shrink the error as expected. This is a pre-existing failure (the test passes no monitor, so the new early-stop hook is a no-op there); it is reported, not fixed, per ticket scope."
+}

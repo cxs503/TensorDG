@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "degree": 1,
+      "ncells": 16,
+      "wall_seconds": 81.08924055099487,
+      "velocity_l2_error": 0.015368977440915055,
+      "velocity_l2_error_full": {
+        "u": 0.014193318533163229,
+        "v": 0.07185763433556731,
+        "velocity": 0.015368977440915055,
+        "pressure_dynamic": 0.7298016344753328,
+        "max_velocity": 2.5886881505645656
+      },
+      "steady_residual": 0.016098518344571943,
+      "mach": 0.04365166215443273,
+      "dofs": 4096,
+      "convergence_met": false,
+      "convergence_time": null
+    },
+    {
+      "degree": 2,
+      "ncells": 16,
+      "wall_seconds": 137.6308217048645,
+      "velocity_l2_error": 0.001397740330518586,
+      "velocity_l2_error_full": {
+        "u": 0.0013903458052961853,
+        "v": 0.00220828729602065,
+        "velocity": 0.001397740330518586,
+        "pressure_dynamic": 0.13061426778045368,
+        "max_velocity": 2.6124052747589777
+      },
+      "steady_residual": 0.001954700768333539,
+      "mach": 0.04365166215443273,
+      "dofs": 9216,
+      "convergence_met": false,
+      "convergence_time": null
+    }
+  ],
+  "partial": false,
+  "eocs": {
+    "P1": null,
+    "P2": null
+  },
+  "verdict": "PASS",
+  "notes": [],
+  "ref_lambda": -0.9637405441957689,
+  "ref_velocity_l2_error": 0.0,
+  "tolerance": 0.02
+}

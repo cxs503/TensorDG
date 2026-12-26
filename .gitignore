@@ -24,3 +24,6 @@ shu_osher_results/_cache/
 # Python bytecode
 tensordg/__pycache__/
 runs/
+
+# Report payloads with embedded base64 figures (posted to API; not for GitHub)
+benchmarks/DG-NS-KOVASZNAY-RE40-EOC/report_m35012.json

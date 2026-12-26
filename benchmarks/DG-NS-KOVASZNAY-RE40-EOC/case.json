@@ -1,0 +1,52 @@
+{
+  "code": "DG-NS-KOVASZNAY-RE40-EOC",
+  "title": "Kovasznay flow at Re=40 with mesh-convergence study (p-convergence)",
+  "physics": "Steady Kovasznay flow: a decaying vortex array superposed on a uniform stream. The exact solution u = 1 - exp(lambda x) cos(k y), v = (lambda/k) exp(lambda x) sin(k y), p = p_ref - exp(2 lambda x)/2 with lambda = (Re - sqrt(Re^2 + 4 k^2))/2. Tests the compressible NS DG solver's ability to recover the incompressible solution at low Mach number, with a mesh-convergence study to verify the design order of accuracy.",
+  "params": {
+    "k": 6.283185307179586,
+    "Re": 40.0,
+    "cfl": 0.5,
+    "gamma": 1.4,
+    "domain": "x in [-0.5, 1.0], y in [-0.5, 1.5]",
+    "prandtl": 0.71,
+    "sound_speed": 60.0,
+    "initial_mode": "exact",
+    "degree_ladder": [1, 2, 3],
+    "ncells_ladder": {
+      "P1": [16, 32],
+      "P2": [16, 32],
+      "P3": [16]
+    },
+    "time_stepping": "SSP-RK3 to steady state (t_max = 1.0)",
+    "convergence_criterion": "max |U^{n+1} - U^n| / |U^n| < 1e-10"
+  },
+  "ref": [
+    {
+      "unit": "1/length",
+      "value": -0.9637405441957689,
+      "source": "lambda = (Re - sqrt(Re^2 + 4 k^2))/2 = (40 - sqrt(1600 + 157.91367041742972))/2 = -0.9637405441957689; negative root of lam^2 - Re*lam - k^2 = 0, residual 8.5e-14",
+      "locator": "Kovasznay 1948, Proc. Cambridge Phil. Soc. 44, 58-67; tensordg.kovasznay.decay_rate(Re=40, k=2*pi)",
+      "quantity": "decay rate lambda"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "DG design order = degree+1 for P1; the EOC is computed from the L2 errors at two mesh levels (16 and 32 cells)",
+      "locator": "Cockburn & Shu 1989; DG theory",
+      "quantity": "observed order of accuracy (EOC) for velocity L2 error (P1: 16->32, P2: 16->32, P3: 16 only)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "The exact Kovasznay solution is a steady solution of the incompressible NS equations; the compressible NS DG solver should recover it to within the discretization error",
+      "locator": "Kovasznay 1948; tensordg.kovasznay.kovasznay_exact",
+      "quantity": "velocity L2 error at finest mesh (32x32 P2)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "velocity L2 error at finest mesh (32x32 P2)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-NS-KOVASZNAY-RE40-EOC/run.py --degree 1 2 3 --ncells 16 32",
+  "compute_estimate": "~15 min CPU (3 degrees x 2-3 mesh levels, SSP-RK3 to steady state; submit via cluster_queue, do not pin a node)"
+}
