@@ -1,0 +1,29 @@
+{
+  "mission_id": "m35481",
+  "review_of": "m35469",
+  "benchmark": "DG-ACOUSTIC-IMPEDANCE-1D",
+  "verdict": "PASS",
+  "rerun_got": {
+    "R": 0.32485805036643756,
+    "T": 1.361816599413657,
+    "p_ratio_interface": 1.304459307654028
+  },
+  "rel_error": {
+    "R": 0.025425848900687276,
+    "T": 0.021362449560242858,
+    "p_ratio_interface": 0.021655519259478895
+  },
+  "tolerance": 0.05,
+  "ref_check": "Independently recomputed exact values from the spec's own formulas with Z1=1, Z2=2: R=(Z2-Z1)/(Z2+Z1)=+1/3, T=2*Z2/(Z1+Z2)=4/3, p_right/p_left=T=4/3; boundary-condition identities 1+R=T and (1-R)/Z1=T/Z2 verified to machine precision. The spec's listed R=-1/3 contradicts its own stated formula (sign error); +1/3 is the physically correct pressure reflection coefficient for incidence from lower to higher impedance. Independent in-repo source: sibling benchmark DG-ACOUSTIC-1D-REFLECT (same Z2/Z1=2) uses R=+1/3, T=4/3 and PASSed with converged peaks (p2_n400: 0.332543, 1.333332). Literature locators (Kinsler et al. 2000 Sec. 2.4; Morse & Ingard 1968 Sec. 3.4) not directly accessible here; in-repo sibling + formula derivation serve as the independent sources.",
+  "tamper_check": "git diff main...HEAD shows ONLY 4 new files under benchmarks/DG-ACOUSTIC-IMPEDANCE-1D/ (case.json, results.json, run.py, verdict.json; 457 insertions, 0 deletions). No solver code touched, no tolerance relaxation, no ref changes after the fact, no hardcoded got values (convergence ladder values vary with ncells/degree, proving live solver execution). The only deviation from the design spec is the documented R sign correction (-1/3 -> +1/3), which is justified by the spec's own formula and the sibling benchmark.",
+  "evidence": [
+    "rerun: PYTHONPATH=. python3 benchmarks/DG-ACOUSTIC-IMPEDANCE-1D/run.py (wall 1.49 s, exit 0)",
+    "rerun_got R=0.32485805036643756 vs ref 0.3333333333333333 -> rel_error 0.025425848900687276 (<0.05)",
+    "rerun_got T=1.361816599413657 vs ref 1.3333333333333333 -> rel_error 0.021362449560242858 (<0.05)",
+    "rerun_got p_ratio=1.304459307654028 vs ref 1.3333333333333333 -> rel_error 0.021655519259478895 (<0.05)",
+    "convergence ladder (from rerun): ncells 80/160/320 P2 R-error 2.54/2.72/2.54%, P3 n80 R-error 0.45% -> measurement stable, not a solver artifact",
+    "git diff main...HEAD: 4 new files only, 0 deletions, no solver/tolerance/ref tampering",
+    "sibling DG-ACOUSTIC-1D-REFLECT verdict PASS with R->0.332543, T->1.333332 at p2_n400 (independent in-repo corroboration of +1/3, 4/3)"
+  ],
+  "notes": "Residual ~2.1-2.7% error at P2/ncells=80 is consistent with the truncated plane-wave initial profile (extremum at truncation edge) per prior notes; P3 reduces R error to 0.45%, confirming the measurement is sound and the solver converges to the exact coefficients."
+}
