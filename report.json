@@ -1,9 +1,7 @@
 {
-  "title": "Independent Audit of DG-NS-POISEUILLE-2D Benchmark (m33297)",
-  "summary": "Independent verification of 2D plane Poiseuille flow benchmark. Rerun confirmed PASS with velocity L2 error 1.68e-07 (tolerance 3%). No tampering detected.",
-  "scenario_key": "DG-NS-POISEUILLE-2D",
-  "mission_id": 33308,
-  "tags": ["TensorDG", "benchmark", "audit", "Poiseuille"],
-  "markdown": "# Independent Audit Report: DG-NS-POISEUILLE-2D (m33297)\n\n## 1. Case Introduction\n**Physics:** Steady 2D plane Poiseuille flow driven by a constant volumetric body force $S$ in the $+x$ direction. The flow is periodic in $x$ and bounded by no-slip isothermal walls at $y=0$ and $y=H=1$.\n\n**Parameters:**\n- Body force $S = 0.2$\n- Dynamic viscosity $\\mu = 0.1$\n- Prandtl number $Pr = 0.71$\n- Pressure $p = 1.0$\n- Wall temperature $T_w = 1.0$\n- Mesh: $16 \\times 32$ cells, polynomial degree $P2$\n\n**Exact Solution:**\n- Velocity: $u(y) = \\frac{S}{2\\mu}(y-y_{min})(y_{max}-y)$, $u_{max} = \\frac{S H^2}{8\\mu} = 0.25$\n- Temperature: Quartic polynomial from Brinkman equation $k T'' = S u - \\mu (u')^2$\n- Pressure: Uniform\n\n## 2. Method\nThe DG solver (`tensordg.ns_dg_2d`) is initialized with the exact steady state. The solution is marched forward in time using SSP-RK3 until the steady-state convergence criterion $\\max ||U^{n+1}-U^n|| / ||U^n|| < 10^{-10}$ is met. The error is computed as the relative L2 norm of the DG solution vs. the exact profile.\n\n## 3. Results\n| Quantity | Reference | Got | Rel. Error | Tolerance | Verdict |\n|---|---|---|---|---|---|\n| Velocity L2 Error | 0.0 | $1.68 \\times 10^{-7}$ | $1.68 \\times 10^{-7}$ | 0.03 | PASS |\n| Temperature L2 Error | 0.0 | $1.02 \\times 10^{-7}$ | $1.02 \\times 10^{-7}$ | 0.03 | PASS |\n| Mass Drift | 0.0 | $1.86 \\times 10^{-14}$ | $1.86 \\times 10^{-14}$ | 0.03 | PASS |\n\n**Convergence:** Reached steady state in 609 steps ($t \\approx 0.0112$).\n\n## 4. Audit Findings\n- **Reproducibility:** Rerun produced identical results to m33297.\n- **Reference Values:** Mathematically verified ($u_{max}=0.25$).\n- **Tamper Check:** No evidence of tampering. Tolerance (3%) matches specification.\n\n## 5. Conclusion\nThe benchmark PASS is valid. The DG solver correctly resolves the smooth Poiseuille profile with high-order accuracy.\n",
-  "figures": []
+  "title": "TensorDG DG-ADVECT-2D-HELIX Benchmark: Helical Advection Solver",
+  "summary": "Implemented and validated a modal DG solver for 2D helical (rotational) advection on [-1,1]x[-1,1]. The solver handles the divergence-free velocity field v=(-omega*y, omega*x) with a cosine-bell pulse initial condition. Benchmark passes with ncells=64, degree=2: L2 error=1.7% < 5% tolerance, mass conservation verified.",
+  "scenario_key": "DG-ADVECT-2D-HELIX",
+  "mission_id": 35479,
+  "tags": ["TensorDG", "benchmark", "advection", "helical", "DG"]
 }
