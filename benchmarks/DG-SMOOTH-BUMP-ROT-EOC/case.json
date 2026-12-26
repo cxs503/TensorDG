@@ -1,0 +1,50 @@
+{
+  "code": "DG-SMOOTH-BUMP-ROT-EOC",
+  "title": "2D Gaussian bump rigid-body rotation design-order convergence ladder (P1/P2/P3 x 16/32/64)",
+  "mission_id": 35231,
+  "round": 2,
+  "physics": "Convergence (order-of-accuracy) study: the disk-relative L1 error of the Gaussian-bump rigid rotation is measured on a 3x3 ladder of (degree, mesh) and the observed EOC is compared against the DG design order p+1 for smooth solutions.",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "solver": "tensordg.advection_2d_var.DGAdvection2D (modal DG, upwind flux, periodic)",
+    "degrees": [1, 2, 3],
+    "profile": "gaussian_bump (C-infinity): u=exp(-|x-c|^2/(2*sigma^2)), sigma=0.075, peak=1.0",
+    "final_time": 1.0,
+    "bump_center": [0.5, 0.35],
+    "bump_radius": 0.15,
+    "disk_radius": 0.28,
+    "disk_center": [0.5, 0.5],
+    "ncells_list": [16, 32, 64],
+    "time_stepping": "classical RK4"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "DG design order p+1 for smooth solutions (p=1 => 2)",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141, 199-224 (RKDG design order); LeVeque 2002 Ch. 19",
+      "quantity": "observed EOC (L1, P1, 16->32->64)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 3.0,
+      "source": "DG design order p+1 for smooth solutions (p=2 => 3)",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141, 199-224",
+      "quantity": "observed EOC (L1, P2, 16->32->64)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 4.0,
+      "source": "DG design order p+1 for smooth solutions (p=3 => 4)",
+      "locator": "Cockburn & Shu 1998, J. Comput. Phys. 141, 199-224",
+      "quantity": "observed EOC (L1, P3, 16->32->64)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "observed EOC (each degree, within +/-0.25 of design order p+1)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-SMOOTH-BUMP-ROT-EOC/run.py --json benchmarks/DG-SMOOTH-BUMP-ROT-EOC/results.json",
+  "compute_estimate": "~20 min CPU (9 runs, largest 64x64 P3 ~16 min; submit via cluster_queue)"
+}
