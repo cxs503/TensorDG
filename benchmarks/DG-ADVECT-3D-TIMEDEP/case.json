@@ -1,0 +1,43 @@
+{
+  "code": "DG-ADVECT-3D-TIMEDEP",
+  "title": "3D cosine bell advection with time-dependent uniform velocity",
+  "physics": "Inviscid passive scalar (3D cosine bell, center (0.5,0.5,0.5), R=0.15) advected by a spatially-uniform time-dependent velocity U(t)=(cos(2*pi*t), sin(2*pi*t), 0) on the periodic unit cube; over one period (T=1) the net displacement is zero, so u(T)=u(0) (self-anchored).",
+  "params": {
+    "cfl": 0.5,
+    "degree": 2,
+    "ncells": [32, 32, 32],
+    "profile": "cosine bell (3D, compact support), center (0.5, 0.5, 0.5), R=0.15",
+    "velocity": "U(t) = (cos(2*pi*t), sin(2*pi*t), 0), spatially uniform, time-dependent",
+    "final_time": 1.0,
+    "time_stepping": "classical RK4, dt from CFL"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution: net displacement over one period is zero (integral of cos/sin over [0,1] is 0), so u(T)=u(0); no third-party solver needed",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19, DOI 10.1017/cbo9780511791253",
+      "quantity": "global L2 error after one period (u(T) vs u(0))"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution u(T)=u(0)",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "peak retention after one period (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law: divergence-form advection on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "global mass drift over one period"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "global L2 error after one period"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-3D-TIMEDEP/run.py",
+  "compute_estimate": "~20 min CPU (single core, 32^3 cells P2, ~6283 RK4 steps)"
+}
