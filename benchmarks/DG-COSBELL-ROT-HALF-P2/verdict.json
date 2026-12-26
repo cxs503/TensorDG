@@ -1,0 +1,37 @@
+{
+  "mission_id": "m35345",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "disk_relative_l1": 0.0,
+    "peak_retention": 1.0,
+    "mass_drift_rel": 0.0
+  },
+  "got": {
+    "disk_relative_l1": 0.00153937,
+    "peak_retention": 0.9999968,
+    "mass_drift_rel": -1.504e-09
+  },
+  "rel_error": {
+    "disk_relative_l1": 0.00153937,
+    "peak_retention": 3.2e-06,
+    "mass_drift_rel": 1.504e-09
+  },
+  "tolerance": {
+    "disk_relative_l1": 0.05,
+    "peak_retention": 0.05,
+    "mass_drift_rel": 0.01
+  },
+  "checks": {
+    "disk_l1_pass": true,
+    "peak_retention_pass": true,
+    "mass_drift_pass": true
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35362/benchmarks && PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-HALF-P2/run.py",
+  "artifacts": [
+    "benchmarks/DG-COSBELL-ROT-HALF-P2/case.json",
+    "benchmarks/DG-COSBELL-ROT-HALF-P2/results.json",
+    "benchmarks/DG-COSBELL-ROT-HALF-P2/verdict.json"
+  ],
+  "notes": "All checks passed."
+}

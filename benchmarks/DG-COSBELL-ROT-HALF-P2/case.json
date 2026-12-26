@@ -1,0 +1,44 @@
+{
+  "code": "DG-COSBELL-ROT-HALF-P2",
+  "title": "2D cosine bell rigid-body rotation, half revolution (100x100, P2, CFL 0.5)",
+  "physics": "Inviscid passive scalar (LeVeque C1 cosine bell, center (0.5,0.75), R=0.15) advected by rigid rotation (omega=2*pi) on the periodic unit square; after half a revolution (T=0.5) the bell is rotated 180 deg about the centre, so the exact solution is the rigidly rotated initial field (self-anchored).",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 100,
+    "profile": "cosine bell (LeVeque C1, compact support), center (0.5, 0.75), R=0.15",
+    "final_time": 0.5,
+    "disk_radius": 0.45,
+    "time_stepping": "classical RK4, dt from CFL"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Self-anchored exact solution: rigid rotation with omega=2*pi, u(x,0.5)=u0(R_{-pi} x) (bell rotated 180 deg); no third-party solver needed",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19 (rotating cosine bell), DOI 10.1017/cbo9780511791253",
+      "quantity": "disk-relative L1 error after half revolution (disk |x-(0.5,0.5)|<=0.45)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Self-anchored exact solution u(x,0.5)=u0(R_{-pi} x)",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "peak retention after half revolution (nodal max / exact max)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law: divergence-form advection on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "global mass drift over half revolution"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "disk-relative L1 error after half revolution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-COSBELL-ROT-HALF-P2/run.py",
+  "compute_estimate": "~15 min CPU (single core, ~3142 RK4 steps; half of the full-revolution case)"
+}

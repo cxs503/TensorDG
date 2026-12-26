@@ -1,0 +1,42 @@
+{
+  "benchmark": "DG-COSBELL-ROT-HALF-P2",
+  "params": {
+    "cfl": 0.5,
+    "omega": 6.283185307179586,
+    "degree": 2,
+    "ncells": 100,
+    "profile": "cosine bell (LeVeque C1, compact support), center (0.5, 0.75), R=0.15",
+    "final_time": 0.5,
+    "disk_radius": 0.45,
+    "time_stepping": "classical RK4, dt from CFL"
+  },
+  "metadata": {
+    "ncells": [
+      100,
+      100
+    ],
+    "degree": 2,
+    "final_time": 0.5,
+    "omega": 6.283185307179586,
+    "dt": 0.000225022502250225,
+    "steps": 2222,
+    "device": "cpu",
+    "cfl": 0.5,
+    "xc": 0.5,
+    "yc": 0.75,
+    "R": 0.15
+  },
+  "errors": {
+    "disk_relative_l1": 0.0015393717873953808,
+    "disk_l1_error": 3.23560131465314e-05,
+    "disk_l1_exact": 0.021018972422040958,
+    "peak_retention": 0.9999967981432974,
+    "mass_drift_rel": -1.5039686848781103e-09,
+    "mass_initial": 0.021018972422040958,
+    "mass_final": 0.021018972390429082
+  },
+  "timing": {
+    "simulation_seconds": 192.085,
+    "error_computation_seconds": 0.135
+  }
+}
