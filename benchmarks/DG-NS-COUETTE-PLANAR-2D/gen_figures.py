@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate report figures for DG-NS-COUETTE-PLANAR-2D (m35511).
+"""Generate report figures for DG-NS-COUETTE-PLANAR-2D (m35521).
 
 Figures are injected from ``results.json`` (zero hand-copy):
 1. velocity profile u(y) vs the exact Couette solution;
@@ -28,7 +28,7 @@ ax.plot(y, u, "o-", lw=1.5, ms=4, label="DG/BR1 (P2, 32x16)")
 ax.plot(y, u_exact, "--", lw=1.5, color="k", label="Exact $u=Uy/H$")
 ax.set_xlabel("$y$")
 ax.set_ylabel("$u(y)$")
-ax.set_title("Plane Couette: velocity profile (m35511)")
+ax.set_title("Plane Couette: velocity profile (m35521)")
 ax.legend()
 ax.grid(alpha=0.3)
 fig.tight_layout()

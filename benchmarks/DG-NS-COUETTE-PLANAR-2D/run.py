@@ -81,7 +81,7 @@ def main():
 
     # Write results
     results = {
-        "mission_id": "m35511",
+        "mission_id": "m35521",
         "case_code": "DG-NS-COUETTE-PLANAR-2D",
         "params": params,
         "results": {
@@ -108,7 +108,7 @@ def main():
     verdict = "PASS" if rel_error <= tol else "FAIL"
 
     verdict_data = {
-        "mission_id": "m35511",
+        "mission_id": "m35521",
         "round": 2,
         "verdict": verdict,
         "ref": {
