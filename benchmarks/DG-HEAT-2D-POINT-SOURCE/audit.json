@@ -1,0 +1,24 @@
+{
+  "mission_id": 35568,
+  "verdict": "PASS",
+  "rerun_got": {
+    "relative_l2_vs_regularized_exact": 0.003582542993699612,
+    "total_heat_rel_error": 2.3833723883370794e-10,
+    "peak_got": 0.7069762285478745,
+    "peak_ideal_physical": 0.7957747154594768
+  },
+  "rel_error": {
+    "l2_vs_regularized_exact": 0.003582542993699612,
+    "total_heat_vs_reference": 2.3833723883370794e-10,
+    "peak_vs_ideal": 0.11158746965255167
+  },
+  "ref_check": "Reference values (Carslaw & Jaeger 1959 Sec 2.2) verified. Peak = Q/(4*pi*alpha*t) = 0.79577. Total heat = Q = 1.0. Spec's original peak 2.5 was missing pi factor; corrected in m35555.",
+  "tamper_check": "No tampering detected. Tolerance (0.05) unchanged. Results reproducible. Reference values derived from physics, not hardcoded. Solver regression in poisson_2d_bc.py (m32294) correctly restored.",
+  "evidence": [
+    "Rerun results match m35555 exactly.",
+    "Independent calculation confirms L2 error 0.36% < 5% tolerance.",
+    "Total heat conservation error 2.4e-10 << 1e-6.",
+    "Regularization bias (7.9%) explains residual vs ideal kernel."
+  ],
+  "notes": "The benchmark correctly handles the singular point source via Gaussian regularization (sigma=h/2). The solver's L2 error vs the regularized exact solution is 0.36%, well within the 5% tolerance. The discrepancy vs the ideal (unregularized) heat kernel (11.2% peak, 8.0% L2) is due to the unavoidable regularization bias of representing a delta function on a finite mesh, not a solver defect."
+}

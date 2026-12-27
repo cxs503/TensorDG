@@ -21,6 +21,15 @@ from .poisson_2d_bc import (
     assemble_poisson_2d_bc,
     l2_error_2d,
     solve_poisson_2d_bc,
+    poisson_face_powers_2d,
+    directional_contact_face_powers_2d,
+    poisson_interface_traces_2d,
+    poisson_cell_mean_flux_2d,
+)
+from .transient_diffusion_2d import (
+    solve_transient_diffusion_2d,
+    solve_low_frequency_diffusion_2d,
+    solve_harmonic_diffusion_2d,
 )
 from .differentiable import (
     advance_advection_1d,
@@ -49,6 +58,10 @@ __all__ = [
     # per-side Dirichlet/Neumann data (see
     # docs/reports/tensordg-poisson-neumann-verification.md)
     "solve_poisson_2d_bc", "assemble_poisson_2d_bc", "l2_error_2d",
+    "poisson_face_powers_2d", "directional_contact_face_powers_2d",
+    "poisson_interface_traces_2d", "poisson_cell_mean_flux_2d",
+    "solve_transient_diffusion_2d", "solve_low_frequency_diffusion_2d",
+    "solve_harmonic_diffusion_2d",
     "solve_riemann", "solve_euler_dg_1d", "solve_periodic_euler_dg_1d",
     "solve_euler_2d", "solve_isentropic_vortex", "vortex_error",
     "apply_limiter", "apply_tvb_limiter", "apply_weno_limiter",
