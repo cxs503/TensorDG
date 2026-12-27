@@ -1,0 +1,61 @@
+{
+  "case": "DG-SWE-ROLL-WAVE-1D",
+  "params": {
+    "L": 10.0,
+    "g": 9.81,
+    "S0": 0.01,
+    "h0": 1.0,
+    "u0": 3.0,
+    "cfl": 0.5,
+    "Froude": 0.95,
+    "degree": 2,
+    "domain": "[0, 10.0]",
+    "ncells": 64,
+    "boundary": "periodic",
+    "final_time": 2.0,
+    "initial_condition": "roll wave profile from exact periodic solution"
+  },
+  "ic_meta": {
+    "a": 0.05,
+    "b": 0.0015544456622783587,
+    "lambda": 5.0,
+    "k": 1.2566370614359172,
+    "n_waves": 2,
+    "delta": 0.031088913245567174
+  },
+  "ref": {
+    "c_roll": 3.031088913245567,
+    "mass_conservation_error": 0.0,
+    "well_balanced_error": 0.0
+  },
+  "got": {
+    "c_measured": 2.1211248478739515,
+    "speed_diagnostics": {
+      "c_measured": 2.1211248478739515,
+      "shift_cells": 27.150398052786578,
+      "corr_best": 0.10453574068245736,
+      "corr_second": 0.10453574068245733,
+      "peak_sharp": false,
+      "reliable": false
+    },
+    "mass_rel_err": 4.9027448767446915e-14,
+    "well_balanced_err": 0.1135413669209926,
+    "steps": 814,
+    "t_reached": 2.0,
+    "wall_time_s": 12.230567932128906
+  },
+  "rel_error": {
+    "c_roll": 0.30021028462581884,
+    "mass_conservation": 4.9027448767446915e-14,
+    "well_balanced": 0.1135413669209926
+  },
+  "tolerance": {
+    "rel_tol": 0.05
+  },
+  "checks": {
+    "c_roll": false,
+    "mass_conservation": true,
+    "well_balanced": false
+  },
+  "verdict": "FAIL"
+}
