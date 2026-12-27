@@ -1,0 +1,114 @@
+{
+  "case": "DG-EULER-VORTEX-PAIR-2D",
+  "params": {
+    "cfl": 0.5,
+    "degree": 2,
+    "domain": [
+      0.0,
+      1.0,
+      0.0,
+      1.0
+    ],
+    "ncells": 32,
+    "periodic": true,
+    "final_time": 0.25,
+    "n_vortices": 2,
+    "circulation": 0.05,
+    "core_radius": 0.05,
+    "vortex_centers": [
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.75,
+        0.5
+      ]
+    ],
+    "core_profile": "gaussian_vorticity",
+    "background": {
+      "rho": 1.0,
+      "p": 1.0,
+      "gamma": 1.4
+    }
+  },
+  "solver": {
+    "module": "tensordg.euler_dg_2d.solve_euler_dg_2d",
+    "flux": "hllc",
+    "time_stepping": "SSP-RK3",
+    "initial_projection": "l2",
+    "dtype": "float64"
+  },
+  "meta": {
+    "ncells": [
+      32,
+      32
+    ],
+    "degree": 2,
+    "final_time": 0.25,
+    "steps": 207,
+    "dt": 0.0007247765140954987,
+    "cfl": 0.5,
+    "domain": [
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "periodic": [
+      true,
+      true
+    ],
+    "flux": "hllc",
+    "limiter": "local positivity fallback",
+    "quadrature": 4,
+    "initial_projection": "l2",
+    "device": "cpu",
+    "dtype": "float64",
+    "dofs": 36864
+  },
+  "wall_seconds": 17.607722997665405,
+  "measured": {
+    "total_circulation": 1.2271389823346676e-19,
+    "pos_vorticity_integral": 0.05882013370809698,
+    "neg_vorticity_integral": -0.05882013370809698,
+    "center_pos": [
+      0.25,
+      0.5
+    ],
+    "center_neg": [
+      0.75,
+      0.5
+    ],
+    "separation": 0.5,
+    "centroid_pos": [
+      0.3204074746401374,
+      0.46096809126747523
+    ],
+    "centroid_neg": [
+      0.6794606909840263,
+      0.46096642671587806
+    ],
+    "centroid_separation": 0.3590532163477473,
+    "omega_max": 6.493876392902607,
+    "omega_min": -6.485931217824891
+  },
+  "reference": {
+    "total_circulation": 0.0,
+    "separation": 0.5
+  },
+  "rel_error": {
+    "total_circulation": 2.4542779646693352e-18,
+    "separation": 0.0
+  },
+  "tolerance": 0.01,
+  "pass": {
+    "total_circulation": true,
+    "separation": true
+  },
+  "verdict": "PASS"
+}
