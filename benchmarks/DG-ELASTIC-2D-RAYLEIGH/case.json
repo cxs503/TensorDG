@@ -1,0 +1,51 @@
+{
+  "code": "DG-ELASTIC-2D-RAYLEIGH",
+  "title": "2D Rayleigh surface wave: exact phase velocity and dispersion relation",
+  "mission_id": 35472,
+  "round": 1,
+  "physics": "2-D linear elastodynamics Rayleigh surface wave propagating along a free surface (stress-free boundary). The Rayleigh wave has phase velocity c_R < c_S determined by the secular equation. Tests the free-surface boundary condition and the P-S coupling at the surface.",
+  "params": {
+    "cp": 1.4142135623730951,
+    "cs": 1.0,
+    "mu": 1.0,
+    "lam": 0.0,
+    "rho": 1.0,
+    "cells": [32, 16],
+    "degree": 2,
+    "domain": "[0, 2*pi] x [0, 2]",
+    "boundary": "free surface (sigma_yy=sigma_xy=0), periodic in x",
+    "final_time": 0.5,
+    "wavenumber": 1.0,
+    "initial_condition": "Rayleigh wave profile from exact solution"
+  },
+  "params_note": "Spec listed mu=0.5, lam=1.0, rho=1.0, which is inconsistent with the stated cs=1.0 (it gives cs=sqrt(0.5)=0.7071). The consistent Lamé set for cp=sqrt(2), cs=1.0, rho=1.0 is mu=1.0, lam=0.0 (Poisson nu=0). The run uses the consistent set.",
+  "ref": [
+    {
+      "quantity": "Rayleigh wave speed c_R (dimensionless, c_S=1)",
+      "spec_value": 0.8746235368836413,
+      "verified_value": 0.8740320488976421,
+      "source": "Root of the secular equation (2-r^2)^2 = 4*sqrt(1-r^2/(cp/cs)^2)*sqrt(1-r^2), r=c_R/c_S, cp/cs=sqrt(2) (nu=0); verified by bisection to machine precision (residual 0.0) and by the 2x2 free-surface determinant (residual 1.1e-16). Achenbach (1973) Ch.3; Graff (1975) Sec.3.4. The spec value is NOT a root (residual +1.43e-3).",
+      "status": "CORRECTED"
+    },
+    {
+      "quantity": "surface displacement ratio v/u at the free surface (dimensionless)",
+      "spec_value": -0.550882802856893,
+      "verified_value": 1.2720196495140677,
+      "verified_value_note": "v/u is purely imaginary, +1.2720196495140677*i (v and u are 90 deg out of phase); |v/u| = alpha+beta = 1.2720196495140677 with alpha=sqrt(1-c_R^2/c_P^2), beta=sqrt(1-c_R^2/c_S^2). Derived from the exact mode shape (Achenbach 1973 Ch.3). The spec value matches no standard convention found.",
+      "status": "CORRECTED"
+    },
+    {
+      "quantity": "energy decay rate with depth (dimensionless, 1/length)",
+      "spec_value": 0.0,
+      "verified_value": 0.48586827175664576,
+      "verified_value_note": "Exact dominant (slowest) decay rate is beta = sqrt(1-c_R^2/c_S^2) = 0.48586827175664576 (the S part decays slowest and dominates at depth). The spec value 0.0 is ill-posed: rel_error = |got-ref|/|ref| divides by zero.",
+      "status": "CORRECTED"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative error of Rayleigh wave speed c_R"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ELASTIC-2D-RAYLEIGH/run.py",
+  "compute_estimate": "~3-5 min CPU local (32x16 cells P2, two configurations)"
+}

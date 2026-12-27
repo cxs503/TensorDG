@@ -1,0 +1,30 @@
+{
+  "mission_id": 35472,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "cR_over_cs": 0.8740320488976421,
+    "surface_abs_v_over_u": 1.2720196495140692,
+    "energy_decay_rate_beta": 0.48586827175664576
+  },
+  "got": {
+    "cR_over_cs": null,
+    "cR_over_cs_note": "unmeasurable: k=1 mode blows up in the free-surface configuration",
+    "k1_mode_amp_growth_0.1_to_0.5": 6.321270459378347e+25,
+    "l2_norm_ratio_0.1_to_0.5": 6.267325371782721e+25,
+    "control_periodic_l2_norm_ratio_0.1_to_0.5": 1.0210768344723755
+  },
+  "rel_error": {
+    "cR_over_cs": null
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative error of Rayleigh wave speed c_R"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-ELASTIC-2D-RAYLEIGH/run.py",
+  "artifacts": [
+    "benchmarks/DG-ELASTIC-2D-RAYLEIGH/results.json",
+    "benchmarks/DG-ELASTIC-2D-RAYLEIGH/case.json"
+  ],
+  "notes": "Honest FAIL. (1) Reference corrections: spec c_R/cs=0.8746235368836413 is not a root of the secular equation (residual +1.43e-3); verified c_R/cs=0.8740320488976421 (residual 0.0; Achenbach 1973 Ch.3). Spec v/u=-0.550882802856893 matches no exact mode-shape convention; verified v/u=+1.2720196495140677i (|v/u|=alpha+beta). Spec decay-rate ref 0.0 is ill-posed (division by zero); exact dominant rate beta=0.48586827175664576. Spec Lam\u00e9 params (mu=0.5, lam=1.0) inconsistent with stated cs=1.0; run uses mu=1.0, lam=0.0. (2) Failure mode: with the closest available configuration (free surface at top, bc_y='free-rigid'), the k=1 mode amplitude grows x6.3e+25 (L2 norm x6.3e+25) over t=0.1..0.5 -- exponential blow-up, phase velocity unmeasurable. Control run with bc_y='periodic' (same IC, interior operator only) is neutral (L2 norm ratio 1.021) -> the instability is in the boundary-flux path (_boundary_flux_y), consistent with the module's EXPERIMENTAL/NOT VERIFIED status (docs/CASE-DG-ELASTIC-2D-PSV.md, CASE-DG-ELASTIC-2D-PSV-FIX-m17172.md: semi-discrete spectrum still has max Re(eig)=3.71>0). (3) The spec's required BC (free surface at y=0/bottom) is not implemented in tensordg.elastic_2d at all. (4) Domain depth 2 is insufficient: the exact Rayleigh wave decays only to exp(-2*beta)=0.378 at the opposite boundary, so boundary contamination is unavoidable in this box. Next steps (solver team, not this mission): fix/verify the boundary flux, implement the bottom-free BC, re-verify on a deep box (depth >= 10/beta ~ 20) or with a PML, and correct the case-spec references."
+}
