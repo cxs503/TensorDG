@@ -1,0 +1,65 @@
+[
+  {
+    "var": "ny",
+    "ny": 8,
+    "degree": 1,
+    "final_time": 0.1,
+    "rel_l2": 3.765870768136215e-06
+  },
+  {
+    "var": "ny",
+    "ny": 16,
+    "degree": 1,
+    "final_time": 0.1,
+    "rel_l2": 1.7383422725598242e-06
+  },
+  {
+    "var": "ny",
+    "ny": 32,
+    "degree": 1,
+    "final_time": 0.1,
+    "rel_l2": 1.5568908333161027e-06
+  },
+  {
+    "var": "degree",
+    "ny": 16,
+    "degree": 1,
+    "final_time": 0.1,
+    "rel_l2": 1.7383422725598242e-06
+  },
+  {
+    "var": "degree",
+    "ny": 16,
+    "degree": 2,
+    "final_time": 0.1,
+    "rel_l2": 1.7362689331557669e-06
+  },
+  {
+    "var": "degree",
+    "ny": 16,
+    "degree": 3,
+    "final_time": 0.1,
+    "rel_l2": 1.760859843464101e-06
+  },
+  {
+    "var": "final_time",
+    "ny": 16,
+    "degree": 2,
+    "final_time": 0.1,
+    "rel_l2": 1.7362689331557669e-06
+  },
+  {
+    "var": "final_time",
+    "ny": 16,
+    "degree": 2,
+    "final_time": 0.5,
+    "rel_l2": 7.268614672232872e-05
+  },
+  {
+    "var": "final_time",
+    "ny": 16,
+    "degree": 2,
+    "final_time": 1.0,
+    "rel_l2": 0.0001787677665469303
+  }
+]
