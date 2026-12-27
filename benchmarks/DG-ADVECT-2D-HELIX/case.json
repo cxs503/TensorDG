@@ -1,8 +1,8 @@
 {
   "code": "DG-ADVECT-2D-HELIX",
   "title": "2D helical (rotational) advection of a cosine-bell pulse on [-1,1]x[-1,1]",
-  "mission_id": 35479,
-  "round": 1,
+  "mission_id": 35500,
+  "round": 2,
   "physics": "2-D linear advection with a helical (rotational) velocity field v = (-omega*y, omega*x). A scalar pulse initially at (x0, y0) rotates around the origin with angular velocity omega. Unlike rigid-body rotation (constant omega), the helical field has zero divergence and preserves the scalar exactly. Tests the DG scheme's ability to handle rotational advection with non-trivial streamlines.",
   "params": {
     "cfl": 0.5,
@@ -11,7 +11,7 @@
     "domain": "[-1, 1] x [-1, 1]",
     "ncells": 64,
     "boundary": "periodic",
-    "final_time": 1.0,
+    "final_time": 6.283185307179586,
     "pulse_center": [0.5, 0.0],
     "pulse_radius": 0.15,
     "initial_condition": "cosine bell pulse at (0.5, 0.0)"
@@ -44,5 +44,6 @@
     "quantity": "L2 error after one rotation"
   },
   "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-HELIX/run.py",
-  "compute_estimate": "~5 min CPU (64x64 cells, P2, RK4 to t=1.0)"
+  "compute_estimate": "~10 min CPU (64x64 cells, P2, RK4 to t=2*pi)",
+  "notes": "final_time corrected from 1.0 to 2*pi (one full rotation period). Original design value 1.0 was inconsistent with reference values claiming 'after one rotation' (T=2*pi/omega=2*pi). See verdict.json for details."
 }
