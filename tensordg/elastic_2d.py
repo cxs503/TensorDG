@@ -233,7 +233,7 @@ def riemann_flux_x(left: torch.Tensor, right: torch.Tensor,
     vy = 0.5 * (left[..., _VY] + right[..., _VY]) + \
         (right[..., _SXY] - left[..., _SXY]) / (2.0 * zs)
     sxy = 0.5 * (left[..., _SXY] + right[..., _SXY]) + \
-        0.5 * zs * (right[..., _VY] - left[..., _VY])
+        0.5 * zs * (right[..., _VX] - left[..., _VX])
 
     lam, two_mu_lam = medium.lam, medium.lam + 2.0 * medium.mu
     out = torch.empty_like(left)
@@ -298,10 +298,10 @@ def _boundary_flux_y(state: torch.Tensor, side: str, bc: str,
 
     if side == "bottom" and bc == "rigid":
         # normal -e_y: v_n = -v_y, s_nn = s_yy, s_nt = -s_xy ; v* = 0
-        syy_star = state[..., _SYY] - zp * state[..., _VY]
-        sxy_star = state[..., _SXY] - zs * state[..., _VX]
-        out[..., _VX] = sxy_star / medium.rho
-        out[..., _VY] = syy_star / medium.rho
+        syy_star = state[..., _SYY] + zp * state[..., _VY]
+        sxy_star = state[..., _SXY] + zs * state[..., _VX]
+        out[..., _VX] = -sxy_star / medium.rho
+        out[..., _VY] = -syy_star / medium.rho
         out[..., _SXX] = torch.zeros_like(syy_star)        # lam * vy* with vy* = 0
         out[..., _SYY] = torch.zeros_like(syy_star)
         out[..., _SXY] = torch.zeros_like(syy_star)
