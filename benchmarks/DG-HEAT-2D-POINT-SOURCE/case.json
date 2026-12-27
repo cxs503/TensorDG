@@ -1,0 +1,69 @@
+{
+  "code": "DG-HEAT-2D-POINT-SOURCE",
+  "title": "2D heat equation with point source: exact fundamental solution (heat kernel)",
+  "mission_id": 35555,
+  "round": 1,
+  "physics": "2-D heat equation u_t = alpha*laplacian(u) + Q*delta(x-x0)*delta(y-y0)*delta(t) (impulsive point source at (x0,y0), t=0). Exact solution is the 2D heat kernel (fundamental solution) Q/(4*pi*alpha*t)*exp(-r^2/(4*alpha*t)). Tests the DG scheme's ability to handle a singular (point) source and the correct diffusion operator.",
+  "interpretation_note": "The design spec wrote the source as a time-independent Q*delta(x)*delta(y). Read literally (continuous source, u(0)=0) the on-source temperature diverges logarithmically and the heat-kernel peak reference is not the exact solution. The spec's own references (peak = Q/(4*pi*alpha*t) = heat-kernel peak; total heat = 1.0 = Q conserved) are self-consistent only for an IMPULSIVE point source (delta in space and time), i.e. an initial delta u(x,0)=Q*delta. We therefore solve u_t = alpha*lap(u) with initial condition Q*delta (regularized), homogeneous Dirichlet boundaries, which is the well-posed problem the references describe.",
+  "params": {
+    "Q": 1.0,
+    "alpha": 1.0,
+    "cells": [32, 32],
+    "degree": 2,
+    "domain": "[-5, 5] x [-5, 5]",
+    "boundary": "Dirichlet u=0 at boundaries (far-field approximation)",
+    "final_time": 0.1,
+    "source_pos": [0.0, 0.0],
+    "initial_condition": "u(x,y,0) = Q*delta(x)*delta(y) (impulsive point source; regularized numerically)"
+  },
+  "solver_mapping": {
+    "note": "tensordg.transient_diffusion_2d.solve_transient_diffusion_2d assembles on the unit square [0,1]^2. Physical domain [-5,5]^2 (L=10) is mapped by xi=(x+5)/10. With v(xi,tau)=u(x,t), tau=alpha*t/L^2, the scaled problem is v_tau = lap(v) on [0,1]^2, v=0 on boundary, v(xi,0)=(Q/L^2)*delta(xi-0.5)*delta(eta-0.5).",
+    "L": 10.0,
+    "tau_end": 0.001,
+    "scaled_source_strength": 0.01
+  },
+  "regularization": {
+    "method": "Gaussian initial condition of width sigma (L2-projected by the solver onto the DG space)",
+    "sigma": 0.015625,
+    "sigma_over_h": 0.5,
+    "rationale": "smallest resolvable width (sigma = h/2, h=1/32) to minimize regularization bias while keeping the source representable on the mesh"
+  },
+  "time_integration": {
+    "method": "theta",
+    "theta": 0.5,
+    "nsteps": 200
+  },
+  "ref": [
+    {
+      "quantity": "peak temperature at source",
+      "unit": "dimensionless",
+      "value": 0.7957747154594768,
+      "value_spec_original": 2.5,
+      "source": "Exact 2D heat kernel: u(0,0,t) = Q/(4*pi*alpha*t)",
+      "locator": "Carslaw & Jaeger (1959) Conduction of Heat in Solids, Oxford Univ. Press, Sec. 2.2 (fundamental solution); also standard heat-kernel formula",
+      "correction": "spec value 2.5 = Q/(4*alpha*t) is missing the factor pi; corrected to Q/(4*pi*alpha*t) = 0.7957747"
+    },
+    {
+      "quantity": "total heat content",
+      "unit": "dimensionless",
+      "value": 1.0,
+      "value_spec_original": 1.0,
+      "source": "Impulsive point source injects total heat Q at t=0; heat is conserved by the heat equation (neglecting negligible Dirichlet boundary loss at t=0.1, kernel std 0.447 vs boundary distance 5 ~ 11 std)",
+      "locator": "Carslaw & Jaeger (1959) Sec. 2.2; mass conservation of the heat kernel (integral of fundamental solution = 1)",
+      "correction": "spec value 1.0 is correct for the impulsive source; the spec's stated formula 'Q*t' (=0.1) applies to a continuous source and is inconsistent with the heat-kernel peak reference"
+    },
+    {
+      "quantity": "L2 error vs exact solution",
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact heat kernel solution",
+      "locator": "Carslaw & Jaeger (1959) Sec. 2.2; computed from the analytical formula"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "relative L2 error vs exact solution"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-HEAT-2D-POINT-SOURCE/run.py",
+  "compute_estimate": "~5 min CPU (32x32 cells P2)"
+}

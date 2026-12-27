@@ -1,0 +1,31 @@
+{
+  "case": "DG-HEAT-2D-POINT-SOURCE",
+  "params": {
+    "Q": 1.0,
+    "alpha": 1.0,
+    "ncells": 32,
+    "degree": 2,
+    "t_end_physical": 0.1,
+    "L": 10.0,
+    "tau_end_scaled": 0.001,
+    "sigma": 0.015625,
+    "sigma_over_h": 0.5,
+    "theta": 0.5,
+    "nsteps": 200
+  },
+  "relative_l2_vs_regularized_exact": 0.003582542993699612,
+  "absolute_l2_vs_regularized_exact": 0.00021333467234363796,
+  "reference_l2_regularized_exact": 0.059548391385341626,
+  "relative_l2_vs_ideal_heat_kernel": 0.0803940020442758,
+  "absolute_l2_vs_ideal_heat_kernel": 0.005071118028331689,
+  "reference_l2_ideal_heat_kernel": 0.06307831305050401,
+  "regularization_bias_l2": 0.07910795093502368,
+  "peak_got": 0.7069762285478745,
+  "peak_exact_regularized": 0.7090023815157424,
+  "peak_exact_ideal": 0.7957747154594766,
+  "peak_ideal_physical": 0.7957747154594768,
+  "peak_rel_error_vs_ideal": 0.11158746965255167,
+  "total_heat_got": 0.9999999997616628,
+  "total_heat_ref": 1.0,
+  "total_heat_rel_error": 2.3833723883370794e-10
+}
