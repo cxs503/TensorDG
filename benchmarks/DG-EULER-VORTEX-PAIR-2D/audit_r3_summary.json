@@ -1,0 +1,46 @@
+{
+  "rerun": {
+    "job_id": "cj16383",
+    "wall_seconds": 284.16768193244934,
+    "verdict": "PASS",
+    "got": {
+      "total_circulation": -3.626492154330482e-19,
+      "separation": 0.5,
+      "pos_vorticity_integral": 0.05947811292149724,
+      "neg_vorticity_integral": -0.05947811292149723,
+      "centroid_separation": 0.35489312824639263,
+      "omega_max": 6.35075101386265,
+      "omega_min": -6.352089737541188
+    }
+  },
+  "prior": {
+    "mission_id": 35626,
+    "wall_seconds": 318.4988570213318,
+    "got": {
+      "total_circulation": 5.615166695805969e-19,
+      "separation": 0.5,
+      "pos_vorticity_integral": 0.05947811292149734,
+      "neg_vorticity_integral": -0.05947811292149733,
+      "centroid_separation": 0.3548931282463917,
+      "omega_max": 6.350751013862771,
+      "omega_min": -6.352089737541071
+    }
+  },
+  "ref": {
+    "total_circulation": 0.0,
+    "separation": 0.5
+  },
+  "rel_error_rerun": {
+    "total_circulation": 7.252984308660964e-18,
+    "separation": 0.0
+  },
+  "rel_error_prior": {
+    "total_circulation": 1.1230333391611938e-17,
+    "separation": 0.0
+  },
+  "tolerance": 0.01,
+  "pass": {
+    "total_circulation": true,
+    "separation": true
+  }
+}
