@@ -1,0 +1,50 @@
+{
+ "code": "DG-NS-COUETTE-PLANAR-2D",
+ "title": "2D plane Couette flow: exact linear velocity profile between moving plates",
+ "physics": "2-D incompressible Navier-Stokes plane Couette flow: two infinite parallel plates separated by distance H, bottom plate at rest, top plate moving at velocity U. The exact solution is u(y) = U*y/H, v=0, p=const. This tests the no-slip boundary condition and viscous momentum diffusion in the DG formulation.",
+ "params": {
+  "H": 1.0,
+  "U": 1.0,
+  "Re": 100.0,
+  "mu": 0.01,
+  "rho": 1.0,
+  "cells": [
+   32,
+   16
+  ],
+  "degree": 2,
+  "domain": "[0, 6.283185307179586] x [0, 1]",
+  "boundary": "no-slip: u(0)=0, u(H)=U; periodic in x",
+  "final_time": 0.1,
+  "initial_condition": "u(y) = U*y/H, v=0, p=0"
+ },
+ "ref": [
+  {
+   "unit": "dimensionless (U=1)",
+   "value": 0.5,
+   "source": "Exact Couette solution u(y) = U*y/H",
+   "locator": "Schlichting (1979) Boundary-Layer Theory, McGraw-Hill, Sec. 8.1; White (2006) Viscous Fluid Flow, McGraw-Hill, Sec. 5-3",
+   "quantity": "velocity profile u(y) at y=0.5"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.01,
+   "source": "Exact tau_w = mu * du/dy|_y=0 = mu * U/H",
+   "locator": "Schlichting (1979) Sec. 8.1",
+   "quantity": "wall shear stress tau_w at bottom plate"
+  },
+  {
+   "unit": "dimensionless (relative L2)",
+   "value": 0.0,
+   "source": "Exact solution u(y) = U*y/H, v=0",
+   "locator": "Schlichting (1979) Sec. 8.1; computed from the analytical profile",
+   "quantity": "L2 error of velocity profile vs exact"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.03,
+  "quantity": "relative L2 error of velocity profile"
+ },
+ "suggested_command": "PYTHONPATH=TensorDG:. python3 benchmarks/DG-NS-COUETTE-PLANAR-2D/run.py",
+ "compute_estimate": "~3 min CPU (32x16 cells P2)"
+}
