@@ -1,52 +1,52 @@
 {
-  "code": "DG-SWE-ROLL-WAVE-1D",
-  "title": "1D roll wave on inclined plane: exact periodic solution of SWE with gravity source",
-  "mission_id": 35471,
-  "round": 1,
-  "physics": "1-D shallow water equations on an inclined plane with slope S0. A roll wave is a periodic solution where the free surface oscillates while propagating downstream. The exact solution satisfies the balance between gravity source term and convective acceleration. Tests the well-balanced property of the DG scheme for the SWE with source terms.",
-  "params": {
-    "L": 10.0,
-    "g": 9.81,
-    "S0": 0.01,
-    "h0": 1.0,
-    "u0": 3.0,
-    "cfl": 0.5,
-    "Froude": 0.95,
-    "degree": 2,
-    "domain": "[0, 10.0]",
-    "ncells": 64,
-    "boundary": "periodic",
-    "final_time": 2.0,
-    "initial_condition": "roll wave profile from exact periodic solution"
+ "code": "DG-SWE-ROLL-WAVE-1D",
+ "title": "1D roll wave on inclined plane: exact periodic solution of SWE with gravity source",
+ "mission_id": 35506,
+ "round": 2,
+ "physics": "1-D shallow water equations on an inclined plane with slope S0. A roll wave is a periodic solution where the free surface oscillates while propagating downstream. The exact solution satisfies the balance between gravity source term and convective acceleration. Tests the well-balanced property of the DG scheme for the SWE with source terms.",
+ "params": {
+  "L": 10.0,
+  "g": 9.81,
+  "S0": 0.01,
+  "h0": 1.0,
+  "u0": 3.0,
+  "cfl": 0.5,
+  "Froude": 0.95,
+  "degree": 2,
+  "domain": "[0, 10.0]",
+  "ncells": 64,
+  "boundary": "periodic",
+  "final_time": 2.0,
+  "initial_condition": "roll wave profile from exact periodic solution"
+ },
+ "ref": [
+  {
+   "unit": "m/s",
+   "value": 3.031088913245567,
+   "source": "Exact roll wave speed from the periodic solution of SWE with gravity source",
+   "locator": "Whitham (1958) Linear and Nonlinear Waves, Wiley, Ch. 19; Benney (1966) J. Math. Phys. 45, 150",
+   "quantity": "wave speed c_roll"
   },
-  "ref": [
-    {
-      "unit": "m/s",
-      "value": 3.031088913245567,
-      "source": "Exact roll wave speed from the periodic solution of SWE with gravity source",
-      "locator": "Whitham (1958) Linear and Nonlinear Waves, Wiley, Ch. 19; Benney (1966) J. Math. Phys. 45, 150",
-      "quantity": "wave speed c_roll"
-    },
-    {
-      "unit": "dimensionless (relative)",
-      "value": 0.0,
-      "source": "Mass conservation: d/dt int h dx = 0 for periodic BC",
-      "locator": "Standard SWE mass balance; exact for the periodic solution",
-      "quantity": "periodic mass conservation error"
-    },
-    {
-      "unit": "dimensionless (relative)",
-      "value": 0.0,
-      "source": "Well-balanced property: gravity source exactly balances hydrostatic pressure gradient for the exact solution",
-      "locator": "Bouchut (2004) Nonlinear Stability of Finite Volume Methods for Hyperbolic Conservation Laws; Audusse et al. (2004) M2AN 38",
-      "quantity": "well-balanced error: source vs flux gradient"
-    }
-  ],
-  "tolerance": {
-    "rel_tol": 0.05,
-    "quantity": "well-balanced error: source vs flux gradient"
+  {
+   "unit": "dimensionless (relative)",
+   "value": 0.0,
+   "source": "Mass conservation: d/dt int h dx = 0 for periodic BC",
+   "locator": "Standard SWE mass balance; exact for the periodic solution",
+   "quantity": "periodic mass conservation error"
   },
-  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-SWE-ROLL-WAVE-1D/run.py",
-  "compute_estimate": "~5 min CPU (64 cells P2)",
-  "interpretation_notes": "The roll wave is constructed as a small-amplitude periodic traveling wave h(x,0)=h0+a*cos(2*pi*x/lambda), u(x,0)=u0+b*cos(2*pi*x/lambda) with b=(c_roll-u0)*a/h0 from the linearized mass relation HU=cH-Q. The wave speed c_roll is the reference value. The well-balanced error is the L2 deviation of the DG solution from the exact traveling wave profile shifted by c_roll*t, normalized by the L2 norm of the profile."
+  {
+   "unit": "dimensionless (relative)",
+   "value": 0.0,
+   "source": "Well-balanced property: gravity source exactly balances hydrostatic pressure gradient for the exact solution",
+   "locator": "Bouchut (2004) Nonlinear Stability of Finite Volume Methods for Hyperbolic Conservation Laws; Audusse et al. (2004) M2AN 38",
+   "quantity": "well-balanced error: source vs flux gradient"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "well-balanced error: source vs flux gradient"
+ },
+ "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-SWE-ROLL-WAVE-1D/run.py",
+ "compute_estimate": "~5 min CPU (64 cells P2)",
+ "interpretation_notes": "The roll wave is constructed as a small-amplitude periodic traveling wave h(x,0)=h0+a*cos(2*pi*x/lambda), u(x,0)=u0+b*cos(2*pi*x/lambda) with b=(c_roll-u0)*a/h0 from the linearized mass relation HU=cH-Q. The wave speed c_roll is the reference value. The well-balanced error is the L2 deviation of the DG solution from the exact traveling wave profile shifted by c_roll*t, normalized by the L2 norm of the profile."
 }

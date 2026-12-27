@@ -42,7 +42,7 @@
     "well_balanced_err": 0.1135413669209926,
     "steps": 814,
     "t_reached": 2.0,
-    "wall_time_s": 12.230567932128906
+    "wall_time_s": 12.411949396133423
   },
   "rel_error": {
     "c_roll": 0.30021028462581884,

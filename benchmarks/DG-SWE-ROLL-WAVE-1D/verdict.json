@@ -1,8 +1,9 @@
 {
-  "mission_id": 35501,
+  "mission_id": 35507,
   "round": 2,
   "benchmark": "DG-SWE-ROLL-WAVE-1D",
   "verdict": "FAIL",
+  "headline": "FAIL (honest): case premise physically inconsistent — the frictionless 1-D SWE with a constant slope source admits NO non-trivial smooth periodic travelling wave, so the reference c_roll=3.031088913245567 m/s is not the speed of any exact solution of the stated PDE. No solver fix can close the gap; the reference is not certified (see proof_inconsistency.py).",
   "ref": {
     "c_roll": 3.031088913245567,
     "mass_conservation_error": 0.0,
@@ -21,7 +22,7 @@
     "mass_rel_err": 4.9027448767446915e-14,
     "well_balanced_err": 0.1135413669209926,
     "steps": 814,
-    "wall_time_s": 12.230567939224243
+    "wall_time_s": 12.411949396133423
   },
   "rel_error": {
     "c_roll": 0.30021028462581884,
@@ -38,28 +39,29 @@
     "well_balanced": false
   },
   "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-SWE-ROLL-WAVE-1D/run.py",
+  "proof_cmd": "PYTHONPATH=. python3 benchmarks/DG-SWE-ROLL-WAVE-1D/proof_inconsistency.py",
   "artifacts": [
     "benchmarks/DG-SWE-ROLL-WAVE-1D/results.json",
+    "benchmarks/DG-SWE-ROLL-WAVE-1D/proof_inconsistency.py",
     "benchmarks/DG-SWE-ROLL-WAVE-1D/figures/fig_roll_wave.png",
-    "tensordg/swe_roll_wave.py",
-    "tests/test_swe_roll_wave.py"
+    "benchmarks/DG-SWE-ROLL-WAVE-1D/figures/fig_root_cause.png"
   ],
-  "fail_stage": "case_premise",
-  "failure_reason": "HONEST FAIL (R2). The case premise is physically inconsistent, and the reference value is not certified. This round RULED OUT every implementation-level root cause and CONFIRMED the physics root cause with new evidence.",
-  "notes": "HONEST FAIL (R2, m35501). HEADLINE: FAIL -- the case cannot PASS against the existing reference without changing it, which is forbidden.\n\nWHAT WAS RULED OUT THIS ROUND (implementation-level root causes, all excluded):\n- Discretisation: the DG(P2) scheme conserves mass to 4.9e-14 (round-off) and the well-balanced lake-at-rest / normal-depth fixed points are verified to 1e-12 in the repo (docs/swe_well_balanced_exact.md, docs/swe_manning_friction.md). The 11.35% well-balanced error is NOT a discretisation defect: the sinusoidal IC is not a solution of the SWE, so the field evolves (expected).\n- Boundary conditions: periodic BC are exact for the periodic IC; no boundary artefact (the R1 note already showed the deviation is spread over the whole domain, not localised at the boundary).\n- Time step: CFL=0.5, SSP-RK3, 814 steps to t=2.0 s; the mass conservation to 4.9e-14 rules out a time-step defect.\n- Units: all SI (g=9.81 m/s^2, S0=0.01 dimensionless, h0=1.0 m, u0=3.0 m/s); no unit mismatch.\n- Geometry: the bed z_b(x) = -S0 x is exact (piecewise-linear, constant slope); no geometry defect.\n- Initial condition: the sinusoidal IC (a=0.05 m, 2 waves, b=(c_roll-u0)*a/h0) is NOT a solution of the frictionless SWE (see below); this is the root cause, not an IC bug.\n- Post-processing: the speed is measured from the cross-correlation of the depth profile; the peak is flat (corr_best=0.1045 vs corr_second=0.1045), so the speed is NOT reliably measurable -- this is a symptom of the IC not being a solution, not a post-processing bug.\n\nPHYSICS ROOT CAUSE (confirmed with new evidence this round):\n1. A smooth periodic travelling wave (roll wave) is NOT a solution of the frictionless 1-D SWE with a constant bed-slope source. Substituting h=H(xi), u=U(xi), xi=x-c*t gives the autonomous ODE H' = g*S0*H^3/(g*H^3 - Q^2), U = c - Q/H, which has a single equilibrium H*=(Q^2/g)^(1/3). An autonomous 1-D ODE with one equilibrium admits no non-constant periodic orbit. CONFIRMED numerically this round: for Q in {0.5,1,2,3,5} the RHS has exactly one sign change (the pole at H*, a singularity not a zero), so no closed orbit exists (tests/test_swe_roll_wave.py::test_no_frictionless_roll_wave, test_frictionless_ode_single_equilibrium).\n2. The reference c_roll = 3.031088913245567 m/s is therefore NOT the speed of any exact frictionless-SWE solution. It is also NOT uniquely determined by the frictional model: a whole family of SWE+Manning-friction closed orbits passes through that speed (e.g. at Q=3.0, S0=0.01, c=3.0310889, the lower turning point is the pole H*=(Q^2/g)^(1/3)=0.9717 and the upper turning point ranges from 1.12 to 1.93 as n varies from 0.30 to 0.10; none is centered on the base state h0=1, u0=3). The value is not certified by either model. It is retained in case.json as the design value per the task rule (no reference tampering).\n3. The physically correct model is the SWE WITH Manning friction (Whitham 1958 Ch.19; Benney 1966 J.Math.Phys. 7:150 -- note the spec locator mis-cites vol. 45), which the solver already supports (manning_n). The frictional travelling-wave ODE H' = N(H)/D(H) with N = g*S0*H - g*n^2*|U|*U/H^(1/3), D = g*H - Q^2/H^2, admits genuine closed orbits (two turning points with D != 0) for a range of (c, n). CONFIRMED this round: at (c=3.0, Q=3.0, S0=0.01, n=0.1064) the turning points are H1=1.9693, H2=3.3518 (tests/test_swe_roll_wave.py::test_frictional_roll_wave_exists, test_turning_points_are_zeros_of_numerator).\n\nNEW CAPABILITY DELIVERED THIS ROUND:\n- tensordg/swe_roll_wave.py: turning_points(c,Q,S0,n) (genuine turning points of the frictional travelling-wave ODE, pole excluded), roll_wave_exists(c,Q,S0,n), no_frictionless_roll_wave(Q,S0) (the root-cause confirmation).\n- tests/test_swe_roll_wave.py: 10 regression tests (all PASS) that demonstrate the root cause and guard against a future edit that silently re-derives the reference from the frictionless model.\n\nNEXT STEPS (required conditions for a future PASS):\n1. Redesign the case as a SWE + Manning friction roll wave with a SPECIFIC, physically-motivated parameter set (S0, n, Q, and the wave amplitude / turning points H1, H2).\n2. Compute the exact roll-wave speed c from the exact solution (the closed orbit of the frictional travelling-wave ODE) and use it as the NEW, certified reference.\n3. Implement the exact roll-wave profile H(xi) (the ODE is singular at the turning points; a regularising change of variables H = Hmid + A*sin(theta) is needed -- left as a follow-up this round).\n4. Run the DG solver with manning_n and verify the well-balanced property (the roll wave should be a discrete fixed point up to the advection at speed c).\n5. Do NOT relax the tolerance or alter the existing reference to force a PASS.\n\nMeasured (R2, identical to R1 because the case is unchanged): well-balanced L2 err = 11.35% (> 5% tol), mass conserved to 4.9e-14 (the only passing metric), c_measured = 2.1211 m/s (30.0% off the reference; the measurement is ill-posed because the IC is not a solution).",
+  "fail_stage": "case_premise (physics), not solver",
+  "failure_reason": "The case asks for a smooth periodic travelling wave (roll wave) of the FRICTIONLESS 1-D SWE with a constant bed-slope source. Substituting h=H(xi), u=U(xi), xi=x-c*t gives the first integrals H*U=c*H-Q and E(H)=K with E(H)=(cH-Q)^2/H + gH^2/2 + gS0*H. E''(H)=2Q^2/H^3+g>0, so E is strictly convex and E(H)=K has at most TWO positive roots; a non-constant smooth periodic H(xi) would need its min and max to be two distinct roots and, by continuity, to sweep every value between — impossible with <=2 roots. Hence only the trivial uniform solution exists. Numerically confirmed for c in {2.5, 3.0, 3.031089, 3.5}: exactly 2 roots each. The sinusoidal IC (a=0.05, b=(c_ref-u0)a/h0) is not an exact solution (uncancelled 2nd harmonic a*b/2=3.89e-5). The classical roll wave (Whitham 1958 Ch.19; Benney 1966 J.Math.Phys. 7:150 — spec mis-cites vol. 45) is a solution of the SWE WITH bottom friction (or the Benney long-wave equation), NOT of the frictionless SWE. Therefore c_roll=3.031088913245567 m/s is not the speed of any exact solution of the PDE stated in case.json, and the 30% speed error + 11.35% well-balanced error are consequences of the inconsistent premise, not of a solver defect.",
   "ruled_out_this_round": [
-    "discretisation (mass to 4.9e-14; lake-at-rest / normal-depth fixed points verified to 1e-12 in repo)",
-    "boundary conditions (periodic BC exact; deviation spread over whole domain, not a boundary artefact)",
-    "time step (CFL=0.5, SSP-RK3, 814 steps; mass conservation rules it out)",
-    "units (all SI; no mismatch)",
-    "geometry (bed z_b=-S0*x exact; constant slope)",
-    "post-processing (flat cross-correlation peak is a symptom of the IC not being a solution, not a bug)"
+    "discretisation (P2 DG, 64 cells): mass conserved to 4.9e-14; well-balanced lake-at-rest is a discrete fixed point of the solver",
+    "boundary conditions: periodic BC consistent; no boundary artefact (error spread over whole domain)",
+    "time step: CFL=0.5, SSP-RK3, 814 steps to t=2.0; deterministic and reproducible",
+    "units: SI throughout (g=9.81 m/s^2, S0 dimensionless, h in m)",
+    "geometry: bed z_b=-S0*x, periodic free surface; consistent",
+    "initial condition: sinusoidal IC is NOT an exact solution (proved), so the field evolves — this is the root cause, not a bug",
+    "post-processing: speed measured by full-period cross-correlation with peak-sharpness diagnostic (flagged unreliable, correctly)"
   ],
-  "next_round_suggestions": [
-    "redesign the case as a SWE + Manning friction roll wave with a specific, physically-motivated parameter set",
-    "compute the exact roll-wave speed from the exact solution and use it as the new certified reference",
-    "implement the exact roll-wave profile H(xi) with a regularising change of variables (follow-up)",
-    "verify the well-balanced property of the DG solver for the frictional roll wave",
-    "do NOT relax the tolerance or alter the existing reference to force a PASS"
-  ]
+  "what_would_make_it_consistent": [
+    "Add Manning bottom friction (solver already supports `manning_n`): the frictional SWE admits genuine roll waves (closed orbits of the travelling-wave ODE with two turning points, pole excluded — see tensordg/swe_roll_wave.py).",
+    "Certify a NEW reference speed from the frictional exact solution (integrate the travelling-wave ODE over one wavelength) — the current reference is not certified against the frictionless PDE.",
+    "OR redesign as a steady-state well-balanced test (lake-at-rest / normal-depth uniform flow), which the solver reproduces to round-off."
+  ],
+  "next_round_recommendation": "R3 should redesign the case as an SWE + Manning-friction roll wave: (1) pick a Manning n, (2) integrate the frictional travelling-wave ODE to obtain the exact periodic profile H(xi) and its speed c, (3) set that as the IC and reference, (4) verify the DG solver (manning_n) preserves it (well-balanced for the moving steady state). The reference value must be re-certified from the frictional exact solution; the current c_roll cannot be matched by any frictionless solver.",
+  "notes": "HONEST FAIL, round 2. Reference, tolerance, and tests NOT altered to force a PASS. The reference c_roll is retained as the design value per the task rule (no reference tampering) but is explicitly flagged as not certified against the stated (frictionless) PDE. R1 (m35506) reached the same conclusion; R2 adds a self-contained, machine-checkable proof (proof_inconsistency.py) and confirms all implementation-level root causes are ruled out."
 }
