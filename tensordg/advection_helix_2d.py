@@ -216,7 +216,9 @@ class DG2DHelix:
         u_right = torch.roll(torch.einsum("xyl,rl->xyr", tr_l, phi), -1, 0)
 
         # Velocity at x-faces: (nx, ny, nq)
-        ax_f = velocity(self.XFace, self.YFaceNodes, t)[0]  # (nx, ny, 1) -> broadcast to (nx, ny, nq)
+        # Evaluate at quadrature nodes along the x-face (y-direction):
+        y_face_nodes = self.y[None, :, None] + 0.5 * self.hy * self.nodes[None, None, :]  # (1, ny, nq)
+        ax_f = velocity(self.XFace, y_face_nodes, t)[0]  # (nx, ny, nq)
 
         # Upwind flux at x-faces
         flux_x = torch.where(ax_f >= 0.0, ax_f * u_left, ax_f * u_right)  # (nx, ny, nq)
@@ -234,7 +236,9 @@ class DG2DHelix:
         u_bot = torch.roll(torch.einsum("xyk,qk->xyq", tr_b, phi), -1, 1)
 
         # Velocity at y-faces: (nx, ny, nq)
-        ay_f = velocity(self.XFaceNodes, self.YFace, t)[1]  # (nx, ny, 1) -> broadcast to (nx, ny, nq)
+        # Evaluate at quadrature nodes along the y-face (x-direction):
+        x_face_nodes = self.x[:, None, None] + 0.5 * self.hx * self.nodes[None, None, :]  # (nx, 1, nq)
+        ay_f = velocity(x_face_nodes, self.YFace, t)[1]  # (nx, ny, nq)
 
         # Upwind flux at y-faces
         flux_y = torch.where(ay_f >= 0.0, ay_f * u_top, ay_f * u_bot)  # (nx, ny, nq)

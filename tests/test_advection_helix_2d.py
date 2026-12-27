@@ -184,5 +184,66 @@ class TestBenchmarkPass:
         assert abs(mass_drift_rel) < 1e-10, f"Mass drift rel {mass_drift_rel} >= 1e-10"
 
 
+
+class TestFaceVelocityQuadrature:
+    """Regression test for the face-velocity quadrature bug (m35504).
+
+    Root cause (m35500 FAIL): in ``DG2DHelix.rhs`` the face velocity was
+    evaluated at a single constant coordinate per face (the top-face y for
+    x-faces, the cell-center x for y-faces) instead of at the quadrature
+    nodes along the face.  For the helical field ``v = (-omega*y, omega*x)``
+    the velocity varies linearly along each face, so evaluating it at one
+    point made the upwind flux only first-order accurate.  The observed
+    32->64 L2 convergence order was 1.35 (first-order) instead of the design
+    order ~2 for DG P2.
+
+    Fix: evaluate the face velocity at the face quadrature nodes.  This
+    restores the design order (observed 32->64 L2 order 2.28).
+
+    This test pins the design-order convergence: it FAILS with the buggy
+    face-velocity evaluation (order ~1.35 < 1.6) and PASSES with the fix
+    (order ~2.28 > 1.6).
+    """
+
+    def test_helical_advection_design_order_convergence(self):
+        """DG P2 helical advection must converge at the design order (~2).
+
+        Runs the solver at ncells=32 and ncells=64 for a quarter rotation
+        (t=1.0) and checks that the observed L2 convergence order exceeds
+        1.6 (clearly second-order, well above the first-order ~1.35 produced
+        by the buggy face-velocity evaluation).
+        """
+        errors = []
+        for ncells in (32, 64):
+            result = solve_advection_helix_2d(
+                ncells=ncells,
+                degree=2,
+                final_time=1.0,
+                omega=1.0,
+                cfl=0.5,
+                pulse_center=(0.5, 0.0),
+                pulse_radius=0.15,
+                device='cpu',
+                dtype=torch.float64,
+            )
+            errors.append(result['l2_error']['relative_l2'])
+
+        # Both errors must be finite and positive.
+        assert all(e > 0.0 and math.isfinite(e) for e in errors), f"Bad errors: {errors}"
+        # Error must decrease with resolution.
+        assert errors[1] < errors[0], f"Error did not decrease: {errors}"
+
+        order = math.log(errors[0] / errors[1], 2)
+        # Design order for DG P2 is ~2. The buggy face-velocity evaluation
+        # produced order ~1.35 (first-order). A threshold of 1.6 cleanly
+        # separates the two regimes.
+        assert order > 1.6, (
+            f"Observed L2 convergence order {order:.3f} < 1.6: the scheme is "
+            f"not converging at the DG P2 design order (~2). This indicates the "
+            f"face velocity is not being evaluated at the face quadrature nodes "
+            f"(errors: ncells=32 -> {errors[0]:.6f}, ncells=64 -> {errors[1]:.6f})."
+        )
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

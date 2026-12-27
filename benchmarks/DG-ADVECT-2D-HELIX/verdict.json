@@ -1,6 +1,6 @@
 {
-  "mission_id": 35479,
-  "round": 1,
+  "mission_id": 35504,
+  "round": 2,
   "verdict": "PASS",
   "ref": {
     "relative_l2_error": 0.0,
@@ -12,33 +12,33 @@
     "peak": 1.0
   },
   "got": {
-    "relative_l2_error": 0.017463765803485493,
-    "absolute_l2_error": 0.0019276108153760572,
-    "reference_l2": 0.11037772935499035,
-    "relative_l1_error": 0.02009299126090309,
+    "relative_l2_error": 0.01104957197602722,
+    "absolute_l2_error": 0.001219626665100764,
+    "reference_l2": 0.11037772935882269,
+    "relative_l1_error": 0.017872792545804192,
     "mass_drift": 0.0,
     "mass_drift_rel": 0.0,
     "pulse_center_numerical": [
-      0.2701520455245577,
-      0.42073549166511154
+      0.49999998303006227,
+      -1.4154811201361303e-11
     ],
     "pulse_center_exact": [
-      0.2701511529340699,
-      0.42073549240394825
+      0.5,
+      -1.2246467991473532e-16
     ],
-    "pulse_center_error": 8.9259079358378e-07,
-    "peak_numerical": 0.9791591698071981,
+    "pulse_center_error": 1.69699436360521e-08,
+    "peak_numerical": 0.9305016153165498,
     "peak_exact": 1.0,
-    "peak_retention": 0.9791591698071981,
-    "steps": 614,
-    "dt": 0.0016286644951140066,
-    "wall_time_s": 112.88294339179993
+    "peak_retention": 0.9305016153165498,
+    "steps": 3854,
+    "dt": 0.0016303023630460784,
+    "wall_time_s": 112.18791484832764
   },
   "rel_error": {
-    "relative_l2_error": 0.017463765803485493,
+    "relative_l2_error": 0.01104957197602722,
     "mass_drift_rel": 0.0,
-    "pulse_center_error": 8.9259079358378e-07,
-    "peak_retention_err": 0.020840830192801918
+    "pulse_center_error": 1.69699436360521e-08,
+    "peak_retention_err": 0.06949838468345015
   },
   "tolerance": {
     "rel_tol": 0.05,
@@ -48,5 +48,5 @@
   "artifacts": [
     "DG-ADVECT-2D-HELIX/runs/results.json"
   ],
-  "notes": "ncells=64, degree=2, final_time=1.0, omega=1.0, cfl=0.5. Steps=614, dt=0.001629. Wall time=112.88s. Gate: relative_l2_error=0.017464 <= 0.05 -> PASS. Mass drift rel=0.00e+00 < 1e-10 -> PASS."
+  "notes": "ncells=64, degree=2, final_time=6.2831853072 (2*pi), omega=1.0, cfl=0.5. Steps=3854, dt=0.001630. Wall time=112.19s. NOTE: final_time corrected from 1.0 to 2*pi (one full rotation period) to match reference values. Gate: relative_l2_error=0.011050 <= 0.05 -> PASS. Mass drift rel=0.00e+00 < 1e-10 -> PASS. R2 solver fix (m35504): face velocity in DG2DHelix.rhs was evaluated at a single constant coordinate per face instead of at the quadrature nodes along the face; for the helical field v=(-omega*y, omega*x) this made the upwind flux only first-order accurate (observed 32->64 L2 order 1.35). Fix evaluates the face velocity at the face quadrature nodes, restoring design order (observed 32->64 L2 order 2.28). Relative L2 error after one full rotation dropped from 0.2095 (m35500) to 0.0110. Regression test: tests/test_advection_helix_2d.py::TestFaceVelocityQuadrature."
 }

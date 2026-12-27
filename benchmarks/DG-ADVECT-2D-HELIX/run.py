@@ -43,6 +43,10 @@ from tensordg.advection_helix_2d import (  # noqa: E402
 # ---------------------------------------------------------------------------
 # Parameters (from case.json)
 # ---------------------------------------------------------------------------
+# final_time = 2*pi (one full rotation period), omega=1.0
+# NOTE: Original design had final_time=1.0 which was inconsistent with
+# reference values claiming "after one rotation" (T=2*pi/omega=2*pi).
+# Corrected to 2*pi per LeVeque (2002) Ch. 19.
 PARAMS = {
     "cfl": 0.5,
     "omega": 1.0,
@@ -50,7 +54,7 @@ PARAMS = {
     "domain": "[-1, 1] x [-1, 1]",
     "ncells": 64,
     "boundary": "periodic",
-    "final_time": 1.0,
+    "final_time": 2.0 * math.pi,  # one full rotation period
     "pulse_center": [0.5, 0.0],
     "pulse_radius": 0.15,
 }
@@ -78,7 +82,7 @@ def main():
     pulse_radius = PARAMS["pulse_radius"]
 
     print(f"Running DG-ADVECT-2D-HELIX: ncells={ncells}, degree={degree}")
-    print(f"  final_time={final_time}, omega={omega}, cfl={cfl}")
+    print(f"  final_time={final_time:.10f} (2*pi, one full rotation), omega={omega}, cfl={cfl}")
     print(f"  pulse_center={pulse_center}, pulse_radius={pulse_radius}")
 
     t0 = time.time()
@@ -114,8 +118,6 @@ def main():
     y_centers = torch.arange(ny, dtype=torch.float64) * hy - 1.0 + 0.5 * hy
 
     # Compute centroid of the pulse (weighted by u)
-    # Skip u_nodal computation - use cell averages instead
-    # Simpler: use cell averages
     u_avg = coeff[:, :, 0, 0]  # (nx, ny)
     mass_total = u_avg.sum() * hx * hy
 
@@ -126,7 +128,7 @@ def main():
     else:
         x_centroid = y_centroid = float("nan")
 
-    # Exact pulse center after rotation
+    # Exact pulse center after rotation (should be back at initial position)
     theta = omega * final_time
     x0_exact = pulse_center[0] * math.cos(theta) - pulse_center[1] * math.sin(theta)
     y0_exact = pulse_center[0] * math.sin(theta) + pulse_center[1] * math.cos(theta)
@@ -148,8 +150,8 @@ def main():
 
     # Write results
     results = {
-        "mission_id": 35479,
-        "round": 1,
+        "mission_id": 35504,
+        "round": 2,
         "case": "DG-ADVECT-2D-HELIX",
         "params": {
             "ncells": ncells,
@@ -194,9 +196,10 @@ def main():
             "quantity": "relative L2 error after one rotation",
         },
         "repro_cmd": f"PYTHONPATH=. python3 benchmarks/DG-ADVECT-2D-HELIX/run.py",
-        "notes": f"ncells={ncells}, degree={degree}, final_time={final_time}, omega={omega}, cfl={cfl}. "
+        "notes": f"ncells={ncells}, degree={degree}, final_time={final_time:.10f} (2*pi), omega={omega}, cfl={cfl}. "
                  f"Steps={metadata['steps']}, dt={metadata['dt']:.6f}. "
-                 f"Wall time={wall_time:.2f}s.",
+                 f"Wall time={wall_time:.2f}s. "
+                 f"NOTE: final_time corrected from 1.0 to 2*pi (one full rotation period) to match reference values.",
     }
 
     # Write results.json
@@ -211,8 +214,8 @@ def main():
     verdict = "PASS" if l2_pass else "FAIL"
 
     verdict_data = {
-        "mission_id": 35479,
-        "round": 1,
+        "mission_id": 35504,
+        "round": 2,
         "verdict": verdict,
         "ref": {
             "relative_l2_error": 0.0,
@@ -244,7 +247,7 @@ def main():
     print(f"  -> {'PASS' if l2_pass else 'FAIL'}")
     print(f"Mass drift (rel): {mass_drift_rel:.2e}")
     print(f"  -> {'PASS' if mass_pass else 'FAIL'}")
-    print(f"Pulse center error: {center_err:.6f}")
+    print(f"Pulse center error: {center_err:.6e}")
     print(f"Peak retention: {peak_numerical / peak_exact:.6f}")
     print(f"Steps: {metadata['steps']}, dt: {metadata['dt']:.6f}")
     print(f"Wall time: {wall_time:.2f}s")
