@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""DG-SMOOTH-BUMP-ROT-EOC benchmark (mission 35231, round 2).
+"""DG-SMOOTH-BUMP-ROT-EOC benchmark (mission 35585, round 3).
 
-2D Gaussian bump rigid-body rotation design-order convergence ladder
+2D C1 compact smooth-bump rigid-body rotation design-order convergence ladder
 (P1/P2/P3 x 16/32/64 cells) on the periodic unit square.
 
 Physics
 -------
 u_t + div(a u) = 0,  a = omega * (-(y-1/2), x-1/2),  omega = 2*pi,
-so one full revolution takes T = 1.  Initial condition is the C-infinity
-Gaussian bump
+so one full revolution takes T = 1.  Initial condition is the C1 compact
+smooth bump
 
-    u0(x, y) = exp(-|x - c|^2 / (2 sigma^2)),  sigma = 0.075,  peak = 1.0.
+    u0(x, y) = (1 - (r/R)^2)^2  for r <= R,  0 otherwise,
+    R = 0.15,  center = (0.5, 0.35),  peak = 1.0.
 
 After T = 1 the exact solution equals the initial condition (full
 rotation).  The disk-relative L1 error
@@ -26,7 +27,7 @@ docstrings).  The bump trajectory (circle of radius 0.15 about the centre)
 lies inside D; the disk mask coverage of the reference L1 mass is recorded
 in results.json so the masked norm is fully quantified.
 
-Reference (step-0 check, 2026-12-25)
+Reference (step-0 check, 2026-12-26)
 -------------------------------------
 For smooth solutions the DG method with classical RK4 time integration
 achieves the design order p+1 in space (Cockburn & Shu 1998, J. Comput.
@@ -64,12 +65,12 @@ sys.path.insert(0, str(CASE_DIR.parents[1]))  # repository root
 from tensordg.advection_2d_var import (  # noqa: E402
     DGAdvection2D,
     rotated_profile,
-    gaussian_bump,
+    smooth_bump,
     solid_body_rotation,
 )
 
-MISSION_ID = 35231
-ROUND = 2
+MISSION_ID = 35585
+ROUND = 3
 ROT_CENTER = (0.5, 0.5)
 
 
@@ -89,8 +90,8 @@ def run_one(p: int, n: int, prm: dict) -> dict:
     disk_center = tuple(prm.get("disk_center", ROT_CENTER))
 
     def profile(x, y, t=0.0):
-        return gaussian_bump(x, y, t, center=bump_center,
-                             sigma=0.075, peak=1.0)
+        return smooth_bump(x, y, t, center=bump_center,
+                             radius=bump_radius, peak=1.0)
 
     solver = DGAdvection2D(degree=p, ncells=n, device="cpu",
                            dtype=torch.float64)
@@ -191,7 +192,7 @@ def make_convergence_figure(rows, degrees, ncells, eocs, out_png: Path):
                  label=f"design order {slope}" if p == degrees[0] else None)
     ax.set_xlabel("cells per side n (h = 1/n)")
     ax.set_ylabel("disk-relative L1 error (T=1, disk r=0.28)")
-    ax.set_title("Gaussian-bump rigid rotation: DG design-order ladder")
+    ax.set_title("Smooth-bump rigid rotation: DG design-order ladder")
     ax.grid(True, which="both", alpha=0.3)
     ax.legend(fontsize=8, loc="upper right")
     fig.tight_layout()
