@@ -11,7 +11,7 @@
     ],
     "ncells": 32,
     "periodic": true,
-    "final_time": 0.25,
+    "final_time": 1.0,
     "n_vortices": 2,
     "circulation": 0.05,
     "core_radius": 0.05,
@@ -45,9 +45,9 @@
       32
     ],
     "degree": 2,
-    "final_time": 0.25,
-    "steps": 207,
-    "dt": 0.0007247765140954987,
+    "final_time": 1.0,
+    "steps": 826,
+    "dt": 0.0008244800399499486,
     "cfl": 0.5,
     "domain": [
       [
@@ -71,38 +71,38 @@
     "dtype": "float64",
     "dofs": 36864
   },
-  "wall_seconds": 17.607722997665405,
+  "wall_seconds": 74.42934346199036,
   "measured": {
-    "total_circulation": 1.2271389823346676e-19,
-    "pos_vorticity_integral": 0.05882013370809698,
-    "neg_vorticity_integral": -0.05882013370809698,
+    "total_circulation": 2.898705564181826e-19,
+    "pos_vorticity_integral": 0.06078621870156146,
+    "neg_vorticity_integral": -0.06078621870156146,
     "center_pos": [
       0.25,
-      0.5
+      0.5078125
     ],
     "center_neg": [
       0.75,
-      0.5
+      0.5078125
     ],
     "separation": 0.5,
     "centroid_pos": [
-      0.3204074746401374,
-      0.46096809126747523
+      0.32616312266443004,
+      0.4460740912391504
     ],
     "centroid_neg": [
-      0.6794606909840263,
-      0.46096642671587806
+      0.6736723750976955,
+      0.4460737639841051
     ],
-    "centroid_separation": 0.3590532163477473,
-    "omega_max": 6.493876392902607,
-    "omega_min": -6.485931217824891
+    "centroid_separation": 0.34750925243341957,
+    "omega_max": 6.256290619983942,
+    "omega_min": -6.255733177049095
   },
   "reference": {
     "total_circulation": 0.0,
     "separation": 0.5
   },
   "rel_error": {
-    "total_circulation": 2.4542779646693352e-18,
+    "total_circulation": 5.797411128363652e-18,
     "separation": 0.0
   },
   "tolerance": 0.01,
