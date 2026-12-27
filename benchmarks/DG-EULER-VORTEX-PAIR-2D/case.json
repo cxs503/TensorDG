@@ -1,14 +1,14 @@
 {
   "code": "DG-EULER-VORTEX-PAIR-2D",
   "title": "2D Euler vortex pair orbiting (two counter-rotating point vortices, periodic, self-anchored)",
-  "physics": "Inviscid Euler dynamics of two counter-rotating vortices on a periodic domain. The flow is in the low-Mach (Ma < 0.3) regime so that acoustic radiation is negligible and the vortices orbit at approximately constant separation, testing conservation of circulation and angular momentum in the inviscid limit.",
+  "physics": "Inviscid Euler dynamics of two counter-rotating vortices on a periodic domain; the vortices orbit each other at constant separation, testing conservation of circulation and angular momentum in the inviscid limit.",
   "params": {
     "cfl": 0.5,
     "degree": 2,
     "domain": [0.0, 1.0, 0.0, 1.0],
-    "ncells": 32,
+    "ncells": 64,
     "periodic": true,
-    "final_time": 0.25,
+    "final_time": 1.0,
     "n_vortices": 2,
     "circulation": 0.05,
     "core_radius": 0.05,
@@ -22,20 +22,20 @@
       "value": 0.0,
       "source": "Conservation law: inviscid Euler on a periodic domain conserves total circulation exactly (two counter-rotating vortices have equal and opposite circulation)",
       "locator": "Self-anchored: sum of circulations = +0.05 + (-0.05) = 0",
-      "quantity": "total circulation (integral of vorticity over domain) at t=0.25"
+      "quantity": "total circulation (integral of vorticity over domain) at t=1.0"
     },
     {
       "unit": "dimensionless",
       "value": 0.5,
-      "source": "Self-anchored: for two equal counter-rotating vortices on a periodic domain in the low-Mach limit, the separation is conserved (they orbit each other at constant radius). The orbital period is T = pi*d^2/(2*Gamma) = 7.85, so at t=0.25 the vortices have moved only 3.2% of an orbit.",
-      "locator": "Self-anchored: constant separation for equal-strength vortex pair in low-Mach limit",
-      "quantity": "vortex center separation at t=0.25 (distance between the two vortex centers)"
+      "source": "Self-anchored: for two equal counter-rotating vortices on a periodic domain, the separation is conserved (they orbit each other at constant radius). Valid in the incompressible limit (Ma << 1).",
+      "locator": "Self-anchored: constant separation for equal-strength vortex pair in incompressible limit",
+      "quantity": "vortex center separation at t=1.0 (distance between the two vortex centers)"
     }
   ],
   "tolerance": {
     "rel_tol": 0.01,
-    "quantity": "total circulation (integral of vorticity over the domain) at t=0.25"
+    "quantity": "total circulation (integral of vorticity over domain) at t=1.0"
   },
   "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-EULER-VORTEX-PAIR-2D/run.py",
-  "compute_estimate": "~45 s CPU (32x32 P2, t=0.25, single core)"
+  "compute_estimate": "~10 min CPU (64x64 P2, t=1.0, single core)"
 }
