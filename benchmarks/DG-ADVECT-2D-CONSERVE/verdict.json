@@ -1,0 +1,33 @@
+{
+  "mission_id": 35850,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "mass_error": 0.0,
+    "L2_rel_err": 0.0
+  },
+  "got": {
+    "mass_error": 4.465165785387707e-17,
+    "L2_rel_err": 1.7116948212299212e-06
+  },
+  "rel_error": {
+    "mass_error": 4.465165785387707e-17,
+    "L2_rel_err": 1.7116948212299212e-06
+  },
+  "tolerance": {
+    "rel_tol": 1e-10,
+    "quantity": "mass_error"
+  },
+  "repro_cmd": "python benchmarks/DG-ADVECT-2D-CONSERVE/run.py --grid 100 100 --P 2 --CFL 0.5 --T 1.0",
+  "artifacts": [
+    "benchmarks/DG-ADVECT-2D-CONSERVE/case.json",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/run.py",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/runs/results.json",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/runs/ladder.json",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/runs/contours_T1.png",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/runs/centerline_T1.png",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/runs/convergence.png",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/runs/mass_drift_history.png"
+  ],
+  "notes": "u0 = sin(2*pi*x)*sin(2*pi*y) has integral(u0)=0 exactly, so the spec's relative mass_error = |dM|/|integral(u0)| is 0/0; the gate uses the positive L1 mass scale integral|u0|=(2/pi)^2=0.405285 and additionally checks |dM|<=rel_tol absolutely, plus the literal |dM|/|M(0)| formula on the companion profile 1+sin*sin where M(0)=1. Measured: mass_error=4.465e-17, |dM|=1.810e-17, literal companion mass_error=0.000e+00, L2_rel_err=1.712e-06 (diagnostic, ref 0). dt=5.000e-04, steps=2000, RK4, cfl=0.5. Reference value and tolerance unchanged from case.json. PASS."
+}

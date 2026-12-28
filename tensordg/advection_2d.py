@@ -7,6 +7,7 @@ The exact solution is a periodically translated smooth trigonometric profile.
 from __future__ import annotations
 
 import math
+from typing import Callable
 
 import numpy as np
 import torch
@@ -107,11 +108,16 @@ def solve_advection_2d(
     cfl: float = 0.08,
     device: str = "cpu",
     dtype: torch.dtype = torch.float64,
+    initial: Callable[[torch.Tensor, torch.Tensor], torch.Tensor] | None = None,
 ):
     """Solve ``u_t + ax*u_x + ay*u_y = 0`` on the periodic unit square.
 
     The initial/exact profile is ``1 + sin(2*pi*x) * sin(2*pi*y)`` translated
     by ``velocity * final_time``. ``ncells`` can be one integer or ``(nx,ny)``.
+    ``initial`` optionally overrides the initial profile with a callable
+    ``(x, y) -> u0`` evaluated on the tensor-product Gauss nodes (the returned
+    tensor may be broadcastable to ``(nx, ny, nq, nq)``); the default is the
+    documented ``1 + sin(2*pi*x) * sin(2*pi*y)``.
 
     Returns ``(x_centers, y_centers, modal_coefficients, metadata)``. The
     coefficient array has shape ``(nx,ny,degree+1,degree+1)``; its ``[0,0]``
@@ -135,9 +141,13 @@ def solve_advection_2d(
 
     xq = x[:, None, None, None] + 0.5 * hx * nodes[None, None, :, None]
     yq = y[None, :, None, None] + 0.5 * hy * nodes[None, None, None, :]
-    initial = 1.0 + torch.sin(2.0 * math.pi * xq) * torch.sin(2.0 * math.pi * yq)
+    if initial is None:
+        values = 1.0 + torch.sin(2.0 * math.pi * xq) * torch.sin(2.0 * math.pi * yq)
+    else:
+        values = torch.as_tensor(initial(xq, yq), device=dev, dtype=dtype)
+        values = values.expand(nx, ny, nodes.numel(), nodes.numel())
     coeff = torch.einsum(
-        "xyqr,q,r,qk,rl->xykl", initial, weights, weights, phi, phi,
+        "xyqr,q,r,qk,rl->xykl", values, weights, weights, phi, phi,
     )
     norm = torch.tensor(
         [(2 * k + 1) * (2 * l + 1) / 4.0
