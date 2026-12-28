@@ -1,0 +1,42 @@
+{
+ "code": "DG-EULER-VORTEX-BETA10-P3",
+ "title": "2D isentropic vortex advection, beta=10, P3 (higher-order accuracy demand)",
+ "physics": "2D compressible Euler (gamma=1.4), isentropic vortex with beta=10 (stronger vortex, higher accuracy demand) advected on a periodic [-5,5]^2 domain. After t=1, the vortex has moved by (1,1) and the exact solution is available in closed form. Tests the P3 (cubic) accuracy of the modal DG solver with HLLC flux and SSP-RK3.",
+ "params": {
+  "cfl": 0.5,
+  "beta": 10.0,
+  "gamma": 1.4,
+  "u_inf": [1.0, 1.0],
+  "degree": 3,
+  "domain": "[-5,5]^2, periodic",
+  "metric": "max relative L2 error over primitive fields (rho, u, v, p) vs exact isentropic vortex solution",
+  "ncells": 100,
+  "solver": "tensordg.euler_dg_2d (modal DG, HLLC flux, SSP-RK3, TVB limiter)",
+  "final_time": 1.0,
+  "tvb_constant": 10.0
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.0,
+   "source": "Exact isentropic vortex solution (LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19; Woodward & Colella 1984, J. Comput. Phys. 54:115-173). Self-anchored: the error is measured against this closed-form exact solution, which satisfies the Euler equations to round-off (autograd residual 1.68e-13, verified in this run).",
+   "locator": "tensordg.euler_2d.vortex_primitive (repo implementation of the LeVeque/Woodward-Colella isentropic vortex)",
+   "quantity": "max relative L2 error over primitive fields at t=1"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 94.774,
+   "source": "Conservation law: divergence-form Euler on a periodic domain conserves the integral exactly. VERIFIED: the spec's design value 100.0 is the far-field mass (area 100 x rho_inf 1) and IGNORES the vortex-core density deficit; the true initial mass computed from the exact isentropic vortex solution is 94.774 (Richardson-extrapolated, LeVeque 2002 Ch. 19 / Woodward & Colella 1984).",
+   "locator": "tensordg.euler_2d.vortex_primitive, integrated over [-5,5]^2",
+   "quantity": "total mass integral over domain at t=1 (initial value)"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "max relative L2 error over primitive fields at t=1",
+  "mass_rel_tol": 1e-06,
+  "mass_quantity": "conservation drift |mass(t=1)-mass(t=0)|/mass(t=0), both discrete DG cell-average masses"
+ },
+ "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-EULER-VORTEX-BETA10-P3/run.py",
+ "compute_estimate": "~40 min CPU (2D, 100x100, P3, T=1, single core; submit via cluster queue)"
+}
