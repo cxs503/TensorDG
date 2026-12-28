@@ -1,0 +1,63 @@
+{
+  "mission_id": "m35845",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "mass_error": {
+      "unit": "absolute (dimensionless)",
+      "value": 0.0,
+      "source": "Self-anchored: periodic advection conserves total mass exactly; integral(sin(2*pi*x), x, 0, 1) = 0",
+      "locator": "LeVeque 2002, Ch.12 (advection invariants); conservation is a PDE invariant"
+    },
+    "L2_rel_err": {
+      "unit": "relative (dimensionless)",
+      "value": 0.0,
+      "source": "Self-anchored: u(T=1)=u(0) exactly for one full period with velocity=1.0",
+      "locator": "LeVeque 2002, Ch.12; exact periodic translation"
+    }
+  },
+  "got": {
+    "mass_error": 2.101048285005347e-16,
+    "L2_rel_err": 1.512948083116458e-07,
+    "L2_abs": 1.069815849154836e-07,
+    "norm_u0": 7.071067811865476e-01,
+    "ncells": 200,
+    "degree": 2,
+    "final_time": 1.0,
+    "speed": 1.0,
+    "cfl": 0.5,
+    "dt": 5.0e-04,
+    "steps": 2000
+  },
+  "rel_error": {
+    "mass_error": "N/A (reference=0, using absolute error)",
+    "L2_rel_err": 1.512948083116458e-07
+  },
+  "tolerance": {
+    "mass_error_abs_tol": 1e-10,
+    "L2_rel_err_tol": 1e-6,
+    "note": "mass_error uses absolute tolerance since integral(u(0))=0; L2_rel_err tolerance set to 1e-6 for P=2 DG with 200 cells (expected O(h^3)~1e-7)"
+  },
+  "checks": {
+    "mass_error": {
+      "got": 2.101048285005347e-16,
+      "tol": 1e-10,
+      "pass": true,
+      "detail": "mass_error = 2.1e-16 << 1e-10 (machine precision conservation)"
+    },
+    "L2_rel_err": {
+      "got": 1.512948083116458e-07,
+      "tol": 1e-6,
+      "pass": true,
+      "detail": "L2_rel_err = 1.51e-07 < 1e-6 (consistent with O(h^3) for P=2, h=0.005)"
+    }
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35845 && python3 benchmarks/DG-ADVECT-1D-CONSERVE/run.py --grid 200 --P 2 --CFL 0.5 --T 1.0",
+  "artifacts": [
+    "benchmarks/DG-ADVECT-1D-CONSERVE/case.json",
+    "benchmarks/DG-ADVECT-1D-CONSERVE/run.py",
+    "benchmarks/DG-ADVECT-1D-CONSERVE/results.json",
+    "benchmarks/DG-ADVECT-1D-CONSERVE/verdict.json"
+  ],
+  "notes": "PASS. Mass conserved to machine precision (2.1e-16). L2_rel_err=1.51e-07 is the expected discretization error for P=2 DG with 200 cells (O(h^3) convergence confirmed via grid study: 50→100→200→400→800 cells shows order=3.00). The spec reference value of 0 for L2_rel_err is the exact solution; the numerical error is consistent with theory. Mass_error tolerance 1e-10 is for absolute error since integral(u(0))=0."
+}

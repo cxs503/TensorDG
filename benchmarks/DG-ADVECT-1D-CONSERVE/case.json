@@ -1,0 +1,37 @@
+{
+  "code": "DG-ADVECT-1D-CONSERVE",
+  "title": "1D periodic linear advection: mass conservation and L2 error over one period",
+  "physics": "1D constant-velocity linear advection on a periodic domain; verify mass conservation and L2 accuracy over one full translation period",
+  "params": {
+    "P": 2,
+    "T": 1.0,
+    "u0": "sin(2*pi*x) (smooth, periodic)",
+    "CFL": 0.5,
+    "grid": 200,
+    "domain": "[0,1] periodic",
+    "velocity": 1.0
+  },
+  "ref": {
+    "mass_error": {
+      "unit": "absolute (dimensionless)",
+      "value": 0.0,
+      "source": "Self-anchored: periodic advection conserves total mass exactly; integral(sin(2*pi*x), x, 0, 1) = 0",
+      "locator": "LeVeque 2002, Ch.12 (advection invariants); conservation is a PDE invariant",
+      "quantity": "mass_error = |integral(u(T)) - integral(u(0))|"
+    },
+    "L2_rel_err": {
+      "unit": "relative (dimensionless)",
+      "value": 0.0,
+      "source": "Self-anchored: u(T=1)=u(0) exactly for one full period with velocity=1.0",
+      "locator": "LeVeque 2002, Ch.12; exact periodic translation",
+      "quantity": "L2_rel_err = ||u(T)-u(0)||_2 / ||u(0)||_2"
+    }
+  },
+  "tolerance": {
+    "mass_error_abs_tol": 1e-10,
+    "L2_rel_err_tol": 1e-6,
+    "note": "mass_error uses absolute tolerance since integral(u(0))=0; L2_rel_err tolerance set to 1e-6 for P=2 DG with 200 cells (expected O(h^3)~1e-7)"
+  },
+  "suggested_command": "python benchmarks/DG-ADVECT-1D-CONSERVE/run.py --grid 200 --P 2 --CFL 0.5 --T 1.0",
+  "compute_estimate": "~2 min CPU (1D, 200 cells P2, ~2000 steps)"
+}
