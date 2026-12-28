@@ -1,0 +1,45 @@
+{
+  "code": "DG-ADVECT-2D-CONSERVE",
+  "title": "2D periodic linear advection: global mass conservation over one full period",
+  "physics": "2D constant-velocity linear advection on a periodic domain; verify that the DG scheme conserves total mass (to machine precision) over one full translation period",
+  "params": {
+    "P": 2,
+    "T": 1.0,
+    "u0": "sin(2*pi*x)*sin(2*pi*y) (smooth, periodic)",
+    "CFL": 0.5,
+    "grid": [
+      100,
+      100
+    ],
+    "domain": "[0,1]x[0,1] periodic",
+    "velocity": [
+      1.0,
+      1.0
+    ]
+  },
+  "ref": [
+    {
+      "unit": "relative (dimensionless)",
+      "value": 0.0,
+      "source": "Self-anchored: periodic advection with constant velocity has exact solution u(T=1)=u(0) (one full period); total mass is an invariant of the PDE",
+      "locator": "LeVeque 2002 (Finite Volume Methods for Hyperbolic Problems), Ch.12 (advection invariants); conservation is a property of the PDE",
+      "quantity": "mass_error = |integral(u(T)) - integral(u(0))| / |integral(u(0))|"
+    },
+    {
+      "unit": "relative (dimensionless)",
+      "value": 0.0,
+      "source": "Self-anchored: u(T=1)=u(0) exactly for one full period of constant-velocity periodic advection",
+      "locator": "LeVeque 2002, Ch.12; exact periodic translation",
+      "quantity": "L2_rel_err = ||u(T)-u(0)||_2 / ||u(0)||_2 (one full period, smooth profile)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-10,
+    "quantity": "mass_error"
+  },
+  "suggested_command": "python benchmarks/DG-ADVECT-2D-CONSERVE/run.py --grid 100 100 --P 2 --CFL 0.5 --T 1.0",
+  "compute_estimate": "~5 min CPU (100x100 P2, one period at CFL 0.5, lightweight RHS)",
+  "spec_provenance": "owner 2026-12-02 benchmark special line, design ticket machine table entry; mission m35843 round 1",
+  "mission_id": 35850,
+  "round": 2
+}
