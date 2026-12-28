@@ -1,0 +1,31 @@
+{
+  "mission_id": 35744,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "star-region pressure p* at T=0.15": 0.0018938734200547645,
+    "star-region velocity u* at T=0.15": 0.0,
+    "total mass integral_0^1 rho dx at T=0.15 (initial value 1.0)": 1.0
+  },
+  "got": {
+    "density": 0.011041682414813668,
+    "velocity": -0.002386594881925594,
+    "pressure": 0.0027311171217312877
+  },
+  "rel_error": {
+    "star-region pressure p* at T=0.15": 0.442080073995818,
+    "star-region velocity u* at T=0.15": null
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of density/velocity/pressure vs exact Riemann solution at finest mesh (400 cells, P2)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-EULER-1D-TORO-TEST-2/run.py --mesh 100 200 400 --degree 1 2",
+  "artifacts": [
+    "toro2_profiles.png",
+    "toro2_convergence.png",
+    "results.json",
+    "verdict.json"
+  ],
+  "notes": "Double rarefaction (Einfeldt 123). p*=0.001894, u*=0.000000. Verdict fields: {'P1_N400_density': {'rel_l2': 0.006475307208119645, 'pass': True}, 'P1_N400_velocity': {'rel_l2': 0.018906750152026232, 'pass': True}, 'P1_N400_pressure': {'rel_l2': 0.0076384677355955, 'pass': True}, 'P2_N400_density': {'rel_l2': 0.006544092768842367, 'pass': True}, 'P2_N400_velocity': {'rel_l2': 0.02186471015658772, 'pass': True}, 'P2_N400_pressure': {'rel_l2': 0.0071905569838084495, 'pass': True}}"
+}

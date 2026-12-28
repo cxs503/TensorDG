@@ -1,0 +1,69 @@
+{
+  "code": "DG-EULER-1D-TORO-TEST-2",
+  "title": "1D Euler near-vacuum double rarefaction (Toro test 2 / Einfeldt 123): exact Riemann solution with positivity fallback",
+  "mission_id": 35744,
+  "round": 1,
+  "physics": "1D compressible Euler (gamma=1.4), left state (1,-2,0.4), right state (1,2,0.4). Two symmetric rarefaction waves pull the gas apart, creating a near-vacuum region in the center where density drops by a factor ~50 and pressure by ~200. Tests the positivity fallback and vacuum handling of the HLLC solver.",
+  "params": {
+    "cfl": 0.12,
+    "flux": "HLLC",
+    "left": [
+      1.0,
+      -2.0,
+      0.4
+    ],
+    "mesh": [
+      100,
+      200,
+      400
+    ],
+    "gamma": 1.4,
+    "right": [
+      1.0,
+      2.0,
+      0.4
+    ],
+    "degree": [
+      1,
+      2
+    ],
+    "domain": [
+      0.0,
+      1.0
+    ],
+    "limiter": null,
+    "diaphragm": 0.5,
+    "reference": "exact Riemann solution (benchmarks/riemann_exact.py, 8-point Gauss cell averages)",
+    "final_time": 0.15,
+    "time_stepping": "SSP-RK3"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.001894,
+      "source": "Exact Riemann solution of the 1D Euler equations (Toro 2009, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Sec.4.5 test 2; Einfeldt et al. 1991 '123 problem')",
+      "locator": "riemann_exact.py star_state (exact Newton iteration)",
+      "quantity": "star-region pressure p* at T=0.15"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact Riemann solution (Toro 2009 Sec.4.5 test 2); symmetric initial data implies u*=0",
+      "locator": "riemann_exact.py star_state (exact Newton iteration)",
+      "quantity": "star-region velocity u* at T=0.15"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Conservation law: divergence-form Euler on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch. 19",
+      "quantity": "total mass integral_0^1 rho dx at T=0.15 (initial value 1.0)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "relative L2 error of density/velocity/pressure vs exact Riemann solution at finest mesh (400 cells, P2)"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-EULER-1D-TORO-TEST-2/run.py",
+  "compute_estimate": "~5 min CPU (1D, 400 cells, P2, T=0.15)"
+}
