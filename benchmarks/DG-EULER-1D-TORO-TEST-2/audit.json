@@ -1,0 +1,32 @@
+{
+  "mission_id": 35746,
+  "anchor": "BENCH-DG-EULER-1D-TORO-TEST-2",
+  "audited_mission": 35744,
+  "verdict": "PASS",
+  "rerun": {
+    "mode": "full --force recompute of all 6 configs (P1/P2 x N100/200/400) on cluster job cj16469 (node a100, rc=0, 3.8 min), repro_cmd unchanged: PYTHONPATH=. python3 benchmarks/DG-EULER-1D-TORO-TEST-2/run.py --mesh 100 200 400 --degree 1 2",
+    "max_field_diff_vs_previous_results": 1.494e-13,
+    "note": "old vs new numerical fields identical to machine precision; verdict PASS reproduced exactly"
+  },
+  "rerun_got": {
+    "P2_N400_star_point_x0.5": {"density": 0.011041682414813665, "velocity": -0.002386594881938407, "pressure": 0.002731117121731242},
+    "P2_N400_rel_l2": {"density": 0.006544092768839135, "velocity": 0.021864710156586815, "pressure": 0.0071905569838140925},
+    "P1_N400_rel_l2": {"density": 0.006475307208122357, "velocity": 0.018906750152025975, "pressure": 0.007638467735594625}
+  },
+  "rel_error": {
+    "independent_recompute_vs_stored": "all 18 L2 values (6 configs x 3 fields) recomputed with an independently written exact-solution sampler (own bisection star-state + own rarefaction-fan sampling + 8-pt Gauss cell averages) and compared to results.json fields: max |indep - stored| < 1e-9, all match",
+    "finest_mesh_P2_N400_vs_tol_0.03": {"density": "0.00654 PASS", "velocity": "0.02186 PASS", "pressure": "0.00719 PASS"},
+    "pointwise_star_x0.5_pressure": "0.442 (point value vs p*; NOT the declared tolerance metric; declared tolerance is relative L2 at finest mesh)"
+  },
+  "ref_check": "INDEPENDENTLY VERIFIED. Own bisection Riemann solver (no repo code reused): for case.json initial data (1,-2,0.4)|(1,2,0.4), gamma=1.4 -> p*=0.0018938734 (spec 0.001894, rel diff 7e-6), u*=0.0 (spec 0.0), initial mass=1.0 (spec 1.0). CAVEAT (non-blocking): the 'source' string cites 'Toro 2009 Sec.4.5 test 2; Einfeldt et al. 1991 123 problem', but the true 123 problem (1,0,1000)|(1,0,0.01) gives p*~460.9, not 0.001894. The cited literature label is a misattribution; the numeric reference is correct for the actual initial conditions in case.json (symmetric double rarefaction). Reference values themselves are sound and independently reproduced.",
+  "tamper_check": "CLEAN. git diff main...HEAD = 7 files, ALL additions (case.json/results.json/run.py/verdict.json/2 png/artifacts/gen_report.py); zero modifications to existing solver (tensordg/euler_dg_1d), reference (benchmarks/riemann_exact.py), or any test. No ref value edits, no tolerance relaxation (tolerance 0.03 L2 as predeclared), no hardcoded got (star_got computed by point_value() from modal coefficients; L2 errors computed from full fields). Cluster --force recompute reproduces every field to 1.5e-13, which is impossible for fabricated data (fabricated exact-match data would show 0 error, not 0.6-2.7%).",
+  "evidence": [
+    "cluster job cj16469 (a100, rc=0, 3.8min): full --force rerun, fetch /root/tp-agent/cluster/fetch/cj16469_a100.tar.gz",
+    "independent star-state bisection solver: p*=0.0018938734, u*=0.0 (matches spec refs)",
+    "independent exact-solution L2 recompute: 18/18 values match stored results.json to <1e-9",
+    "old-vs-new field comparison: global max diff 1.494e-13",
+    "git diff main...HEAD: additions only, no existing code touched",
+    "true-123 cross-check: p*~460.9 != 0.001894 (documents the source-label misattribution)"
+  ],
+  "notes": "verdict.json top-level 'rel_error' (pointwise, 0.442 pressure) is a different metric from the declared L2 tolerance and is internally inconsistent-looking but explained: pointwise error at x=0.5 in the near-vacuum core is large while domain L2 stays <3%; previous mission's report (artifacts/gen_report.py) already disclosed this. Not a tolerance violation. Recommend future cases label the pointwise metric explicitly to avoid confusion."
+}
