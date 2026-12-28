@@ -33,49 +33,73 @@ def _pcg(
     rtol: float = 1e-12,
     atol: float = 1e-15,
 ) -> tuple[torch.Tensor, dict]:
-    """Preconditioned conjugate gradient.  Returns ``(x, info)``."""
+    """PCG for real SPD operators and SPD inverse preconditioners.
+
+    Raises RuntimeError on encountered nonpositive or nonfinite curvature,
+    invalid preconditioned inner products, or nonfinite arithmetic. These
+    checks detect breakdown, not global positive definiteness. Exhausting
+    maxiter retains the existing nonconverged return contract.
+    """
     if precond is None:
         precond = lambda v: v
+
+    def positive(value, name):
+        if not bool(torch.isfinite(value)) or not bool(value > 0):
+            raise RuntimeError(f"PCG breakdown: {name} must be finite and positive")
+
+    def finite(value, name):
+        if not bool(torch.isfinite(value).all()):
+            raise RuntimeError(f"PCG breakdown: nonfinite {name}")
+
     x = torch.zeros_like(rhs)
+    rhs_norm = torch.linalg.norm(rhs)
+    finite(rhs_norm, "RHS norm")
+    info = {"iterations": 0, "residual_norm": float("nan"),
+            "converged": False, "relative_residual": float("nan")}
+    if rhs_norm == 0.0:
+        info.update(residual_norm=0.0, converged=True, relative_residual=0.0)
+        return x, info
     r = rhs - matvec(x)
+    r_norm = torch.linalg.norm(r)
+    finite(r_norm, "initial residual norm")
+    if r_norm == 0 or r_norm < atol or r_norm < rtol * rhs_norm:
+        info.update(residual_norm=float(r_norm.item()), converged=True,
+                    relative_residual=float((r_norm / rhs_norm).item()))
+        return x, info
+    if maxiter <= 0:
+        info.update(residual_norm=float(r_norm.item()),
+                    relative_residual=float((r_norm / rhs_norm).item()))
+        return x, info
     z = precond(r)
     p = z.clone()
     rz = torch.dot(r, z)
-    info = {
-        "iterations": 0, "residual_norm": float("nan"),
-        "converged": False, "relative_residual": float("nan"),
-    }
-    rhs_norm = torch.linalg.norm(rhs)
-    if rhs_norm == 0.0:
-        info["residual_norm"] = 0.0
-        info["converged"] = True
-        info["relative_residual"] = 0.0
-        return x, info
-    r_norm = rhs_norm
+    positive(rz, "r^T M^-1 r")
     for k in range(1, maxiter + 1):
         ap = matvec(p)
         pAp = torch.dot(p, ap)
+        positive(pAp, "p^T A p")
         alpha = rz / pAp
+        finite(alpha, "step length")
         x = x + alpha * p
         r = r - alpha * ap
         r_norm = torch.linalg.norm(r)
-        if r_norm < atol or r_norm < rtol * rhs_norm:
-            info["iterations"] = k
-            info["residual_norm"] = float(r_norm.item())
-            info["converged"] = True
-            info["relative_residual"] = float((r_norm / rhs_norm).item())
+        finite(x, "iterate")
+        finite(r_norm, "residual norm")
+        if r_norm == 0 or r_norm < atol or r_norm < rtol * rhs_norm:
+            info.update(iterations=k, residual_norm=float(r_norm.item()),
+                        converged=True, relative_residual=float((r_norm / rhs_norm).item()))
             return x, info
+        if k == maxiter:
+            break
         z = precond(r)
         rz_new = torch.dot(r, z)
+        positive(rz_new, "r^T M^-1 r")
         beta = rz_new / rz
+        finite(beta, "direction coefficient")
         p = z + beta * p
         rz = rz_new
-    # Iteration budget exhausted: report the miss honestly instead of
-    # silently returning an unconverged iterate.
-    info["iterations"] = maxiter
-    info["residual_norm"] = float(r_norm.item())
-    info["converged"] = False
-    info["relative_residual"] = float((r_norm / rhs_norm).item())
+    info.update(iterations=maxiter, residual_norm=float(r_norm.item()),
+                relative_residual=float((r_norm / rhs_norm).item()))
     return x, info
 
 
