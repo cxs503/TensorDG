@@ -1,0 +1,49 @@
+{
+  "case": "DG-EULER-VORTEX-BETA10-P3",
+  "params": {
+    "beta": 10.0,
+    "gamma": 1.4,
+    "u_inf": [
+      1.0,
+      1.0
+    ],
+    "degree": 3,
+    "ncells": 100,
+    "cfl": 0.5,
+    "final_time": 1.0,
+    "domain": "[-5,5]^2 periodic",
+    "tvb_constant": 10.0,
+    "solver": "tensordg.euler_dg_2d (modal DG, HLLC, SSP-RK3, TVB)"
+  },
+  "metric": "volume-quadrature relative L2 vs exact free-space isentropic vortex (image contribution ~2.5e-22, negligible)",
+  "errors": {
+    "density": 0.0006436458966865315,
+    "velocity_x": 0.004970442269899316,
+    "velocity_y": 0.006367456953527382,
+    "pressure": 0.0006143002106194138
+  },
+  "max_relative_l2": 0.006367456953527382,
+  "max_percent": 0.6367456953527382,
+  "rel_tol": 0.05,
+  "err_passed": true,
+  "mass": {
+    "exact_initial": 94.77538521834687,
+    "solver_initial_projected": 94.77277193101445,
+    "solver_final_t1": 94.77277193101094,
+    "conservation_drift": 3.7036809656785173e-14,
+    "mass_rel_tol": 1e-06,
+    "mass_passed": true,
+    "spec_design_value": 100.0,
+    "note": "spec 100.0 = far-field mass (area x rho_inf), ignores core deficit; verified initial mass = 94.775385"
+  },
+  "exact_solution_max_relative_residual": 1.679025754795563e-13,
+  "metadata": {
+    "steps": 1005,
+    "dt": 0.0007260629357496162,
+    "dofs": 640000,
+    "flux": "hllc",
+    "limiter": "tvb",
+    "quadrature": 5
+  },
+  "wall_seconds": 4539.48378944397
+}
