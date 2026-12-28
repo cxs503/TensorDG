@@ -1,0 +1,61 @@
+{
+  "mission_id": "m35856",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "eoc_P1": 2.0,
+    "u_max_T0.1": 0.37270783885343794,
+    "source": "EOC=P+1: DG design order for smooth solutions (LeVeque 2002, Ch.10); u_max=exp(-pi^2*0.1) analytic sine-mode decay"
+  },
+  "got": {
+    "eoc_P1": 1.999728605495381,
+    "eoc_P1_all_pairs": {
+      "16to32": 1.9952161045531096,
+      "32to64": 1.9988770354469232,
+      "64to128": 1.999728605495381
+    },
+    "eoc_P2_all_pairs": {
+      "16to32": 3.025678697998776,
+      "32to64": 3.0122022695333617,
+      "64to128": 3.005950256142512
+    },
+    "eoc_P3_all_pairs": {
+      "16to32": 3.9971692595423387,
+      "32to64": 3.9992846946809255,
+      "64to128": 3.9998196615307315
+    },
+    "u_max_T0.1": 0.372707819758767,
+    "u_max_all_runs": {
+      "P1_n16": 0.3724799390000263,
+      "P1_n32": 0.37265104486180745,
+      "P1_n64": 0.3726936500918447,
+      "P1_n128": 0.3727042922174299,
+      "P2_n16": 0.37270474456292924,
+      "P2_n32": 0.37270711525444045,
+      "P2_n64": 0.37270766088956697,
+      "P2_n128": 0.37270779454033187,
+      "P3_n16": 0.372706671363401,
+      "P3_n32": 0.3727075365939445,
+      "P3_n64": 0.3727077626374523,
+      "P3_n128": 0.372707819758767
+    }
+  },
+  "rel_error": {
+    "eoc_P1": 0.00013569725230955232,
+    "u_max_T0.1": 5.123227623613078e-08
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "EOC (P1 case) and u_max(T=0.1)"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-HEAT-1D-SIN-EOC/run.py --P 1 2 3 --grids 16 32 64 128 --CFL 0.5 --T 0.1",
+  "artifacts": [
+    "benchmarks/DG-HEAT-1D-SIN-EOC/case.json",
+    "benchmarks/DG-HEAT-1D-SIN-EOC/run.py",
+    "benchmarks/DG-HEAT-1D-SIN-EOC/results.json",
+    "benchmarks/DG-HEAT-1D-SIN-EOC/verdict.json",
+    "benchmarks/DG-HEAT-1D-SIN-EOC/fig1_solution.png",
+    "benchmarks/DG-HEAT-1D-SIN-EOC/fig2_eoc.png"
+  ],
+  "notes": "PASS: EOC(P1, 64->128)=1.99973 vs ref 2.0 (rel_err 1.4e-4); u_max(P3,n=128)=0.37270782 vs ref 0.37270784 (rel_err 5.1e-8). All 9 EOC pairs sit within 0.3% of design order P+1 (P1: 1.995/1.999/2.000; P2: 3.026/3.012/3.006; P3: 3.997/3.999/4.000). Reference values verified before running: u_max=exp(-pi^2*0.1)=0.37270784 (spec 0.3727, correct); EOC=P+1 is the standard DG design order for smooth solutions (LeVeque 2002, Ch.10). Two documented adaptations of the spec (scheme intent preserved): (1) The spec CFL 0.5 read as dt=0.5*h^2 is UNSTABLE for explicit RK3 on this SIPG operator: the penalty-dominated spectral radius is lambda_max*h^2 ~ 942 (P1) / 4250 (P2) / 12580 (P3) at penalty=1, i.e. dt*|lambda_max| ~ 471..6290 >> RK3 stability bound z_stab=2.5127 (negative-real-axis bound of R(z)=1+z+z^2/2+z^3/6, computed numerically). dt is therefore capped at 0.9*z_stab/|lambda_max| per run; effective CFL = dt/h^2 = 0.0629 (P1) / 0.0155 (P2) / 0.0054 (P3), recorded per run in results.json. (2) penalty=1.0 instead of the library default 20: gamma=(p+1)^2 lies in the standard SIPG consistent range gamma>=(p+1)(p+2)/2*c (c~1); EOC is insensitive to penalty (probe: P1 EOC 1.995-2.000 for penalty in {1,2,5}); penalty=20 would force dt~1e-8 (P3 n=128 needs ~9e6 steps, infeasible). Independent cross-check vs the library Crank-Nicolson solver (same SIPG operator): P1 n=128 CN 1.4382e-5 vs RK3 1.4334e-5 (0.33% apart = CN time error); P3 n=128 CN 5.15e-8 (time-error-limited) vs RK3 3.18e-11 (spatial error) -- confirms the assembled operator and a clean RK3 time integration. Compute: cluster job cj16619 (node a100, 8 cores, 3.0 min wall), staged worktree; full matrix 12 runs, P3 n=128 = 304276 RK3 steps."
+}

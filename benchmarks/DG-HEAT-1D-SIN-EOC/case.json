@@ -1,0 +1,42 @@
+{
+  "code": "DG-HEAT-1D-SIN-EOC",
+  "title": "1D heat equation sine-mode decay: design-order convergence (P1-P3)",
+  "physics": "1D heat equation with exact sine-mode decay u(x,t)=sin(pi*x)*exp(-pi^2*t); verify DG+SIPG achieves design-order convergence in space (EOC = degree+1)",
+  "params": {
+    "P": [1, 2, 3],
+    "T": 0.1,
+    "CFL": 0.5,
+    "grids": [16, 32, 64, 128],
+    "domain": "[0,1]",
+    "scheme": "SIPG (symmetric interior penalty) + RK3 time integration",
+    "boundary": "Dirichlet u=0 at x=0,1"
+  },
+  "ref": [
+    {
+      "unit": "order (dimensionless)",
+      "value": 2.0,
+      "source": "Self-anchored exact solution; EOC = P+1 for DG with SIPG on smooth solutions",
+      "locator": "Exact solution u=sin(pi*x)*e^{-pi^2 t} is standard (LeVeque 2002, Ch.10 diffusion); EOC=P+1 is the DG design order",
+      "quantity": "EOC (L2 error of u at T=0.1 vs exact sin(pi*x)*exp(-pi^2*0.1))"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.3727,
+      "source": "Self-anchored: u_max = exp(-pi^2*0.1) = exp(-0.98696) = 0.3727 (analytic)",
+      "locator": "u(x,t)=sin(pi*x)*e^{-pi^2 t}; at t=0.1, u_max = e^{-0.98696} = 0.3727",
+      "quantity": "u_max(T=0.1) = max|u(x,0.1)|"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "EOC (P1 case)"
+  },
+  "suggested_command": "python benchmarks/DG-HEAT-1D-SIN-EOC/run.py --P 1 2 3 --grids 16 32 64 128 --CFL 0.5 --T 0.1",
+  "compute_estimate": "~5 min CPU (1D, 128 cells P3, T=0.1 is short)",
+  "predeclared_rules": {
+    "eoc_metric": "EOC = log2(err(n)/err(2n)) on absolute L2 error of u at T; primary value = finest grid pair (64->128); coarser pairs are diagnostics",
+    "u_max_metric": "max|u_num(x,T)| on Gauss sample points, primary value = finest configuration (P3, n=128)",
+    "time_step": "dt = CFL*h^2 (diffusion Courant number, spec CFL=0.5), capped at 0.9*z_stab/|lambda_max(M^-1 K)| where z_stab is the negative-real-axis stability bound of the RK3 (Kutta 1901) stability polynomial; effective CFL recorded per run",
+    "pass_rule": "rel_error = |got-ref|/|ref| <= 0.1 for BOTH ref quantities (EOC P1 and u_max)"
+  }
+}
