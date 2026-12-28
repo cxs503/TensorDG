@@ -1,0 +1,78 @@
+{
+  "mission_id": 35862,
+  "round": 2,
+  "role": "independent_recheck_R2_of_m35853",
+  "case": "BENCH-DG-ADVECT-2D-CONSERVE",
+  "verdict": "PASS",
+  "repro_cmd": "python benchmarks/DG-ADVECT-2D-CONSERVE/run.py --grid 100 100 --P 2 --CFL 0.5 --T 1.0",
+  "rerun": {
+    "how": "literal repro_cmd executed unmodified on cluster job cj16673 (node n330, loong64, 4 threads, wall 56.7s); cross-checked by a second local run of the same command with --skip-ladder (main run only) and by the auditor's own measurement code (audit/independent_check.py)",
+    "job_id": "cj16673",
+    "node": "n330",
+    "steps": 2000,
+    "dt": 0.0005,
+    "wall_seconds": 56.68271517753601
+  },
+  "rerun_got": {
+    "mass_error": 4.465165785387707e-17,
+    "L2_rel_err": 1.7116948212299212e-06,
+    "mass_0": -9.99200722162641e-20,
+    "mass_T": 1.7996715229173787e-17,
+    "mass_drift_abs": 1.8096635301390052e-17,
+    "l1_scale": 0.40528473456935116,
+    "companion_literal_mass_error": 0.0,
+    "companion_L2_rel_err": 7.654931954008671e-07
+  },
+  "rel_error": {
+    "mass_error": 4.465165785387707e-17,
+    "L2_rel_err": 1.7116948212299212e-06,
+    "note": "refs are 0.0 (PDE invariants), so |got-ref| = got; gate quantity mass_error vs rel_tol 1e-10"
+  },
+  "gate": {
+    "mass_error_pass": true,
+    "companion_pass": true,
+    "rel_tol": 1e-10
+  },
+  "independent_recheck": {
+    "dg_own_measurements": {
+      "mass_drift_modal": 2.4868995751603506e-18,
+      "mass_drift_quadrature": 3.7969627442180355e-18,
+      "mass_error_L1norm_modal": 6.136178748017462e-18,
+      "L2_rel_err": 1.7116948212724941e-06
+    },
+    "fd_upwind_numpy_independent": {
+      "mass_drift_abs": 7.105427357601001e-19,
+      "l2_rel_err_uT_vs_u0": 0.12668379606430638,
+      "note": "1st-order upwind FD, pure numpy, no torch/TensorDG code; mass conserved to round-off, u(T)=u(0) up to the FD scheme's own O(h) error (0.127 at h=1/200)"
+    },
+    "analytic_invariants": {
+      "integral_u0": 3.23995630445393e-35,
+      "integral_abs_u0": 0.4056805804530462,
+      "integral_abs_u0_analytic": 0.40528473456935116,
+      "l2_norm_u0": 0.49999999999999983,
+      "l2_norm_u0_analytic": 0.5
+    },
+    "cross_consistency": {
+      "modal_vs_quadrature_mass_drift_agree": true,
+      "fd_mass_drift_same_order": true
+    }
+  },
+  "prior_round_m35853": {
+    "verdict": "PASS",
+    "got": {
+      "mass_error": 1.3505071976663433e-17,
+      "L2_rel_err": 1.7116948212557917e-06
+    },
+    "agreement": "rerun mass_error 4.465e-17 vs prior 1.351e-17 (both round-off, <=4.5e-17 << 1e-10); L2_rel_err agrees to 10 digits (1.7116948212e-06)"
+  },
+  "ref_check": "refs are self-anchored PDE invariants, verified against independent sources: (1) mass conservation: d/dt int(u) = -int(c.grad u) = -oint u c.n ds = 0 on the periodic domain (LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Ch.12 conservation; standard result); (2) u(T=1)=u(0): exact solution u(x,t)=u0(x-ct) with c=(1,1), T=1 is a full-period translation on the unit square, so u(T)=u0 identically. In-repo independent corroboration: docs/advection_3d_verification.md documents the same round-off mass-conservation invariant for this solver family (gate 1e-12), and sibling benchmark DG-ADVECT-2D-CONE uses the identical self-anchored convention (LeVeque 2002 Ch.19). Auditor's own pure-numpy upwind-FD run (no TensorDG code) confirms both invariants: mass drift 7.1e-19, u(T) vs u(0) L2 0.127 = the FD scheme's own O(h) error, not an invariant violation. Spec formula caveat (unchanged from prior round, documented in run.py/case.json): for the prescribed zero-mean profile int(u0)=0 exactly (auditor quadrature: 3.2e-35), so the literal |dM|/|int(u0)| is 0/0; the gate normalises by the positive L1 scale int|u0|=(2/pi)^2=0.405285 (auditor analytic check) AND additionally requires |dM|<=1e-10 absolutely, plus the literal formula on the companion profile 1+sin*sin where |M(0)|=1 (measured 0.0). Gate is stricter than the spec, never looser; ref values (0.0/0.0) and tolerance (1e-10) are exactly as specified.",
+  "tamper_check": "No tampering found. (1) git diff origin/main...HEAD touches only verdict.json (the cherry-picked prior round verdict); case.json ref values (0.0/0.0) and tolerance (rel_tol 1e-10) match the spec verbatim and case.json has a single-creation history (never edited). (2) No hardcoded got values in run.py (grep for prior-round digits: 0 hits); verdict is computed from live solver output. (3) The only solver change in the lineage (tensordg/advection_2d.py, merge 22cbddf9) adds an optional `initial` callable with identical default behaviour and identical projection code - no backdoor. (4) Gate logic adds checks (absolute |dM|<=rel_tol, companion literal formula) rather than removing any. (5) Rerun numbers reproduce the prior round to round-off (mass) and 10 digits (L2), and the cluster rerun is bit-identical to the m35850 mainline value (4.465165785387707e-17), i.e. deterministic, not fitted.",
+  "evidence": [
+    "cluster job cj16673 (node n330, rc=0): benchmarks/DG-ADVECT-2D-CONSERVE/runs/results.json, runs/ladder.json, runs/contours_T1.png, runs/centerline_T1.png, runs/convergence.png, runs/mass_drift_history.png",
+    "benchmarks/DG-ADVECT-2D-CONSERVE/audit/independent_check.py + audit/independent_results.json (auditor's own DG measurements + pure-numpy FD cross-check + analytic invariants)",
+    "local cross-run: run.py --grid 100 100 --P 2 --CFL 0.5 --T 1.0 --skip-ladder (main run only, PASS, mass_error 2.38e-18, L2 1.712e-06)",
+    "prior round verdict (agent/m35853, commit c5cbea8b, cherry-picked as cfc9f618): PASS, mass_error 1.351e-17",
+    "convergence/sensitivity: P1 order 2.03, P2 order 3.00/3.00 (design order P+1); CFL 0.5 vs 0.25 at 50x50 P2 leaves mass_error at round-off (4.3e-17 vs 5.3e-17) and L2 unchanged (1.369e-05); mass drift stays <=2.7e-17 over the whole period (40x40 P2 history)"
+  ],
+  "notes": "R2 independent recheck confirms the m35853 PASS. All gate quantities at machine-epsilon level (<=4.5e-17 vs tol 1e-10, 7 orders of magnitude margin). L2_rel_err 1.712e-06 is a diagnostic (ref 0, no tolerance in spec) and matches the spatial design order P+1=3."
+}

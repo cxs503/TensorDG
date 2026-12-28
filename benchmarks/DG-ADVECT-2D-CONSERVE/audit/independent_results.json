@@ -1,0 +1,53 @@
+{
+  "mission_id": 35862,
+  "round": 2,
+  "role": "independent_recheck",
+  "C_analytic_invariants": {
+    "integral_u0": 3.23995630445393e-35,
+    "integral_abs_u0": 0.4056805804530462,
+    "integral_abs_u0_analytic": 0.40528473456935116,
+    "l2_norm_u0": 0.49999999999999983,
+    "l2_norm_u0_analytic": 0.5
+  },
+  "B_fd_upwind_numpy": {
+    "n": 200,
+    "steps": 400,
+    "dt": 0.0025,
+    "mass_drift_abs": 7.105427357601001e-19,
+    "mass_error_L1norm": 1.753193928004989e-18,
+    "l2_rel_err_uT_vs_u0": 0.12668379606430638,
+    "note": "1st-order upwind FD, pure numpy; O(h) L2 error expected"
+  },
+  "A_dg_solver_own_measurements": {
+    "steps": 2000,
+    "dt": 0.0005,
+    "wall_seconds": 50.78442049026489,
+    "mass_modal": {
+      "M0": 7.105427357601002e-19,
+      "MT": -1.7763568394002505e-18,
+      "drift_abs": 2.4868995751603506e-18,
+      "mass_error_L1norm": 6.136178748017462e-18
+    },
+    "mass_quadrature": {
+      "M0": -1.6320278461989803e-18,
+      "MT": 2.1649348980190553e-18,
+      "drift_abs": 3.7969627442180355e-18,
+      "mass_error_L1norm": 9.36863005277666e-18
+    },
+    "l2_rel_err": {
+      "absolute_l2": 8.558474106362473e-07,
+      "exact_l2": 0.5000000000000001,
+      "relative_l2": 1.7116948212724941e-06
+    },
+    "l1_scale_analytic": 0.40528473456935116
+  },
+  "gate": {
+    "mass_error_L1norm": 6.136178748017462e-18,
+    "rel_tol": 1e-10,
+    "pass": true
+  },
+  "cross_consistency": {
+    "modal_vs_quadrature_mass_drift_agree": true,
+    "fd_mass_drift_same_order": true
+  }
+}
