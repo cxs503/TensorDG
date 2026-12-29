@@ -1,0 +1,48 @@
+{
+ "code": "DG-NS-CONSISTENCY-2D",
+ "title": "2D incompressible NS consistency: steady Couette flow (exact linear profile)",
+ "physics": "2D incompressible Navier-Stokes in a channel with a moving top wall (Couette flow); verify the DG scheme reproduces the exact steady linear velocity profile u(y)=U*y/H, v=0, p=const",
+ "params": {
+  "P": 2,
+  "T": 0.01,
+  "U": 1.0,
+  "Re": 100.0,
+  "CFL": 0.5,
+  "grid": [
+   32,
+   32
+  ],
+  "domain": "[0,L]x[0,H], L=4, H=1",
+  "scheme": "projection or pressure-Poisson DG for incompressible NS",
+  "boundary": "no-slip at y=0 (u=0), u=U at y=H; periodic in x"
+ },
+ "ref": [
+  {
+   "unit": "m/s",
+   "value": 1.0,
+   "source": "Exact steady Couette solution: u(y)=U*y/H, v=0, dp/dx=0 (no pressure gradient needed for steady Couette)",
+   "locator": "Standard result (White, Viscous Fluid Flow, Ch.1); self-anchored exact solution",
+   "quantity": "u_profile(y) at steady state = U*y/H (linear); value at y=H"
+  },
+  {
+   "unit": "relative (dimensionless)",
+   "value": 0.0,
+   "source": "Self-anchored: exact steady solution is linear; DG with P>=1 should reproduce it to discretization error",
+   "locator": "Exact Couette profile u=U*y/H (White, Viscous Fluid Flow)",
+   "quantity": "max|u_num(y) - U*y/H| / U at steady state"
+  },
+  {
+   "unit": "m/s",
+   "value": 0.0,
+   "source": "Self-anchored: exact v=0 everywhere for steady Couette",
+   "locator": "Exact Couette solution (White, Viscous Fluid Flow)",
+   "quantity": "v_max = max|v_num| at steady state"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.02,
+  "quantity": "max|u_num - U*y/H|/U"
+ },
+ "suggested_command": "python benchmarks/DG-NS-CONSISTENCY-2D/run.py --grid 32 32 --P 2 --Re 100 --CFL 0.5 --T 0.01",
+ "compute_estimate": "~1 min CPU (32x32 P2, T=0.01 at CFL 0.5, incompressible NS RHS)"
+}
