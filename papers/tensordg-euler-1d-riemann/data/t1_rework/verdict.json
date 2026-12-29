@@ -1,0 +1,88 @@
+{
+  "mission_id": 35883,
+  "verdict": "FAIL",
+  "criterion": {
+    "threshold": 1e-10,
+    "description": "finest grid L2 error < 1e-10"
+  },
+  "reference_verification": {
+    "method_1_newton": {
+      "p_star": 0.0018938734200547645,
+      "u_star": 0.0
+    },
+    "method_2_bisection": {
+      "p_star": 0.0018938734200547622,
+      "u_star": 0.0
+    },
+    "method_3_conservation": {
+      "M_initial": 1.0,
+      "M_expected_T015": 0.4
+    },
+    "method_4_existing_artifact": {
+      "p_star": 0.0018938734
+    },
+    "cross_check_newton_vs_bisection": {
+      "p_star_diff": 2.3852447794681098e-18,
+      "u_star_diff": 0.0
+    },
+    "cross_check_newton_vs_existing": {
+      "p_star_diff": 2.0054764489699228e-11
+    }
+  },
+  "per_quantity": {
+    "star-region pressure p* at T=0.15": {
+      "design": 0.0018938734200547645,
+      "verified": 0.0018938734200547645,
+      "got": 0.001977848495345758,
+      "abs_error": 8.39750752909933e-05,
+      "rel_error": 0.04434038431595128
+    },
+    "star-region velocity u* at T=0.15": {
+      "design": 0.0,
+      "verified": 0.0,
+      "got": -0.00019217149834338786,
+      "abs_error": 0.00019217149834338786,
+      "rel_error": null
+    },
+    "total mass integral_0^1 rho dx at T=0.15": {
+      "design": 0.4,
+      "verified": 0.4,
+      "got": 0.3999999999990259,
+      "abs_error": 9.741096818061123e-13,
+      "rel_error": 2.435274204515281e-12
+    }
+  },
+  "verdict_fields": {
+    "P2_N1600_density": {
+      "rel_l2": 0.0037144735655905495,
+      "pass": false
+    },
+    "P2_N1600_velocity": {
+      "rel_l2": 0.009268571054373422,
+      "pass": false
+    },
+    "P2_N1600_pressure": {
+      "rel_l2": 0.0018814564235251614,
+      "pass": false
+    },
+    "P3_N1600_density": {
+      "rel_l2": 0.004280239294666197,
+      "pass": false
+    },
+    "P3_N1600_velocity": {
+      "rel_l2": 0.010494099973525012,
+      "pass": false
+    },
+    "P3_N1600_pressure": {
+      "rel_l2": 0.0021409161123386216,
+      "pass": false
+    }
+  },
+  "repro_cmd": "PYTHONPATH=. python3 papers/tensordg-euler-1d-riemann/data/t1_rework/run.py --mesh 200 400 800 1600 --degree 2 3",
+  "artifacts": [
+    "t1_convergence.png",
+    "t1_profiles.png",
+    "results.json",
+    "verdict.json"
+  ]
+}

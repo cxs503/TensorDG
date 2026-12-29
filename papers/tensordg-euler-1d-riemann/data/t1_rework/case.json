@@ -1,0 +1,52 @@
+{
+  "code": "T1-DOUBLE-RAREFACTION-1D",
+  "title": "1D Euler double rarefaction wave Riemann solution (Toro test 2 / Einfeldt 123) — T1 rework",
+  "mission_id": 35883,
+  "physics": "1D compressible Euler (gamma=1.4), left state (1,-2,0.4), right state (1,2,0.4). Two symmetric rarefaction waves pull the gas apart, creating a near-vacuum region in the center where density drops by a factor ~50 and pressure by ~200. The solution is smooth (no shocks), making it ideal for high-order accuracy verification.",
+  "params": {
+    "cfl": 0.12,
+    "flux": "HLLC",
+    "left": [1.0, -2.0, 0.4],
+    "mesh": [200, 400, 800, 1600],
+    "gamma": 1.4,
+    "right": [1.0, 2.0, 0.4],
+    "degree": [2, 3],
+    "domain": [0.0, 1.0],
+    "limiter": null,
+    "diaphragm": 0.5,
+    "reference": "exact Riemann solution (benchmarks/riemann_exact.py, 16-point Gauss cell averages)",
+    "final_time": 0.15,
+    "time_stepping": "SSP-RK3"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0018938734,
+      "source": "Exact Riemann solution of the 1D Euler equations (Toro 2009, Riemann Solvers and Numerical Methods for Fluid Dynamics, 3rd ed., Sec.4.5 test 2; Einfeldt et al. 1991 '123 problem')",
+      "locator": "riemann_exact.py star_state (exact Newton iteration, 60 iterations)",
+      "quantity": "star-region pressure p* at T=0.15"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact Riemann solution (Toro 2009 Sec.4.5 test 2); symmetric initial data implies u*=0",
+      "locator": "riemann_exact.py star_state (exact Newton iteration)",
+      "quantity": "star-region velocity u* at T=0.15"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.4,
+      "source": "Mass conservation with transmissive BCs: dM/dt = -[rho*u]_0^1 = -(2-(-2)) = -4, M(0.15) = 1.0 - 4*0.15 = 0.4",
+      "locator": "analytical: M(T) = M(0) - 4*T",
+      "quantity": "total mass integral_0^1 rho dx at T=0.15"
+    }
+  ],
+  "criterion": {
+    "metric": "relative L2 error",
+    "threshold": 1.0e-10,
+    "description": "finest grid (1600 cells) relative L2 error < 1e-10 for PASS",
+    "note": "double rarefaction is smooth (no shocks), so high-order DG should achieve exponential convergence"
+  },
+  "suggested_command": "PYTHONPATH=. python3 papers/tensordg-euler-1d-riemann/data/t1_rework/run.py",
+  "compute_estimate": "~30 min CPU (1D, 1600 cells, P3, T=0.15, 4 grid levels)"
+}

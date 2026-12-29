@@ -1,0 +1,449 @@
+{
+  "mission_id": 35883,
+  "code": "T1-DOUBLE-RAREFACTION-1D",
+  "title": "1D Euler double rarefaction wave Riemann solution \u2014 T1 rework",
+  "final_time": 0.15,
+  "left_state": [
+    1.0,
+    -2.0,
+    0.4
+  ],
+  "right_state": [
+    1.0,
+    2.0,
+    0.4
+  ],
+  "gamma": 1.4,
+  "criterion_threshold": 1e-10,
+  "reference_verification": {
+    "method_1_newton": {
+      "p_star": 0.0018938734200547645,
+      "u_star": 0.0
+    },
+    "method_2_bisection": {
+      "p_star": 0.0018938734200547622,
+      "u_star": 0.0
+    },
+    "method_3_conservation": {
+      "M_initial": 1.0,
+      "M_expected_T015": 0.4
+    },
+    "method_4_existing_artifact": {
+      "p_star": 0.0018938734
+    },
+    "cross_check_newton_vs_bisection": {
+      "p_star_diff": 2.3852447794681098e-18,
+      "u_star_diff": 0.0
+    },
+    "cross_check_newton_vs_existing": {
+      "p_star_diff": 2.0054764489699228e-11
+    }
+  },
+  "wave_structure": {
+    "p_star": 0.0018938734200547645,
+    "u_star": 0.0,
+    "left_kind": "rarefaction",
+    "x_head": 0.08775027839678179,
+    "x_tail": 0.4477502783967817,
+    "right_kind": "rarefaction",
+    "x_head_r": 0.9122497216032182,
+    "x_tail_r": 0.5522497216032183,
+    "x_contact": 0.5,
+    "rho_star_left": 0.02185211820681284,
+    "rho_star_right": 0.02185211820681284
+  },
+  "results": {
+    "P2_N200": {
+      "ncells": 200,
+      "degree": 2,
+      "steps": 3441,
+      "wall_time_s": 40.344642639160156,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.006195899748175125,
+          "relative_l2": 0.011350752586721843,
+          "relative_l2_percent": 1.1350752586721844
+        },
+        "velocity": {
+          "absolute_l2": 0.0349054008041971,
+          "relative_l2": 0.027075890870033353,
+          "relative_l2_percent": 2.7075890870033352
+        },
+        "pressure": {
+          "absolute_l2": 0.002851624292761659,
+          "relative_l2": 0.013841413326485554,
+          "relative_l2_percent": 1.3841413326485554
+        }
+      },
+      "max_relative_l2": 0.027075890870033353,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.014016201351695682,
+        "velocity": -0.006181017190946998,
+        "pressure": 0.003773981108365775
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.3999999999267068,
+        "mass_expected": 0.4,
+        "mass_rel_error": 1.8323301209655085e-10
+      }
+    },
+    "P3_N200": {
+      "ncells": 200,
+      "degree": 3,
+      "steps": 4818,
+      "wall_time_s": 52.33201837539673,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.0074848341426766,
+          "relative_l2": 0.013712052156943497,
+          "relative_l2_percent": 1.3712052156943497
+        },
+        "velocity": {
+          "absolute_l2": 0.038255753636947006,
+          "relative_l2": 0.029674737626857756,
+          "relative_l2_percent": 2.9674737626857755
+        },
+        "pressure": {
+          "absolute_l2": 0.0033418856178410506,
+          "relative_l2": 0.016221078016409533,
+          "relative_l2_percent": 1.6221078016409534
+        }
+      },
+      "max_relative_l2": 0.029674737626857756,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.014278309007996754,
+        "velocity": -0.0078052055758743915,
+        "pressure": 0.004182330822974175
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.4000000000139519,
+        "mass_expected": 0.4,
+        "mass_rel_error": 3.4879737986770465e-11
+      }
+    },
+    "P2_N400": {
+      "ncells": 400,
+      "degree": 2,
+      "steps": 6880,
+      "wall_time_s": 78.64614844322205,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.0035717905083332726,
+          "relative_l2": 0.006543308588916628,
+          "relative_l2_percent": 0.6543308588916629
+        },
+        "velocity": {
+          "absolute_l2": 0.02818728236122797,
+          "relative_l2": 0.02186446828977831,
+          "relative_l2_percent": 2.186446828977831
+        },
+        "pressure": {
+          "absolute_l2": 0.0014811325033204084,
+          "relative_l2": 0.007189003165799326,
+          "relative_l2_percent": 0.7189003165799326
+        }
+      },
+      "max_relative_l2": 0.02186446828977831,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.011041682414813668,
+        "velocity": -0.002386594881925594,
+        "pressure": 0.0027311171217312877
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.399999999999841,
+        "mass_expected": 0.4,
+        "mass_rel_error": 3.975986206938842e-13
+      }
+    },
+    "P3_N400": {
+      "ncells": 400,
+      "degree": 3,
+      "steps": 9632,
+      "wall_time_s": 115.23584151268005,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.004083945986528105,
+          "relative_l2": 0.007481547080651895,
+          "relative_l2_percent": 0.7481547080651895
+        },
+        "velocity": {
+          "absolute_l2": 0.03190202484811519,
+          "relative_l2": 0.024745940446915332,
+          "relative_l2_percent": 2.4745940446915333
+        },
+        "pressure": {
+          "absolute_l2": 0.001714672378139399,
+          "relative_l2": 0.008322540439237249,
+          "relative_l2_percent": 0.8322540439237249
+        }
+      },
+      "max_relative_l2": 0.024745940446915332,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.010772241773388364,
+        "velocity": -0.0025278607736446235,
+        "pressure": 0.002929287665072055
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.3999999999997681,
+        "mass_expected": 0.4,
+        "mass_rel_error": 5.79813974610488e-13
+      }
+    },
+    "P2_N800": {
+      "ncells": 800,
+      "degree": 2,
+      "steps": 13756,
+      "wall_time_s": 193.6030466556549,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.002663908322320172,
+          "relative_l2": 0.004880095598565651,
+          "relative_l2_percent": 0.48800955985656513
+        },
+        "velocity": {
+          "absolute_l2": 0.019374140506076422,
+          "relative_l2": 0.01502820188841871,
+          "relative_l2_percent": 1.502820188841871
+        },
+        "pressure": {
+          "absolute_l2": 0.0007589482073840691,
+          "relative_l2": 0.003683691774730317,
+          "relative_l2_percent": 0.3683691774730317
+        }
+      },
+      "max_relative_l2": 0.01502820188841871,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.009385313837999832,
+        "velocity": -0.0007086391966682708,
+        "pressure": 0.0021869778890981784
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.39999999999966646,
+        "mass_expected": 0.4,
+        "mass_rel_error": 8.339162693715707e-13
+      }
+    },
+    "P3_N800": {
+      "ncells": 800,
+      "degree": 3,
+      "steps": 19259,
+      "wall_time_s": 284.22882413864136,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.0030565584441447926,
+          "relative_l2": 0.00559940343481419,
+          "relative_l2_percent": 0.559940343481419
+        },
+        "velocity": {
+          "absolute_l2": 0.02196918944063036,
+          "relative_l2": 0.017041138631938815,
+          "relative_l2_percent": 1.7041138631938815
+        },
+        "pressure": {
+          "absolute_l2": 0.0008694136560834206,
+          "relative_l2": 0.004219855719524736,
+          "relative_l2_percent": 0.42198557195247355
+        }
+      },
+      "max_relative_l2": 0.017041138631938815,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.00878414976766636,
+        "velocity": -0.0009354598979892338,
+        "pressure": 0.0022559878332810714
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.39999999999951896,
+        "mass_expected": 0.4,
+        "mass_rel_error": 1.2026490914252008e-12
+      }
+    },
+    "P2_N1600": {
+      "ncells": 1600,
+      "degree": 2,
+      "steps": 27505,
+      "wall_time_s": 485.8200252056122,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.002027630407479152,
+          "relative_l2": 0.0037144735655905495,
+          "relative_l2_percent": 0.3714473565590549
+        },
+        "velocity": {
+          "absolute_l2": 0.011948915478062476,
+          "relative_l2": 0.009268571054373422,
+          "relative_l2_percent": 0.9268571054373422
+        },
+        "pressure": {
+          "absolute_l2": 0.00038763582001532246,
+          "relative_l2": 0.0018814564235251614,
+          "relative_l2_percent": 0.18814564235251616
+        }
+      },
+      "max_relative_l2": 0.009268571054373422,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.008650917248141515,
+        "velocity": -0.00013561486754394501,
+        "pressure": 0.0019555997138748986
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.39999999999930624,
+        "mass_expected": 0.4,
+        "mass_rel_error": 1.7344459202206508e-12
+      }
+    },
+    "P3_N1600": {
+      "ncells": 1600,
+      "degree": 3,
+      "steps": 38508,
+      "wall_time_s": 1494.7671616077423,
+      "cfl": 0.12,
+      "limiter": null,
+      "errors": {
+        "density": {
+          "absolute_l2": 0.002336466579153727,
+          "relative_l2": 0.004280239294666197,
+          "relative_l2_percent": 0.42802392946661966
+        },
+        "velocity": {
+          "absolute_l2": 0.013528850657385925,
+          "relative_l2": 0.010494099973525012,
+          "relative_l2_percent": 1.0494099973525013
+        },
+        "pressure": {
+          "absolute_l2": 0.0004410922104884452,
+          "relative_l2": 0.0021409161123386216,
+          "relative_l2_percent": 0.21409161123386217
+        }
+      },
+      "max_relative_l2": 0.010494099973525012,
+      "star_point_x": 0.5,
+      "star_got": {
+        "density": 0.007932552698260603,
+        "velocity": -0.00019217149834338786,
+        "pressure": 0.001977848495345758
+      },
+      "star_ref": {
+        "density": 0.02185211820681284,
+        "velocity": 0.0,
+        "pressure": 0.0018938734200547645
+      },
+      "conservation": {
+        "mass": 0.3999999999990259,
+        "mass_expected": 0.4,
+        "mass_rel_error": 2.435274204515281e-12
+      }
+    }
+  },
+  "per_quantity": {
+    "star-region pressure p* at T=0.15": {
+      "design": 0.0018938734200547645,
+      "verified": 0.0018938734200547645,
+      "got": 0.001977848495345758,
+      "abs_error": 8.39750752909933e-05,
+      "rel_error": 0.04434038431595128
+    },
+    "star-region velocity u* at T=0.15": {
+      "design": 0.0,
+      "verified": 0.0,
+      "got": -0.00019217149834338786,
+      "abs_error": 0.00019217149834338786,
+      "rel_error": null
+    },
+    "total mass integral_0^1 rho dx at T=0.15": {
+      "design": 0.4,
+      "verified": 0.4,
+      "got": 0.3999999999990259,
+      "abs_error": 9.741096818061123e-13,
+      "rel_error": 2.435274204515281e-12
+    }
+  },
+  "verdict": "FAIL",
+  "verdict_fields": {
+    "P2_N1600_density": {
+      "rel_l2": 0.0037144735655905495,
+      "pass": false
+    },
+    "P2_N1600_velocity": {
+      "rel_l2": 0.009268571054373422,
+      "pass": false
+    },
+    "P2_N1600_pressure": {
+      "rel_l2": 0.0018814564235251614,
+      "pass": false
+    },
+    "P3_N1600_density": {
+      "rel_l2": 0.004280239294666197,
+      "pass": false
+    },
+    "P3_N1600_velocity": {
+      "rel_l2": 0.010494099973525012,
+      "pass": false
+    },
+    "P3_N1600_pressure": {
+      "rel_l2": 0.0021409161123386216,
+      "pass": false
+    }
+  },
+  "artifacts": [
+    "t1_convergence.png",
+    "t1_profiles.png",
+    "results.json",
+    "verdict.json"
+  ]
+}
