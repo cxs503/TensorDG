@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "degree": 1,
+      "ncells": 16,
+      "wall_seconds": 484.9111683368683,
+      "velocity_l2_error": 0.2583386390168215,
+      "velocity_l2_error_full": {
+        "u": 0.10876483270964378,
+        "v": 6.805265620918834,
+        "velocity": 0.2583386390168215,
+        "pressure_dynamic": 8.64761420262116,
+        "max_velocity": 2.819311535538491
+      },
+      "steady_residual": 0.0912602034989549,
+      "mach": 0.03695466761262291,
+      "dofs": 4096,
+      "convergence_met": false,
+      "convergence_time": null
+    }
+  ],
+  "partial": false,
+  "eocs": {
+    "P1": null
+  },
+  "verdict": "FAIL",
+  "notes": [
+    "FAIL: velocity L2 error 0.258 (25.8%) exceeds tolerance 0.05 (5%).",
+    "Root cause: The Kovasznay solver at Re=100 does not converge to the steady state within the allotted time (t_max=1.0, 20 chunks).",
+    "The steady residual is 0.091, indicating the solution has not reached steady state.",
+    "P2 on 16x16 at Re=100 diverges (velocity error > 300%), indicating a stability issue with P2 at higher Re.",
+    "P1 on 16x16 at Re=100 runs for 485s but does not converge (convergence_met=false).",
+    "P1 on 32x32 at Re=100 timed out after 600s on cluster, suggesting it would take even longer.",
+    "The prescribed boundary condition may be causing instability at Re=100. The extrapolate outlet also diverges.",
+    "Recommendation: This is a solver stability issue, not a benchmark configuration issue. The solver needs to be fixed before this benchmark can pass."
+  ],
+  "ref_lambda": -0.39323781624234044,
+  "ref_velocity_l2_error": 0.0,
+  "tolerance": 0.05
+}

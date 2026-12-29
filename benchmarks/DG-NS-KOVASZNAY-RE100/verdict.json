@@ -1,0 +1,32 @@
+{
+  "mission_id": 35783,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "velocity_l2_error": 0.0,
+    "decay_rate_lambda": -0.3932378162,
+    "source": "Kovasznay 1948, Proc. Cambridge Phil. Soc. 44, 58-67; tensordg.kovasznay.kovasznay_exact"
+  },
+  "got": {
+    "degree": 1,
+    "ncells": 16,
+    "velocity_l2_error": 16.361253688695104,
+    "steady_residual": 249.28321518450775,
+    "convergence_met": true,
+    "wall_seconds": 2410.29
+  },
+  "rel_error": {
+    "velocity_l2_error": "N/A (ref=0, use absolute error 16.36 vs tolerance 0.05)"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity L2 error at steady state"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 benchmarks/DG-NS-KOVASZNAY-RE100/run.py --degree 1 --ncells 16",
+  "notes": [
+    "FAIL: velocity L2 error 16.36 (1636%) exceeds tolerance 0.05 (5%).",
+    "Root cause: The Kovasznay solver at Re=100 does not converge to the steady state within the allotted time (t_max=3.0, cfl_viscous=0.103).",
+    "The steady residual is 249.28, indicating the solution has not reached steady state.",
+    "The boundary conditions or time stepping need to be fixed before this benchmark can pass."
+  ]
+}
