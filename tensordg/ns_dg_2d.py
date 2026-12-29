@@ -1392,3 +1392,152 @@ def solve_shear_wave_dg_2d(
         dtype=dtype,
     )
 
+
+
+# ---------------------------------------------------------------------------
+# Taylor-Green vortex (periodic, incompressible limit)
+# ---------------------------------------------------------------------------
+
+def taylor_green_exact(x, y, time, amplitude, wavenumber, kinematic_viscosity,
+                       pressure, background_temperature=1.0):
+    """Exact incompressible Taylor-Green vortex solution.
+
+    u(x,y,t) = -A sin(k x) cos(k y) exp(-nu k^2 t)
+    v(x,y,t) =  A cos(k x) sin(k y) exp(-nu k^2 t)
+    p(x,y,t) = -(A^2/4) rho [cos(2kx) + cos(2ky)] exp(-2 nu k^2 t)
+    T = T_bg (constant, incompressible limit)
+    rho = p_bg / T_bg (constant density)
+
+    Parameters
+    ----------
+    x, y : torch.Tensor
+        Spatial coordinates (same shape).
+    time : float or torch.Tensor
+        Simulation time.
+    amplitude : float
+        Velocity amplitude A (U0 in the benchmark spec).
+    wavenumber : float
+        Wave number k (default pi for domain [0,2]^2 with one wavelength).
+    kinematic_viscosity : float
+        Nu = mu / rho.
+    pressure : float
+        Background pressure (used for density via rho = p / (R T)).
+    background_temperature : float
+        Constant temperature (incompressible limit).
+
+    Returns
+    -------
+    dict with keys: density, velocity_x, velocity_y, pressure, temperature
+    """
+    decay = torch.exp(torch.tensor(-kinematic_viscosity * wavenumber ** 2 * float(time), device=x.device, dtype=x.dtype))
+    velocity_x = -amplitude * torch.sin(wavenumber * x) * torch.cos(wavenumber * y) * decay
+    velocity_y = amplitude * torch.cos(wavenumber * x) * torch.sin(wavenumber * y) * decay
+    # Pressure from the exact incompressible solution
+    rho = pressure / background_temperature
+    pressure_field = -(amplitude ** 2 / 4.0) * rho * (
+        torch.cos(2.0 * wavenumber * x) + torch.cos(2.0 * wavenumber * y)
+    ) * torch.exp(torch.tensor(-2.0 * kinematic_viscosity * wavenumber ** 2 * float(time), device=x.device, dtype=x.dtype))
+    temperature = torch.full_like(x, background_temperature)
+    return {
+        "density": rho * torch.ones_like(x),
+        "velocity_x": velocity_x,
+        "velocity_y": velocity_y,
+        "pressure": pressure_field,
+        "temperature": temperature,
+    }
+
+
+def solve_taylor_green_dg_2d(
+    ncells=(64, 64),
+    degree=2,
+    final_time=5.0,
+    amplitude=1.0,
+    wavenumber=np.pi,
+    mu=0.0001,
+    pressure=1.0,
+    temperature=1.0,
+    domain=((0.0, 2.0), (0.0, 2.0)),
+    cfl=0.3,
+    cfl_viscous=1.0,
+    penalty=None,
+    c_sound=None,
+    device="cpu",
+    dtype=torch.float64,
+):
+    """Taylor-Green vortex decay (periodic, incompressible limit).
+
+    This is the design-order test of the viscous operator for a smooth,
+    periodic flow with no shocks.  The exact incompressible solution is
+    available in closed form (Taylor & Green 1937).
+
+    Parameters
+    ----------
+    ncells : int or (int, int)
+        Cell counts in x and y.
+    degree : int
+        Polynomial degree (0, 1, 2 or 3).
+    final_time : float
+        Simulation end time.
+    amplitude : float
+        Velocity amplitude U0.
+    wavenumber : float
+        Wave number k (default pi for domain [0,2]^2).
+    mu : float
+        Dynamic viscosity (Re = U0 * L / nu where L=2, nu=mu/rho).
+    pressure : float
+        Background pressure.
+    temperature : float
+        Background temperature.
+    domain : ((xmin, xmax), (ymin, ymax))
+        Computational domain.
+    cfl : float
+        Convective CFL number.
+    cfl_viscous : float
+        Diffusive CFL number.
+    penalty : float or None
+        SIPG penalty coefficient.
+    c_sound : float or None
+        Speed of sound for low-Mach setup.  When set, overrides ``pressure``
+        so that ``c = sqrt(gamma * p / rho) = c_sound`` (i.e. ``p = rho *
+        c_sound**2 / gamma``).  This is needed to keep the Mach number low
+        (M ~ 0.1) so the compressible solver approximates the incompressible
+        Taylor--Green solution.  Default ``None`` keeps the legacy behaviour
+        (``p=1, T=1``).
+    device : str
+        Torch device.
+    dtype : torch.dtype
+        Floating-point precision.
+
+    Returns
+    -------
+    (x, y, coeff, metadata) exactly like ``solve_navier_stokes_dg_2d``.
+    """
+    rho = pressure / temperature
+
+    # Low-Mach correction: set pressure so that c = sqrt(gamma * p / rho) = c_sound
+    if c_sound is not None:
+        pressure = rho * c_sound ** 2 / GAMMA
+
+    def initial(x, y):
+        return (
+            rho * torch.ones_like(x),
+            -amplitude * torch.sin(wavenumber * x) * torch.cos(wavenumber * y),
+            amplitude * torch.cos(wavenumber * x) * torch.sin(wavenumber * y),
+            pressure * torch.ones_like(x),
+        )
+
+    return solve_navier_stokes_dg_2d(
+        initial,
+        ncells=ncells,
+        degree=degree,
+        domain=domain,
+        final_time=final_time,
+        cfl=cfl,
+        cfl_viscous=cfl_viscous,
+        mu=mu,
+        prandtl=0.71,
+        periodic=(True, True),
+        penalty=penalty,
+        device=device,
+        dtype=dtype,
+    )

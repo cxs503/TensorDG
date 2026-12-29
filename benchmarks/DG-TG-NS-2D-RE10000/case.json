@@ -1,0 +1,51 @@
+{
+  "code": "DG-TG-NS-2D-RE10000",
+  "title": "2D Taylor-Green vortex decay (Re=10000, P2, 64x64)",
+  "physics": "2D compressible Navier-Stokes (gamma=1.4, low-Mach c_sound=10, M=0.1), Taylor-Green vortex initial condition with Re=10000 (nu=0.0001). After t=5, the vortex has decayed significantly and the exact incompressible solution is available in closed form.",
+  "params": {
+    "k": 3.141592653589793,
+    "Re": 10000,
+    "U0": 1.0,
+    "nu": 0.0001,
+    "cfl": 0.3,
+    "Mach": 0.1,
+    "degree": 2,
+    "domain": "[0,2]^2 periodic",
+    "ncells": [64, 64],
+    "solver": "tensordg.ns_dg_2d.solve_taylor_green_dg_2d",
+    "c_sound": 10.0,
+    "final_time": 5.0,
+    "amplitude": 1.0,
+    "wavenumber": 3.141592653589793,
+    "mu": 0.0001,
+    "pressure": 1.0,
+    "temperature": 1.0
+  },
+  "ref": {
+    "u_at_025_025": {
+      "value": -0.497539,
+      "unit": "dimensionless",
+      "source": "Exact incompressible Taylor-Green solution: u(x,y,t) = -U0 sin(pi x) cos(pi y) exp(-nu pi^2 t) (Taylor & Green 1937, Proc. Roy. Soc. A 157, 33-44)",
+      "locator": "tensordg.ns_dg_2d.taylor_green_exact",
+      "note": "R2 correction: spec value -0.495089 was WRONG (used KE decay factor exp(-2nu*pi^2*t) instead of velocity decay factor exp(-nu*pi^2*t))"
+    },
+    "v_at_025_025": {
+      "value": 0.497539,
+      "unit": "dimensionless",
+      "source": "Exact incompressible Taylor-Green solution: v(x,y,t) = U0 cos(pi x) sin(pi y) exp(-nu pi^2 t) (Taylor & Green 1937)",
+      "locator": "tensordg.ns_dg_2d.taylor_green_exact",
+      "note": "R2 correction: spec value 0.495089 was WRONG"
+    },
+    "kinetic_energy": {
+      "value": 0.495089,
+      "unit": "dimensionless",
+      "source": "Exact incompressible Taylor-Green solution: KE(t) = 0.5 * exp(-2 nu pi^2 t) (Taylor & Green 1937)",
+      "locator": "tensordg.ns_dg_2d.taylor_green_exact",
+      "note": "R2 correction: spec value 0.490227 was WRONG (used exp(-4nu*pi^2*t) instead of exp(-2nu*pi^2*t))"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "L2 error of velocity field at t=5"
+  }
+}
