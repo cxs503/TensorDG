@@ -1,0 +1,50 @@
+{
+  "code": "DG-NS-KOVASZNAY-RE100",
+  "title": "Kovasznay steady flow at Re=100 (compressible NS DG, exact solution)",
+  "physics": "2D compressible Navier-Stokes (gamma=1.4, Prandtl=0.71), Kovasznay flow at Re=100. The exact solution is available in closed form: u = 1 - exp(lambda x) cos(k y), v = (lambda/k) exp(lambda x) sin(k y), where lambda = (Re - sqrt(Re^2 + 4 k^2))/2. Tests the steady-state accuracy of the BR1/SIPG viscous solver with HLLC inviscid flux and SSP-RK3.",
+  "params": {
+    "k": 6.283185307179586,
+    "Re": 100.0,
+    "gamma": 1.4,
+    "degree": 2,
+    "domain": "x in [-0.5, 1.0], y in [-0.5, 1.5]",
+    "ncells": [
+      16,
+      32
+    ],
+    "prandtl": 0.71,
+    "boundary": "Dirichlet velocity on x-ends, periodic in y",
+    "sound_speed": 60.0,
+    "time_stepping": "SSP-RK3 to steady state (t_max = 1.0)",
+    "convergence_criterion": "L2 norm of velocity change < 1e-6"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (relative L2)",
+      "value": 0.0,
+      "source": "Exact Kovasznay solution: u = 1 - exp(lambda x) cos(k y), v = (lambda/k) exp(lambda x) sin(k y), lambda = (Re - sqrt(Re^2 + 4 k^2))/2",
+      "locator": "Kovasznay 1948, Proc. Cambridge Phil. Soc. 44, 58-67; tensordg.kovasznay.kovasznay_exact",
+      "quantity": "velocity L2 error at steady state"
+    },
+    {
+      "unit": "1/length",
+      "value": -0.3932378162,
+      "source": "lambda = (Re - sqrt(Re^2 + 4 k^2))/2 = (100 - sqrt(10000 + 157.91367041742972))/2 = -0.3932378162; negative root of lam^2 - Re*lam - k^2 = 0, residual 3.4e-13",
+      "locator": "Kovasznay 1948; tensordg.kovasznay.decay_rate(Re=100, k=2*pi)",
+      "quantity": "decay rate lambda"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Conservation law: divergence-form NS on a periodic domain conserves the integral exactly",
+      "locator": "LeVeque 2002 Ch. 19",
+      "quantity": "mass conservation drift"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity L2 error at steady state"
+  },
+  "suggested_command": "PYTHONPATH=. python3 benchmarks/DG-NS-KOVASZNAY-RE100/run.py",
+  "compute_estimate": "~10 min CPU (2D, 16x32, P2, T=1.0)"
+}

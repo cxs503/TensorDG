@@ -434,7 +434,7 @@ def solve_kovasznay_dg_2d(
         )
         wall = {
             "velocity": (state["u"], state["v"]),
-            "temperature": state["p"] / (state["density"] * gas_constant),
+            "temperature": state["temperature_offset"],  # constant T0, avoids spurious heat conduction
             "state": {
                 "rho": state["density"],
                 "velocity_x": state["u"],
