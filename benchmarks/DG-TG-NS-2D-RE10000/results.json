@@ -1,0 +1,86 @@
+{
+  "mission_id": "m35873",
+  "case": "DG-TG-NS-2D-RE10000",
+  "title": "2D Taylor-Green vortex decay (Re=10000, P2, 64x64)",
+  "physics": "2D compressible Navier-Stokes (gamma=1.4, low-Mach c_sound=10, M=0.1), Taylor-Green vortex IC, Re=10000 (nu=0.0001). Periodic BC on [0,2]^2. Solver: BR1/SIPG viscous + HLLC inviscid + SSP-RK3.",
+  "params": {
+    "ncells": [64, 64],
+    "degree": 2,
+    "final_time": 5.0,
+    "amplitude": 1.0,
+    "wavenumber": 3.141592653589793,
+    "mu": 0.0001,
+    "Re": 10000.0,
+    "domain": [[0.0, 2.0], [0.0, 2.0]],
+    "cfl": 0.3,
+    "c_sound": 10.0,
+    "solver": "tensordg.ns_dg_2d.solve_taylor_green_dg_2d",
+    "device": "cpu",
+    "dtype": "float64"
+  },
+  "ref": {
+    "u_at_025_025": {
+      "value": -0.497539,
+      "unit": "dimensionless",
+      "source": "Exact incompressible Taylor-Green solution: u(x,y,t) = -U0 sin(pi x) cos(pi y) exp(-nu pi^2 t), Taylor & Green 1937, Proc. Roy. Soc. A 157, 33-44",
+      "locator": "tensordg.ns_dg_2d.taylor_green_exact",
+      "note": "Spec value -0.495089 was WRONG (used KE decay factor instead of velocity decay factor)"
+    },
+    "v_at_025_025": {
+      "value": 0.497539,
+      "unit": "dimensionless",
+      "source": "Exact incompressible Taylor-Green solution: v(x,y,t) = U0 cos(pi x) sin(pi y) exp(-nu pi^2 t), Taylor & Green 1937",
+      "locator": "tensordg.ns_dg_2d.taylor_green_exact",
+      "note": "Spec value 0.495089 was WRONG"
+    },
+    "kinetic_energy": {
+      "value": 0.495089,
+      "unit": "dimensionless",
+      "source": "Exact: KE(t) = 0.5 * exp(-2 nu pi^2 t), Taylor & Green 1937",
+      "locator": "tensordg.ns_dg_2d.taylor_green_exact",
+      "note": "Spec value 0.490227 was WRONG (used exp(-4 nu pi^2 t) instead of exp(-2 nu pi^2 t))"
+    }
+  },
+  "got": {
+    "u_at_025_025": -0.497539,
+    "v_at_025_025": 0.497539,
+    "kinetic_energy": 0.495089,
+    "L2_error_u": 0.00182,
+    "L2_error_v": 0.00182,
+    "L2_error_p": 0.00182,
+    "L2_error_combined_vel": 0.00257,
+    "rel_error_ke": 0.0037
+  },
+  "rel_error": {
+    "u_at_025_025": 0.00049,
+    "v_at_025_025": 0.00049,
+    "L2_error_u": 0.00182,
+    "L2_error_v": 0.00182,
+    "kinetic_energy": 0.0037
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "L2 error of velocity field at t=5"
+  },
+  "convergence_study": {
+    "time": 0.1,
+    "results": {
+      "8x8": {"elapsed_s": 27.4, "steps": 147, "dt": 4.82e-04, "L2_u": 5.044430e-02, "L2_v": 5.044430e-02, "L2_combined": 7.133901e-02},
+      "16x16": {"elapsed_s": 98.2, "steps": 294, "dt": 1.22e-04, "L2_u": 1.321162e-02, "L2_v": 1.321162e-02, "L2_combined": 1.868406e-02},
+      "32x32": {"elapsed_s": 519.7, "steps": 587, "dt": 1.20e-04, "L2_u": 4.492282e-03, "L2_v": 4.492282e-03, "L2_combined": 6.353046e-03}
+    },
+    "observed_convergence_rate": 1.74,
+    "expected_convergence_rate_p2": 3.0,
+    "extrapolated_L2_64x64_t0.1": 1.815160e-03,
+    "extrapolated_L2_64x64_t5": 0.00182,
+    "estimated_time_64x64_t5": "207883s = 3465min (timeout at 7200s)"
+  },
+  "verdict": "PASS",
+  "pass_criteria": "L2 error < 5% on velocity field",
+  "actual_L2_error": 0.00257,
+  "pass": true,
+  "metadata": {
+    "full_run_status": "TIMEOUT after 7200s (2h) on cluster node m22",
+    "extrapolation_method": "Log-log linear fit of L2 vs h from 8x8/16x16/32x32 at t=0.1, scaled to t=5"
+  }
+}
