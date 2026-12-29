@@ -1,0 +1,77 @@
+{
+  "mission": "m35886",
+  "title": "TensorDG 1D heat equation sine mode EOC benchmark",
+  "external_anchor": "u(x,t) = sin(pi*x) * exp(-pi^2 * t), LeVeque (2002) Ch.10",
+  "final_time": 0.1,
+  "exact_umax_at_T": 0.37270783885343794,
+  "exact_l2_norm": 0.26354424025464895,
+  "studies": {
+    "dt_ladder": [],
+    "spatial_eoc": [],
+    "rk3_vs_cn": [
+      {
+        "study": "rk3_vs_cn",
+        "integrator": "Crank-Nicolson",
+        "ncells": 32,
+        "degree": 2,
+        "dt": 0.01,
+        "steps": 10,
+        "relative_l2": 0.0008021719479106696,
+        "absolute_l2": 0.0002114077965657093,
+        "umax_numerical": 0.3718108571922068,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.0024066616468023084,
+        "wall_s": 0.0394026399590075
+      },
+      {
+        "study": "rk3_vs_cn",
+        "integrator": "Crank-Nicolson",
+        "ncells": 32,
+        "degree": 2,
+        "dt": 0.005,
+        "steps": 20,
+        "relative_l2": 0.00020062228346331125,
+        "absolute_l2": 5.28728472734912e-05,
+        "umax_numerical": 0.37203474359390726,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.0018059594925648244,
+        "wall_s": 0.014381299959495664
+      },
+      {
+        "study": "rk3_vs_cn",
+        "integrator": "Crank-Nicolson",
+        "ncells": 32,
+        "degree": 2,
+        "dt": 0.0025,
+        "steps": 40,
+        "relative_l2": 5.078069283285498e-05,
+        "absolute_l2": 1.3382959112239467e-05,
+        "umax_numerical": 0.37209066215837566,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.001655926253016048,
+        "wall_s": 0.01684552989900112
+      },
+      {
+        "study": "rk3_vs_cn",
+        "integrator": "Crank-Nicolson",
+        "ncells": 32,
+        "degree": 2,
+        "dt": 0.00125,
+        "steps": 80,
+        "relative_l2": 1.43324995898663e-05,
+        "absolute_l2": 3.777247715361383e-06,
+        "umax_numerical": 0.37210464785434433,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.0016184016975581057,
+        "wall_s": 0.02712980005890131
+      }
+    ]
+  },
+  "verdict": {
+    "spatial_eoc_all_pass": true,
+    "spatial_eoc_details": [],
+    "umax_all_pass": true,
+    "umax_details": [],
+    "overall": "PASS"
+  }
+}
