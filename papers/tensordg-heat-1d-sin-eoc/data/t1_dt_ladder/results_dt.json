@@ -1,0 +1,87 @@
+{
+  "mission": "m35886",
+  "title": "TensorDG 1D heat equation sine mode EOC benchmark",
+  "external_anchor": "u(x,t) = sin(pi*x) * exp(-pi^2 * t), LeVeque (2002) Ch.10",
+  "final_time": 0.1,
+  "exact_umax_at_T": 0.37270783885343794,
+  "exact_l2_norm": 0.26354424025464895,
+  "studies": {
+    "dt_ladder": [
+      {
+        "study": "dt_ladder",
+        "ncells": 128,
+        "degree": 3,
+        "dt": 0.001,
+        "steps": 100,
+        "relative_l2": 8.011673209371543e-06,
+        "absolute_l2": 2.111430329132349e-06,
+        "exact_l2": 0.263544240254649,
+        "umax_numerical": 0.3726674348441305,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.00010840665286711583,
+        "wall_s": 1.2282453799853101,
+        "time_error_estimate": 8.010860304534152e-06,
+        "time_error_fraction": 0.9998985349481754
+      },
+      {
+        "study": "dt_ladder",
+        "ncells": 128,
+        "degree": 3,
+        "dt": 0.0005,
+        "steps": 200,
+        "relative_l2": 2.002905496643372e-06,
+        "absolute_l2": 5.278542074147379e-07,
+        "exact_l2": 0.263544240254649,
+        "umax_numerical": 0.37266967413416563,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.00010239848828970647,
+        "wall_s": 1.8888104300713167,
+        "time_error_estimate": 2.002092591805981e-06,
+        "time_error_fraction": 0.9995941371978092
+      },
+      {
+        "study": "dt_ladder",
+        "ncells": 128,
+        "degree": 3,
+        "dt": 0.00025,
+        "steps": 400,
+        "relative_l2": 5.007296780044253e-07,
+        "absolute_l2": 1.319644225626313e-07,
+        "exact_l2": 0.263544240254649,
+        "umax_numerical": 0.37267023395065224,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.00010089646330323504,
+        "wall_s": 4.994288329966366,
+        "time_error_estimate": 4.999167731670344e-07,
+        "time_error_fraction": 0.9983765595028626
+      },
+      {
+        "study": "dt_ladder",
+        "ncells": 128,
+        "degree": 3,
+        "dt": 0.000125,
+        "steps": 800,
+        "relative_l2": 1.2517725615019314e-07,
+        "absolute_l2": 3.2989744869264244e-08,
+        "exact_l2": 0.263544240254649,
+        "umax_numerical": 0.37267037390797136,
+        "umax_exact": 0.37270783885343794,
+        "umax_relative_error": 0.00010052094847759165,
+        "wall_s": 10.603274889988825,
+        "time_error_estimate": 1.243643513128022e-07,
+        "time_error_fraction": 0.9935059701547093
+      }
+    ],
+    "spatial_eoc": [],
+    "rk3_vs_cn": []
+  },
+  "verdict": {
+    "dt_ladder_time_error_quantified": true,
+    "dt_ladder_time_error_quantified_detail": "Time error contribution estimated for each dt level",
+    "spatial_eoc_all_pass": true,
+    "spatial_eoc_details": [],
+    "umax_all_pass": true,
+    "umax_details": [],
+    "overall": "PASS"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "suite": "tensordg-heat-1d-sin-eoc",
+  "mission": "m35886",
+  "title": "TensorDG 1D heat equation sine mode EOC: time-step independence + spatial design-order separation",
+  "external_anchor": "u(x,t) = sin(pi*x) * exp(-pi^2 * t), LeVeque (2002) Ch.10",
+  "criterion": {
+    "metric": "relative L2 error at T=0.1",
+    "dt_ladder_criterion": "EOC change <= 5% when dt is refined (time error negligible) OR explicit time-error contribution quantified",
+    "spatial_eoc_criterion": "observed EOC vs design order (k+1) deviation <= 10% for each P",
+    "umax_criterion": "u_max(T=0.1) vs exp(-pi^2*0.1) relative error < 1%",
+    "rk3_cn_criterion": "RK3 vs CN results agree within tolerance (time error comparison)"
+  },
+  "cases": {
+    "heat_1d_sin": {
+      "equation": "u_t = u_xx, 0 < x < 1, t > 0",
+      "boundary": "u(0,t) = u(1,t) = 0 (homogeneous Dirichlet)",
+      "initial": "u(x,0) = sin(pi*x)",
+      "exact": "u(x,t) = sin(pi*x) * exp(-pi^2 * t)",
+      "final_time": 0.1,
+      "exact_umax_at_T": "exp(-pi^2 * 0.1) = 0.36879...",
+      "spatial_discretization": "DG with SIPG flux, polynomial degree P in {1,2,3}",
+      "mesh_refinement": "n cells in {16, 32, 64, 128}, h = 1/n",
+      "time_integrators": ["Crank-Nicolson (theta=0.5)", "RK3"],
+      "dt_ladder": {
+        "description": "Fixed finest spatial mesh (n=128), multiple dt levels to isolate time error",
+        "dt_levels": [0.001, 0.0005, 0.00025, 0.000125],
+        "ncells": 128,
+        "degree": 3
+      },
+      "eoc_studies": {
+        "description": "Full P x n grid for spatial EOC",
+        "degrees": [1, 2, 3],
+        "ncells": [16, 32, 64, 128],
+        "dt": "sufficiently small to make time error negligible (dt = 1e-5 for all P)"
+      }
+    }
+  },
+  "deliverable": "papers/tensordg-heat-1d-sin-eoc/data/t1_dt_ladder/results.json",
+  "reproduction": "see papers/tensordg-heat-1d-sin-eoc/README.md"
+}

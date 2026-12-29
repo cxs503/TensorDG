@@ -1,0 +1,104 @@
+{
+  "dt_ladder_time_error_quantified": true,
+  "dt_ladder_time_error_quantified_detail": "Time error contribution estimated for each dt level",
+  "spatial_eoc_all_pass": false,
+  "spatial_eoc_details": [
+    {
+      "degree": 1,
+      "design_order": 2,
+      "observed_eoc": 2.000142646937273,
+      "deviation": 0.00014264693727294997,
+      "passed": true
+    },
+    {
+      "degree": 2,
+      "design_order": 3,
+      "observed_eoc": 2.998702111427454,
+      "deviation": 0.0012978885725458689,
+      "passed": true
+    },
+    {
+      "degree": 3,
+      "design_order": 4,
+      "observed_eoc": 3.08181661574462,
+      "deviation": 0.22954584606384498,
+      "passed": false
+    }
+  ],
+  "umax_all_pass": true,
+  "umax_details": [
+    {
+      "ncells": 16,
+      "degree": 1,
+      "umax_relative_error": 0.009570173881326183,
+      "passed": true
+    },
+    {
+      "ncells": 32,
+      "degree": 1,
+      "umax_relative_error": 0.0023974598838124887,
+      "passed": true
+    },
+    {
+      "ncells": 64,
+      "degree": 1,
+      "umax_relative_error": 0.000599672875716666,
+      "passed": true
+    },
+    {
+      "ncells": 128,
+      "degree": 1,
+      "umax_relative_error": 0.00014993802229309433,
+      "passed": true
+    },
+    {
+      "ncells": 16,
+      "degree": 2,
+      "umax_relative_error": 0.006413125461537207,
+      "passed": true
+    },
+    {
+      "ncells": 32,
+      "degree": 2,
+      "umax_relative_error": 0.001605606190925358,
+      "passed": true
+    },
+    {
+      "ncells": 64,
+      "degree": 2,
+      "umax_relative_error": 0.00040154754238783553,
+      "passed": true
+    },
+    {
+      "ncells": 128,
+      "degree": 2,
+      "umax_relative_error": 0.00010039658754228726,
+      "passed": true
+    },
+    {
+      "ncells": 16,
+      "degree": 3,
+      "umax_relative_error": 0.006413149643928703,
+      "passed": true
+    },
+    {
+      "ncells": 32,
+      "degree": 3,
+      "umax_relative_error": 0.0016056077608138269,
+      "passed": true
+    },
+    {
+      "ncells": 64,
+      "degree": 3,
+      "umax_relative_error": 0.0004015476522408571,
+      "passed": true
+    },
+    {
+      "ncells": 128,
+      "degree": 3,
+      "umax_relative_error": 0.00010039658758950127,
+      "passed": true
+    }
+  ],
+  "overall": "FAIL"
+}
